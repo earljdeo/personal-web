@@ -1,0 +1,21 @@
+{
+  "$comment": "High/critical npm advisories the owner reviewed and accepted for a limited time. Remove an entry as soon as a fixed version can be installed. Keep the IDs in sync with allow-ghsas in .github/workflows/ci.yml.",
+  "advisories": [
+    {
+      "id": "GHSA-834v-8h66-3h79",
+      "package": "happy-dom",
+      "path": "@payloadcms/richtext-lexical > @lexical/headless > happy-dom (also vitest > happy-dom)",
+      "reason": "Code execution through an unsanitized import alias when happy-dom runs untrusted scripts. Affects happy-dom 17.0.0 to 21.0.3; we have 20.14.6. The fix (21.0.4) is outside the range @lexical/headless allows (^20.9.0), and the only npm audit fix downgrades Payload's rich-text editor. Visitors cannot submit HTML or rich text to this site (the contact form is plain text); only signed-in admins edit rich text. Revisit on every Payload update.",
+      "accepted": "2026-11-30",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "GHSA-c8p4-j97h-3vg8",
+      "package": "happy-dom",
+      "path": "@payloadcms/richtext-lexical > @lexical/headless > happy-dom (also vitest > happy-dom)",
+      "reason": "Server-side request forgery through iframes and stylesheet links when happy-dom parses untrusted HTML. Affects happy-dom up to 20.14.6, the version installed. Same dependency path and constraint as the entry above: no fixed version fits Payload 3.94.2's rich-text editor. Only signed-in admins write rich text. Revisit on every Payload update.",
+      "accepted": "2026-11-30",
+      "expires": "2027-01-31"
+    }
+  ]
+}

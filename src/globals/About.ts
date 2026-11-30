@@ -1,0 +1,255 @@
+import { iconField, imageField, rowLabelAdmin, sectionHeaderFields } from '../fields/shared'
+import { contentGlobal } from './shared'
+
+export const About = contentGlobal({
+  slug: 'about',
+  label: 'About me',
+  admin: {
+    description:
+      'The About Me section: profile card, summary, industries, highlight cards and fun facts.',
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Heading',
+          fields: sectionHeaderFields({ titleExample: 'Earl Johndeo Rafael Co' }),
+        },
+        {
+          label: 'Profile card',
+          fields: [
+            imageField({
+              name: 'avatar',
+              label: 'Avatar photo',
+              description: 'Square photo shown as a 96px circle, at least 192 × 192 px.',
+            }),
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'subtitle',
+                  type: 'text',
+                  label: 'Line under your name',
+                  admin: {
+                    width: '50%',
+                    description: 'e.g. Goes by Deo · Senior Frontend Engineer',
+                  },
+                },
+                {
+                  name: 'shortSubtitle',
+                  type: 'text',
+                  label: 'Shorter line for phones (optional)',
+                  admin: {
+                    width: '50%',
+                    description: 'e.g. Goes by Deo. Leave empty to use the line above.',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'facts',
+              type: 'array',
+              label: 'Facts',
+              labels: { singular: 'Fact', plural: 'Facts' },
+              maxRows: 8,
+              admin: {
+                description:
+                  'Rows in the profile card. Location and availability can come straight from Site settings, so you only update them once.',
+                ...rowLabelAdmin,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'label',
+                      type: 'text',
+                      label: 'Label',
+                      required: true,
+                      admin: { width: '30%', description: 'e.g. Location' },
+                    },
+                    {
+                      name: 'source',
+                      type: 'select',
+                      label: 'Value',
+                      required: true,
+                      defaultValue: 'custom',
+                      options: [
+                        { label: 'Type my own text', value: 'custom' },
+                        { label: 'Location (from Site settings)', value: 'location' },
+                        { label: 'Availability (from Site settings)', value: 'availability' },
+                      ],
+                      admin: { width: '30%' },
+                    },
+                    {
+                      name: 'value',
+                      type: 'text',
+                      label: 'Text',
+                      admin: {
+                        width: '40%',
+                        condition: (_, siblingData) => siblingData?.source === 'custom',
+                        description: 'e.g. 9+ years',
+                      },
+                      validate: (
+                        value: string | null | undefined,
+                        { siblingData }: { siblingData: Record<string, unknown> },
+                      ) =>
+                        siblingData?.source !== 'custom' ||
+                        Boolean(value?.trim()) ||
+                        'Enter the text for this fact.',
+                    },
+                  ],
+                },
+                {
+                  name: 'hideOnMobile',
+                  type: 'checkbox',
+                  label: 'Hide on phones',
+                  defaultValue: false,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Summary',
+          fields: [
+            {
+              name: 'summaryLead',
+              type: 'textarea',
+              label: 'Summary (large text)',
+              required: true,
+              admin: { rows: 3, description: 'One or two sentences in larger type.' },
+            },
+            {
+              name: 'summaryBody',
+              type: 'textarea',
+              label: 'Summary (body text)',
+              admin: { rows: 5, description: 'A short paragraph under the large text.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'industriesLabel',
+                  type: 'text',
+                  label: 'Industries heading',
+                  defaultValue: 'Industries',
+                  admin: { width: '30%' },
+                },
+                {
+                  name: 'industries',
+                  type: 'text',
+                  hasMany: true,
+                  label: 'Industries',
+                  admin: {
+                    width: '70%',
+                    description: 'Type an industry and press Enter to add it as a tag.',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Highlight cards',
+          fields: [
+            {
+              name: 'infoCards',
+              type: 'array',
+              label: 'Highlight cards',
+              labels: { singular: 'Card', plural: 'Cards' },
+              maxRows: 4,
+              admin: {
+                description:
+                  'Cards such as Leadership and Education. Shown side by side on desktop.',
+                ...rowLabelAdmin,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    iconField({ width: '30%' }),
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: 'Title',
+                      required: true,
+                      admin: { width: '70%', description: 'e.g. Education' },
+                    },
+                  ],
+                },
+                {
+                  name: 'body',
+                  type: 'textarea',
+                  label: 'Text',
+                  required: true,
+                  admin: { rows: 3, description: 'Line breaks are kept.' },
+                },
+                {
+                  name: 'tags',
+                  type: 'text',
+                  hasMany: true,
+                  label: 'Orange tags (optional)',
+                  admin: { description: 'e.g. awards. Type and press Enter to add each one.' },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Fun facts',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'funFactsEyebrow',
+                  type: 'text',
+                  label: 'Small heading',
+                  defaultValue: 'Passions & fun facts',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'funFactsTitle',
+                  type: 'text',
+                  label: 'Title',
+                  defaultValue: 'When I’m not shipping code',
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'funFacts',
+              type: 'array',
+              label: 'Fun facts',
+              labels: { singular: 'Fun fact', plural: 'Fun facts' },
+              maxRows: 12,
+              admin: {
+                description:
+                  'Small tiles with an icon and a word or two. Six fit in one row on desktop.',
+                ...rowLabelAdmin,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    iconField({ width: '50%' }),
+                    {
+                      name: 'label',
+                      type: 'text',
+                      label: 'Label',
+                      required: true,
+                      maxLength: 24,
+                      admin: { width: '50%', description: 'e.g. Coffee lover' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+})

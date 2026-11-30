@@ -1,0 +1,216 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'variables' as *;
+
+/// Applies the nested styles from the named breakpoint upward (mobile-first).
+/// @param {String} $name - A key of $breakpoints, e.g. lg
+@mixin respond-above($name) {
+  $width: map.get($breakpoints, $name);
+
+  @if not $width {
+    @error 'Unknown breakpoint "#{$name}". Expected one of: #{map.keys($breakpoints)}.';
+  }
+
+  @media (min-width: $width) {
+    @content;
+  }
+}
+
+/// Applies the nested styles below the named breakpoint.
+@mixin respond-below($name) {
+  $width: map.get($breakpoints, $name);
+
+  @if not $width {
+    @error 'Unknown breakpoint "#{$name}". Expected one of: #{map.keys($breakpoints)}.';
+  }
+
+  @media (max-width: ($width - 0.02px)) {
+    @content;
+  }
+}
+
+/// Only when the visitor has not asked for reduced motion.
+@mixin motion-ok {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// Type styles from the design handoff §2: family, weight, size, line height, letter spacing.
+$type-styles: (
+  display-xl: (
+    display,
+    500,
+    96px,
+    96px,
+    -0.03em,
+  ),
+  display-l: (
+    display,
+    500,
+    56px,
+    60px,
+    -0.025em,
+  ),
+  h2: (
+    display,
+    500,
+    48px,
+    56px,
+    -0.02em,
+  ),
+  h2-mobile: (
+    display,
+    500,
+    32px,
+    40px,
+    -0.015em,
+  ),
+  h3: (
+    display,
+    500,
+    28px,
+    36px,
+    -0.01em,
+  ),
+  h4: (
+    display,
+    500,
+    20px,
+    28px,
+    -0.005em,
+  ),
+  stat: (
+    display,
+    500,
+    48px,
+    52px,
+    -0.02em,
+  ),
+  stat-mobile: (
+    display,
+    500,
+    36px,
+    40px,
+    -0.015em,
+  ),
+  body-l: (
+    body,
+    400,
+    18px,
+    30px,
+    0,
+  ),
+  body-m: (
+    body,
+    400,
+    16px,
+    26px,
+    0,
+  ),
+  body-s: (
+    body,
+    400,
+    14px,
+    22px,
+    0,
+  ),
+  caption: (
+    body,
+    400,
+    13px,
+    18px,
+    0,
+  ),
+  label-button: (
+    body,
+    600,
+    15px,
+    24px,
+    0,
+  ),
+  label-nav: (
+    body,
+    500,
+    14px,
+    20px,
+    0,
+  ),
+  label-field: (
+    body,
+    500,
+    14px,
+    20px,
+    0,
+  ),
+  label-mono: (
+    mono,
+    500,
+    12px,
+    16px,
+    0.08em,
+  ),
+  label-tag: (
+    mono,
+    400,
+    13px,
+    18px,
+    0,
+  ),
+);
+
+/// Applies a named type style, e.g. `@include type(h2);`.
+@mixin type($name) {
+  $style: map.get($type-styles, $name);
+
+  @if not $style {
+    @error 'Unknown type style "#{$name}".';
+  }
+
+  $family: list.nth($style, 1);
+  font-family: var(--font-#{$family});
+  font-weight: list.nth($style, 2);
+  font-size: list.nth($style, 3);
+  line-height: list.nth($style, 4);
+  letter-spacing: list.nth($style, 5);
+
+  @if $name == label-mono {
+    text-transform: uppercase;
+  }
+}
+
+/// Centered content column with the page gutters.
+@mixin container {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/// The 2px focus ring used on every interactive element.
+@mixin focus-ring($offset: 2px) {
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: $offset;
+  }
+}
+
+/// Card surface shared by stats, info cards, skill groups and so on.
+@mixin surface-card($radius: var(--radius-lg)) {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: $radius;
+}
+
+/// Hides content visually but keeps it for screen readers.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

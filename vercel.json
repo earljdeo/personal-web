@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "installCommand": "npm ci",
+  "buildCommand": "node --version && npm run migrate && npm run build",
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "dependabot/**": false
+    }
+  }
+}

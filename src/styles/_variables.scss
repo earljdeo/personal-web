@@ -1,0 +1,12 @@
+// Sass-only values (used at build time). Colors, spacing and radii are CSS custom properties
+// in _tokens.scss.
+
+// Breakpoints, mobile-first (design handoff §1.4 and §9).
+//   < 768: mobile · 768–1023: tablet · ≥ 1024: desktop. Hero goes two-column from 900.
+$breakpoints: (
+  md: 768px,
+  hero: 900px,
+  lg: 1024px,
+  wide: 1200px,
+  xl: 1440px,
+);

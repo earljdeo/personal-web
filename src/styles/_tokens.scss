@@ -1,0 +1,104 @@
+// Design tokens from the approved design (design handoff §1). Dark theme only for v1.
+// Components use the semantic tokens, never the primitives directly.
+
+:root {
+  /* ---------- Primitives ---------- */
+  --neutral-0: #ffffff;
+  --neutral-50: #f4f5f7;
+  --neutral-100: #e6e8ec;
+  --neutral-200: #c9ced6;
+  --neutral-300: #a3abb8;
+  --neutral-400: #7d8696;
+  --neutral-500: #5b6372;
+  --neutral-600: #3a414d;
+  --neutral-700: #272d36;
+  --neutral-800: #1a1f27;
+  --neutral-850: #141820;
+  --neutral-900: #0f1218;
+  --neutral-950: #0a0c10;
+  --ember-300: #ffb08f;
+  --ember-400: #ff9468;
+  --ember-500: #ff7a45;
+  --ember-600: #e8622e;
+  --green-400: #3dd68c;
+  --red-400: #ff5d6c;
+  --ember-alpha-12: rgba(255, 122, 69, 0.12);
+  --red-alpha-12: rgba(255, 93, 108, 0.12);
+  --white-alpha-6: rgba(255, 255, 255, 0.06);
+
+  /* ---------- Semantic colors ---------- */
+  --color-bg-canvas: var(--neutral-950);
+  --color-bg-surface: var(--neutral-850);
+  --color-bg-surface-raised: var(--neutral-800);
+  --color-bg-hover: var(--white-alpha-6);
+  --color-bg-accent-subtle: var(--ember-alpha-12);
+  --color-bg-error-subtle: var(--red-alpha-12);
+
+  --color-border-subtle: var(--neutral-700);
+  --color-border-default: var(--neutral-600);
+  --color-border-strong: var(--neutral-400);
+  --color-border-accent-subtle: rgba(255, 122, 69, 0.35);
+
+  --color-text-primary: var(--neutral-50);
+  --color-text-secondary: var(--neutral-300);
+  --color-text-muted: var(--neutral-400);
+  --color-text-on-accent: var(--neutral-950);
+  --color-text-accent: var(--ember-400);
+
+  --color-accent-default: var(--ember-500);
+  --color-accent-hover: var(--ember-400);
+  --color-accent-pressed: var(--ember-600);
+
+  --color-status-success: var(--green-400);
+  --color-status-error: var(--red-400);
+  --color-focus-ring: var(--ember-300);
+
+  --color-disabled-bg: var(--neutral-700);
+  --color-disabled-text: var(--neutral-500);
+
+  /* Semi-transparent surfaces (handoff §1.2) */
+  --surface-nav-desktop: rgba(20, 24, 32, 0.85);
+  --surface-nav-mobile: rgba(10, 12, 16, 0.9);
+  --surface-now-card: rgba(20, 24, 32, 0.92);
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ---------- Effects ---------- */
+  --shadow-card-hover: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --halo-current: 0 0 0 4px var(--color-bg-accent-subtle);
+  --blur-nav: 20px;
+  --blur-now-card: 16px;
+
+  /* ---------- Easing ---------- */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---------- Fonts (variables are set by next/font in the root layout) ---------- */
+  --font-display: var(--font-space-grotesk), 'Space Grotesk', system-ui, sans-serif;
+  --font-body: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
+
+  /* ---------- Layout ---------- */
+  --content-max: 1200px;
+  --page-gutter: var(--space-5);
+  --nav-offset: 76px;
+}

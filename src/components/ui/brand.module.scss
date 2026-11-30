@@ -1,0 +1,28 @@
+@use '../../styles/mixins' as *;
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-on-accent);
+  background-color: var(--color-accent-default);
+  @include type(label-mono);
+}
+
+.name {
+  @include type(h4);
+  white-space: nowrap;
+}

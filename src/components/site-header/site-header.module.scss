@@ -1,0 +1,254 @@
+@use '../../styles/mixins' as *;
+
+// Design handoff §3.2–3.4 and §1.2. Desktop bar from 1024px; hamburger below (tablet included).
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  @include respond-above(lg) {
+    // The transparent wrapper (24px above the bar) must not block clicks on the page below it.
+    pointer-events: none;
+  }
+}
+
+// ---------- Desktop ----------
+
+.desktopWrap {
+  display: none;
+
+  @include respond-above(lg) {
+    @include container;
+    display: block;
+    padding-top: var(--space-6);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 64px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-nav-desktop);
+  backdrop-filter: blur(var(--blur-nav));
+  pointer-events: auto;
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-bg-surface);
+  }
+}
+
+.links {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  @include type(label-nav);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-hover);
+  }
+}
+
+.dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-accent-default);
+}
+
+.active {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface-raised);
+  border-color: var(--color-border-subtle);
+
+  .dot {
+    display: block;
+  }
+
+  &:hover {
+    background-color: var(--color-bg-surface-raised);
+  }
+}
+
+.cta {
+  flex: none;
+}
+
+// ---------- Mobile and tablet ----------
+
+.mobileBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: var(--space-3) var(--page-gutter);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--surface-nav-mobile);
+  backdrop-filter: blur(var(--blur-nav));
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-bg-surface);
+  }
+
+  @include respond-above(lg) {
+    display: none;
+  }
+}
+
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+  }
+}
+
+// ---------- Menu overlay ----------
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  height: 100dvh;
+  padding: var(--space-3) var(--page-gutter) var(--space-8);
+  overflow-y: auto;
+  background-color: var(--color-bg-canvas);
+
+  @include motion-ok {
+    animation: menu-fade 200ms ease both;
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.menuTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menuNav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.menuLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  @include type(label-mono);
+}
+
+.menuLinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+  }
+}
+
+.menuIndex {
+  color: var(--color-text-muted);
+  @include type(label-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.menuText {
+  flex: 1;
+  @include type(h3);
+}
+
+.menuDot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-accent-default);
+}
+
+.menuLinkActive {
+  .menuIndex,
+  .menuText {
+    color: var(--color-text-accent);
+  }
+
+  .menuDot {
+    display: block;
+  }
+}
+
+.menuContact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.menuEmail {
+  @include type(body-l);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.menuLinkedin {
+  @include type(body-m);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}

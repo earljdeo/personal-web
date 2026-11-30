@@ -1,0 +1,235 @@
+# CI for personal-web: every pull request and every push to main.
+# A later production deploy workflow can call this one (workflow_call) before deploying.
+# No credentials are used. The database password and PAYLOAD_SECRET below are throwaway CI
+# values for the temporary PostgreSQL containers. The only secret read is the optional
+# HYGIENE_EXTRA_PATTERN (a private list of names, not a credential).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Pull requests: a newer push cancels the older run. Runs for main are never cancelled.
+  # github.workflow differs between a direct run and a call from another workflow,
+  # so the two never share a group.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  # Throwaway value for CI only. It is not used anywhere else.
+  PAYLOAD_SECRET: ci-only-throwaway-secret-0123456789abcdef
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  hygiene:
+    name: Hygiene (tracked files, npm audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          package-manager-cache: false
+
+      - name: Block local-only, secret and private files
+        env:
+          # Optional private regex kept in a repository secret (not in this public file),
+          # for names that must never appear in the repository. A secret, not a variable:
+          # variables print unmasked in this public repository's logs. Pull requests from forks
+          # get no secrets, so they skip this optional check.
+          HYGIENE_EXTRA_PATTERN: ${{ secrets.HYGIENE_EXTRA_PATTERN }}
+        run: node .github/scripts/hygiene-check.mjs
+
+      - name: npm audit gate (high and critical)
+        run: node .github/scripts/audit-gate.mjs
+
+  ci:
+    name: CI (lint, types, tests, migrations, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        # Same major version as the Neon databases.
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: payload_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/payload_ci
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and integration tests (own database)
+        # Tests start Payload in dev mode, which pushes the schema straight into the database.
+        # Keeping them on a separate database stops that from mixing with the migrations below.
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/payload_test
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres payload_test
+          npm run test:int
+
+      - name: Migrations run cleanly on an empty database
+        env:
+          NODE_ENV: production # stricter than the Vercel build: no dev-mode schema push at all
+        run: npm run migrate
+
+      - name: Every schema change has a migration
+        timeout-minutes: 5
+        run: |
+          npm run payload -- migrate:create ci_schema_check --skip-empty
+          changes="$(git status --porcelain --untracked-files=all -- src/migrations)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::Collections or fields changed without a migration. Run 'npm run payload -- migrate:create <name>' locally and commit the new files in src/migrations."
+            exit 1
+          fi
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Production build (against the migrated database, like Vercel)
+        run: npm run build
+
+      - name: Generated Payload files are up to date (warning only)
+        run: |
+          npm run generate:types
+          npm run generate:importmap
+          if ! git diff --quiet -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'; then
+            git diff --stat -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
+            echo "::warning::Payload types or the admin import map are out of date. Run 'npm run generate:types' and 'npm run generate:importmap' and commit the result."
+          fi
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: payload_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # The admin tests create and delete a test user. Only ever run them against this CI database.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/payload_e2e
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium and its system libraries
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install system libraries only (browser restored from cache)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Block pull requests that add vulnerable dependencies
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          # Keep in sync with .github/audit-allowlist.json (owner-approved, time-limited).
+          allow-ghsas: GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8

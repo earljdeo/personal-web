@@ -1,0 +1,158 @@
+@use '../../styles/mixins' as *;
+
+// ---------- Skill groups (§3.13) ----------
+
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include respond-above(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  @include respond-above(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  @include surface-card;
+
+  @include respond-below(lg) {
+    &:has(.groupPanel[hidden]) {
+      gap: 0;
+    }
+  }
+}
+
+.groupHeaderWrap {
+  margin: 0;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+
+  &:is(button) {
+    min-height: 44px;
+    cursor: pointer;
+  }
+}
+
+.groupHeading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.groupTitle {
+  color: var(--color-text-accent);
+  @include type(label-mono);
+}
+
+.groupCount {
+  @include type(caption);
+  color: var(--color-text-muted);
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-secondary);
+
+  @include respond-above(lg) {
+    display: none;
+  }
+}
+
+.groupPanel {
+  // Desktop groups are always expanded, even before the accordion script runs.
+  @include respond-above(lg) {
+    &[hidden] {
+      display: block;
+    }
+  }
+}
+
+// ---------- Download banner ----------
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-accent-subtle);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-accent-subtle);
+
+  @include respond-above(md) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-10);
+  }
+}
+
+.bannerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bannerEyebrow {
+  color: var(--color-text-accent);
+  @include type(label-mono);
+}
+
+.bannerTitle {
+  @include type(h4);
+
+  @include respond-above(lg) {
+    @include type(h3);
+  }
+}
+
+.bannerDescription {
+  @include type(body-s);
+  color: var(--color-text-secondary);
+
+  @include respond-above(lg) {
+    @include type(body-m);
+  }
+}
+
+.bannerButton {
+  flex: none;
+}
+
+.desktopOnly {
+  @include respond-below(lg) {
+    display: none;
+  }
+}
+
+.mobileOnly {
+  @include respond-above(lg) {
+    display: none;
+  }
+}
