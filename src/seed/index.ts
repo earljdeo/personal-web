@@ -10,10 +10,8 @@ import { getPayload, type Payload } from 'payload'
 
 import config from '../payload.config'
 import { resolveSeedFiles } from './files'
-import { SEED_MEDIA, type SeedMediaKey } from './media'
 import { saveSeedContent } from './save-content'
-
-const context = { disableRevalidate: true }
+import { uploadSeedMedia } from './upload-media'
 
 function fail(message: string): never {
   console.error(`\n[seed] ${message}\n`)
@@ -27,23 +25,6 @@ async function hasExistingContent(payload: Payload): Promise<boolean> {
     payload.findGlobal({ slug: 'site-settings', depth: 0, draft: true }),
   ])
   return experiences.totalDocs > 0 || projects.totalDocs > 0 || Boolean(settings.displayName)
-}
-
-async function uploadMedia(payload: Payload, files: Map<SeedMediaKey, string>) {
-  const ids = new Map<SeedMediaKey, number>()
-
-  for (const [key, filePath] of files) {
-    const doc = await payload.create({
-      collection: 'media',
-      data: { alt: SEED_MEDIA[key].alt },
-      filePath,
-      context,
-    })
-    ids.set(key, doc.id)
-    console.log(`[seed] Uploaded ${SEED_MEDIA[key].file}`)
-  }
-
-  return ids
 }
 
 async function run() {
@@ -63,7 +44,7 @@ async function run() {
     )
   }
 
-  const mediaIds = await uploadMedia(payload, resolved.files)
+  const mediaIds = await uploadSeedMedia(payload, resolved.files)
   await saveSeedContent(payload, mediaIds)
 
   if (resolved.missingOptional.length > 0) {
