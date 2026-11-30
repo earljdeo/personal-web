@@ -1,0 +1,116 @@
+# Production deploys for personal-web.
+# 1. Re-runs the full CI on this exact commit.
+# 2. Waits for the owner's approval at the GitHub "production" environment.
+# 3. Vercel builds it with production settings (database migrations, then next build).
+#    The new version is not live yet (--skip-domain).
+# 4. Makes it live (vercel promote), then smoke-tests the public site.
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: Make the new deployment live after it builds (untick to only build a staged deployment)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  deploy:
+    name: Deploy to production
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    concurrency:
+      # One production deploy at a time. A newer waiting run replaces an older waiting one.
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_CLI_VERSION: 68.0.0
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          # This job holds the Vercel token, so it does not restore shared caches.
+          package-manager-cache: false
+
+      - name: Refuse to deploy without database migrations
+        run: |
+          if [ ! -f src/migrations/index.ts ]; then
+            echo "::error::Production needs committed Payload migrations in src/migrations. Nothing was deployed."
+            exit 1
+          fi
+
+      - name: Install the Vercel CLI
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+
+      - name: Build on Vercel (migrations, then next build), not live yet
+        id: build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          # Build logs stay in the Vercel dashboard (private). This public log only shows the URL.
+          url="$(vercel deploy --prod --skip-domain --yes)"
+          case "$url" in
+            https://*) ;;
+            *) echo "::error::vercel deploy did not return a deployment URL."; exit 1 ;;
+          esac
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Staged deployment (opens only with a Vercel login): $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make it live
+        id: promote
+        if: github.event_name == 'push' || inputs.promote
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
+        run: vercel promote "$DEPLOYMENT_URL" --yes --timeout=5m
+
+      - name: Smoke test the live site
+        if: steps.promote.outcome == 'success'
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          for path in / /admin/login; do
+            code="$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' \
+              --fail --retry 4 --retry-delay 10 --retry-all-errors --max-time 30 \
+              "${PRODUCTION_URL}${path}" || true)"
+            echo "${path} -> HTTP ${code}"
+            if [ "$code" != "200" ]; then
+              echo "::error::Smoke test failed for ${path} (HTTP ${code})."
+              exit 1
+            fi
+          done
+
+      - name: What to do next if this failed
+        if: failure()
+        run: |
+          {
+            echo "### Production deploy failed"
+            echo "- Failed before **Make it live**: the previous version is still live. Nothing to roll back."
+            echo "- Failed in **Smoke test**: Vercel dashboard > personal-web > Production Deployment > **Instant Rollback** (Hobby can go back one deployment)."
+            echo "- A rollback does not undo database migrations. See the rollback runbook."
+          } >> "$GITHUB_STEP_SUMMARY"
