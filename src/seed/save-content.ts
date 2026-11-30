@@ -3,8 +3,7 @@ import type { Payload } from 'payload'
 import type { User } from '../payload-types'
 import { buildSeedContent } from './content'
 import type { SeedMediaKey } from './media'
-
-const context = { disableRevalidate: true }
+import { seedContext } from './seed-context'
 
 /**
  * Payload 3.94 does not pass `overrideAccess` to field validation when a global is updated, so
@@ -21,32 +20,33 @@ export async function saveSeedContent(
   mediaIds: Map<SeedMediaKey, number>,
 ): Promise<void> {
   const content = buildSeedContent((key) => mediaIds.get(key) ?? null)
-  const globalArgs = { context, user: SEED_USER, overrideAccess: true }
+  // A function, so every call gets its own fresh context object (see seed-context.ts).
+  const globalArgs = () => ({ context: seedContext(), user: SEED_USER, overrideAccess: true })
 
-  await payload.updateGlobal({ slug: 'site-settings', data: content.siteSettings, ...globalArgs })
-  await payload.updateGlobal({ slug: 'home', data: content.home, ...globalArgs })
-  await payload.updateGlobal({ slug: 'about', data: content.about, ...globalArgs })
-  await payload.updateGlobal({ slug: 'resume', data: content.resume, ...globalArgs })
+  await payload.updateGlobal({ slug: 'site-settings', data: content.siteSettings, ...globalArgs() })
+  await payload.updateGlobal({ slug: 'home', data: content.home, ...globalArgs() })
+  await payload.updateGlobal({ slug: 'about', data: content.about, ...globalArgs() })
+  await payload.updateGlobal({ slug: 'resume', data: content.resume, ...globalArgs() })
   await payload.updateGlobal({
     slug: 'experience-section',
     data: content.experienceSection,
-    ...globalArgs,
+    ...globalArgs(),
   })
   await payload.updateGlobal({
     slug: 'contact-section',
     data: content.contactSection,
-    ...globalArgs,
+    ...globalArgs(),
   })
   console.log('[seed] Saved the site settings and section content')
 
   for (const experience of content.experiences) {
-    await payload.create({ collection: 'experiences', data: experience, context })
+    await payload.create({ collection: 'experiences', data: experience, context: seedContext() })
   }
   console.log(`[seed] Added ${content.experiences.length} experiences`)
 
   // Created in display order; the orderable collection keeps this order.
   for (const project of content.projects) {
-    await payload.create({ collection: 'projects', data: project, context })
+    await payload.create({ collection: 'projects', data: project, context: seedContext() })
   }
   console.log(`[seed] Added ${content.projects.length} projects`)
 }
