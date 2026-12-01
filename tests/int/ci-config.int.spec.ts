@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { DIRECT_CONNECTION_FLAG } from '@/lib/env'
 
@@ -268,5 +270,126 @@ describe('Dependabot', () => {
     for (const name of ignoredMajors) {
       expect(pkg.dependencies[name] ?? pkg.devDependencies[name], name).toBeDefined()
     }
+  })
+})
+
+describe('production deploy workflow', () => {
+  type Step = { name: string; raw: string; text: string }
+
+  // Every step of the deploy job, split on its "- name:" line. `text` leaves out comment lines.
+  const steps: Step[] = readRepoFile('.github/workflows/deploy-production.yml')
+    .split(/^ {6}- name: /m)
+    .slice(1)
+    .map((raw) => ({
+      name: raw.slice(0, raw.indexOf('\n')).trim(),
+      raw,
+      text: raw
+        .split('\n')
+        .filter((line) => !/^\s*#/.test(line))
+        .join('\n'),
+    }))
+  const stepIndex = (name: string) => steps.findIndex((step) => step.name === name)
+  const runsVercel = (step: Step) => /^\s*[^#\n]*\bvercel (deploy|promote)\b/m.test(step.text)
+
+  /** The step's `run: |` script, without its YAML indentation. */
+  const runScript = (step: Step) => {
+    const lines = step.raw.split('\n')
+    const start = lines.findIndex((line) => /^\s+run: \|$/.test(line))
+    const body: string[] = []
+    for (const line of lines.slice(start + 1)) {
+      if (line.trim() !== '' && !line.startsWith(' '.repeat(10))) break
+      body.push(line.slice(10))
+    }
+    return body.join('\n').trim() + '\n'
+  }
+
+  const prepareStep = steps[stepIndex('Prepare the Vercel token')]
+
+  it('reads the VERCEL_TOKEN secret in one step only, after the CLI install, before any deploy', () => {
+    expect(prepareStep).toBeDefined()
+    const readers = steps.filter((step) => step.text.includes('secrets.VERCEL_TOKEN'))
+    expect(readers.map((step) => step.name)).toEqual([prepareStep.name])
+
+    const vercelSteps = steps.filter(runsVercel)
+    expect(vercelSteps.map((step) => step.name)).toEqual([
+      'Build on Vercel (migrations, then next build), not live yet',
+      'Make it live',
+    ])
+    expect(stepIndex(prepareStep.name)).toBeGreaterThan(stepIndex('Install the Vercel CLI'))
+    for (const step of vercelSteps) {
+      expect(stepIndex(step.name)).toBeGreaterThan(stepIndex(prepareStep.name))
+      // A step-level VERCEL_TOKEN would replace the cleaned value with the raw secret.
+      expect(step.text, step.name).not.toMatch(/^\s+VERCEL_TOKEN:/m)
+    }
+  })
+
+  // GitHub runs the step with bash. CI (Linux) always has it; on Windows it needs Git Bash on PATH.
+  const bashProbe = spawnSync('bash', ['-c', 'printf %s "$BASH_PROBE"'], {
+    env: { ...process.env, BASH_PROBE: 'ok' },
+    encoding: 'utf8',
+  })
+  const canRunBash = process.platform !== 'win32' || bashProbe.stdout === 'ok'
+
+  describe.skipIf(!canRunBash)('token clean-up', () => {
+    let tempDir = ''
+    beforeAll(() => {
+      tempDir = mkdtempSync(path.join(os.tmpdir(), 'deploy-token-'))
+    })
+    afterAll(() => rmSync(tempDir, { recursive: true, force: true }))
+    // Forward slashes, so Git Bash on Windows accepts the paths as well.
+    const toBashPath = (file: string) => file.replace(/\\/g, '/')
+
+    let runCount = 0
+    const runPrepareStep = (rawToken: string) => {
+      runCount += 1
+      const scriptFile = path.join(tempDir, `prepare-${runCount}.sh`)
+      const githubEnvFile = path.join(tempDir, `github-env-${runCount}`)
+      writeFileSync(scriptFile, runScript(prepareStep))
+      writeFileSync(githubEnvFile, '')
+      // The same flags GitHub uses for `shell: bash`.
+      const result = spawnSync(
+        'bash',
+        ['--noprofile', '--norc', '-eo', 'pipefail', toBashPath(scriptFile)],
+        {
+          env: {
+            ...process.env,
+            RAW_VERCEL_TOKEN: rawToken,
+            GITHUB_ENV: toBashPath(githubEnvFile),
+          },
+          encoding: 'utf8',
+        },
+      )
+      return {
+        status: result.status,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        githubEnv: readFileSync(githubEnvFile, 'utf8'),
+      }
+    }
+
+    it.each([
+      ['a trailing newline', 'tok_123ABC\n'],
+      ['Windows line endings', 'tok_123ABC\r\n'],
+      ['spaces and tabs around it', ' \ttok_123ABC \t'],
+      ['whitespace inside it', 'tok_123\nABC \r\n'],
+    ])('removes %s, masks the result and passes only the clean token on', (_, rawToken) => {
+      const { status, stdout, stderr, githubEnv } = runPrepareStep(rawToken)
+      expect(status).toBe(0)
+      // The mask is the only output, so the token is never printed in readable form.
+      expect(stdout).toBe('::add-mask::tok_123ABC\n')
+      expect(stderr).toBe('')
+      expect(githubEnv).toBe('VERCEL_TOKEN=tok_123ABC\n')
+    })
+
+    it.each([
+      ['empty', ''],
+      ['only whitespace', ' \r\n\t\n'],
+    ])('stops with a clear error when the secret is %s', (_, rawToken) => {
+      const { status, stdout, githubEnv } = runPrepareStep(rawToken)
+      expect(status).not.toBe(0)
+      expect(stdout).toMatch(/^::error::The VERCEL_TOKEN secret is empty/)
+      expect(stdout).not.toContain('::add-mask::')
+      expect(githubEnv).toBe('')
+    })
   })
 })
