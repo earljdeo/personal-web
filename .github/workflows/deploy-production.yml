@@ -67,10 +67,26 @@ jobs:
       - name: Install the Vercel CLI
         run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
 
+      # The only step that reads the VERCEL_TOKEN secret. A pasted token can carry spaces or a
+      # trailing newline, which the Vercel CLI rejects ("--token ... Must not contain"). This step
+      # removes all whitespace, masks the cleaned value, then passes it to the later steps as the
+      # VERCEL_TOKEN environment variable. It runs after the CLI install, so npm never sees it.
+      - name: Prepare the Vercel token
+        env:
+          RAW_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          token="$(printf '%s' "$RAW_VERCEL_TOKEN" | tr -d '[:space:]')"
+          if [ -z "$token" ]; then
+            echo "::error::The VERCEL_TOKEN secret is empty or only whitespace. Save the token again in the production environment's secrets. Nothing was deployed."
+            exit 1
+          fi
+          # Mask first, so no later log line can show the cleaned value.
+          printf '::add-mask::%s\n' "$token"
+          # Safe as a one-line entry: the value has no newlines left.
+          printf 'VERCEL_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
+
       - name: Build on Vercel (migrations, then next build), not live yet
         id: build
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           # Build logs stay in the Vercel dashboard (private). This public log only shows the URL.
           url="$(vercel deploy --prod --skip-domain --yes)"
@@ -85,7 +101,6 @@ jobs:
         id: promote
         if: github.event_name == 'push' || inputs.promote
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
         run: vercel promote "$DEPLOYMENT_URL" --yes --timeout=5m
 
