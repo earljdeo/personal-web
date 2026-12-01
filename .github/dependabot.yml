@@ -26,6 +26,22 @@ updates:
       # the Node.js version (package.json engines and .nvmrc).
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # TypeScript 6/7 need tsconfig changes (7 removes baseUrl), and TypeScript 7 has no JavaScript
+      # API yet, so typescript-eslint (npm run lint) cannot load it. Upgrade by hand later.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Payload 3 supports only these majors (peer ranges: next <17, react 19, graphql 16), and
+      # .npmrc's legacy-peer-deps hides mismatches. Move them together with Payload.
+      - dependency-name: 'next'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint-config-next'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'graphql'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

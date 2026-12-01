@@ -8,9 +8,9 @@ import { DIRECT_CONNECTION_FLAG } from '@/lib/env'
 import { evaluateAudit } from '../../.github/scripts/audit-gate.mjs'
 import { findHygieneProblems } from '../../.github/scripts/hygiene-check.mjs'
 
-// Vitest runs from the repository root.
+// Vitest runs from the repository root. Line endings are normalized for Windows checkouts.
 const readRepoFile = (relativePath: string) =>
-  readFileSync(path.resolve(process.cwd(), relativePath), 'utf8')
+  readFileSync(path.resolve(process.cwd(), relativePath), 'utf8').replace(/\r\n/g, '\n')
 const readJson = (relativePath: string) => JSON.parse(readRepoFile(relativePath))
 
 // The forbidden text is assembled at runtime so this file passes the hygiene check itself.
@@ -236,5 +236,37 @@ describe('deployment settings', () => {
     expect(pkg.engines).toEqual({ node: '24.x' })
     expect(readRepoFile('.nvmrc').trim()).toBe('24')
     expect(pkg.scripts.build).toContain('--max-old-space-size=6144')
+  })
+})
+
+describe('Dependabot', () => {
+  const pkg = readJson('package.json')
+  const npmUpdates = readRepoFile('.github/dependabot.yml')
+    .split(/^ {2}- package-ecosystem: /m)
+    .find((block) => block.startsWith('npm\n'))
+  const ignoredMajors = [
+    ...(npmUpdates ?? '').matchAll(
+      /- dependency-name: '([^']+)'\n\s+update-types: \['version-update:semver-major'\]/g,
+    ),
+  ].map((match) => match[1])
+
+  it('leaves major updates of TypeScript, Node.js types and Payload’s peers to manual upgrades', () => {
+    expect(ignoredMajors.sort()).toEqual(
+      [
+        '@types/node',
+        'eslint-config-next',
+        'graphql',
+        'next',
+        'react',
+        'react-dom',
+        'typescript',
+      ].sort(),
+    )
+  })
+
+  it('only ignores packages the site actually depends on', () => {
+    for (const name of ignoredMajors) {
+      expect(pkg.dependencies[name] ?? pkg.devDependencies[name], name).toBeDefined()
+    }
   })
 })
