@@ -213,6 +213,11 @@ credentials. The only secret it reads is the optional `HYGIENE_EXTRA_PATTERN` (a
   every schema change has a migration, and the production build.
 - **E2E** (Playwright), **CodeQL** and **dependency review**. Dependabot proposes updates weekly.
 
+**Production deploys** (`deploy-production.yml`) run CI again, wait for the owner's approval,
+then build on Vercel and make the new version live. Actions logs are public in this repository,
+so Vercel's build log is never printed there: read it in the Vercel dashboard, or with
+`vercel inspect <deployment> --logs` while signed in to Vercel.
+
 ## Styling
 
 Styles are written in SCSS.
