@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -354,6 +354,28 @@ describe('production deploy workflow', () => {
     }
   })
 
+  it('keeps Vercel’s output out of every public Actions log: files only, never an artifact', () => {
+    // `vercel deploy` streams Vercel's whole remote build log. Every workflow log is public.
+    const workflowDir = '.github/workflows'
+    const cliCalls = readdirSync(path.resolve(process.cwd(), workflowDir))
+      .filter((file) => /\.ya?ml$/.test(file))
+      .flatMap((file) =>
+        readRepoFile(`${workflowDir}/${file}`)
+          .split('\n')
+          .filter((line) => !/^\s*#/.test(line))
+          // The CLI in command position, not text that only mentions it, such as an echo.
+          .filter((line) => /(^|[;&|(]|\$\()\s*vercel\s+[a-z]/.test(line))
+          .map((line) => ({ file, line: line.trim() })),
+      )
+    expect(cliCalls.map((call) => call.file)).toEqual(['deploy-production.yml'])
+    for (const { line } of cliCalls) {
+      // Both stdout and stderr go to files.
+      expect(line).toMatch(/\s>\s*"[^"]+"\s+2>\s*"[^"]+"/)
+    }
+    // Anyone can download a public repository's artifacts.
+    expect(readRepoFile(`${workflowDir}/deploy-production.yml`)).not.toContain('upload-artifact')
+  })
+
   // GitHub runs the step with bash. CI (Linux) always has it; on Windows it needs Git Bash on PATH.
   const bashProbe = spawnSync('bash', ['-c', 'printf %s "$BASH_PROBE"'], {
     env: { ...process.env, BASH_PROBE: 'ok' },
@@ -424,7 +446,7 @@ describe('production deploy workflow', () => {
     })
   })
 
-  describe.skipIf(!canRunBash)('making the new deployment live', () => {
+  describe.skipIf(!canRunBash)('running the deploy steps (fake Vercel CLI and API)', () => {
     const TOKEN = 'tok_123ABC'
     const TEAM = 'team_TEST'
     const PROJECT = 'prj_TEST'
@@ -457,17 +479,29 @@ describe('production deploy workflow', () => {
     })
     afterAll(() => rmSync(tempDir, { recursive: true, force: true }))
 
+    /** What the fake Vercel CLI in tests/helpers/fake-vercel.sh prints, and its exit status. */
+    type FakeCli = { stdout?: string; stderr?: string; exit?: number }
+
     let runCount = 0
-    /** Runs one step's script against the fake API in tests/helpers/fake-curl.sh. */
+    /**
+     * Runs one step's script against the fake API in tests/helpers/fake-curl.sh and the fake
+     * Vercel CLI in tests/helpers/fake-vercel.sh.
+     */
     const runStep = (
       stepName: string,
       answers: Record<string, Answer[]>,
       extraEnv: Record<string, string> = {},
+      cli: FakeCli = {},
     ) => {
       runCount += 1
       const runDir = path.join(tempDir, `run-${runCount}`)
       const apiDir = path.join(runDir, 'api')
-      mkdirSync(apiDir, { recursive: true })
+      const cliDir = path.join(runDir, 'vercel-cli')
+      const runnerTemp = path.join(runDir, 'runner-temp')
+      for (const dir of [apiDir, cliDir, runnerTemp]) mkdirSync(dir, { recursive: true })
+      if (cli.stdout !== undefined) writeFileSync(path.join(cliDir, 'stdout'), cli.stdout)
+      if (cli.stderr !== undefined) writeFileSync(path.join(cliDir, 'stderr'), cli.stderr)
+      if (cli.exit !== undefined) writeFileSync(path.join(cliDir, 'exit'), String(cli.exit))
       // One file per answer, named the way the fake looks it up. The last answer repeats.
       for (const [request, list] of Object.entries(answers)) {
         const [method, url] = request.split(' ')
@@ -483,7 +517,8 @@ describe('production deploy workflow', () => {
       const summaryFile = path.join(runDir, 'step-summary')
       writeFileSync(
         scriptFile,
-        `source tests/helpers/fake-curl.sh\n${runScript(stepNamed(stepName))}`,
+        'source tests/helpers/fake-curl.sh\nsource tests/helpers/fake-vercel.sh\n' +
+          runScript(stepNamed(stepName)),
       )
       writeFileSync(outputFile, '')
       writeFileSync(summaryFile, '')
@@ -499,7 +534,9 @@ describe('production deploy workflow', () => {
           DEPLOYMENT_ID: NEW_ID,
           GITHUB_OUTPUT: toBashPath(outputFile),
           GITHUB_STEP_SUMMARY: toBashPath(summaryFile),
+          RUNNER_TEMP: toBashPath(runnerTemp),
           FAKE_API: toBashPath(apiDir),
+          FAKE_VERCEL: toBashPath(cliDir),
           // No waiting between checks, and at most 3 of them.
           PROMOTE_POLL_SECONDS: '0',
           PROMOTE_MAX_POLLS: '3',
@@ -507,13 +544,14 @@ describe('production deploy workflow', () => {
         },
         encoding: 'utf8',
       })
-      const record = (file: string) => {
+      const readOrEmpty = (file: string) => {
         try {
-          return readFileSync(path.join(apiDir, file), 'utf8')
+          return readFileSync(file, 'utf8')
         } catch {
           return ''
         }
       }
+      const record = (file: string) => readOrEmpty(path.join(apiDir, file))
       return {
         status: result.status,
         stdout: result.stdout,
@@ -523,6 +561,8 @@ describe('production deploy workflow', () => {
         calls: record('calls').split('\n').filter(Boolean),
         argv: record('argv'),
         headers: record('headers').split('\n').filter(Boolean),
+        cliArgv: readOrEmpty(path.join(cliDir, 'argv')),
+        runnerTempFile: (name: string) => readOrEmpty(path.join(runnerTemp, name)),
       }
     }
 
@@ -532,6 +572,139 @@ describe('production deploy workflow', () => {
       expect(run.argv).not.toContain(TOKEN)
       expect(run.stdout + run.stderr).not.toContain(TOKEN)
     }
+
+    describe('building on Vercel', () => {
+      const runBuild = (cli: FakeCli) =>
+        runStep('Build on Vercel (migrations, then next build), not live yet', {}, {}, cli)
+
+      const BUILD_ID = 'AbC123dEf456GhI789jKl012MnOp'
+      const BUILT_URL = `https://${BUILT_HOST}`
+      // Lines like the ones `vercel deploy` streams on stderr: its progress, then Vercel's remote
+      // build log. None of them may reach the public log.
+      const BUILD_LOG = [
+        'Vercel CLI 68.0.0',
+        'Retrieving project…',
+        `Deploying ${TEAM}/personal-web`,
+        `  Inspect         https://vercel.com/team-slug/personal-web/${BUILD_ID}`,
+        `▲ Production      ${BUILT_URL}`,
+        'Building…',
+        'Running build in Washington, D.C., USA (East) – iad1',
+        '[12:22:28] INFO: Reading migration files from /vercel/path0/src/migrations',
+        'FAKE BUILD LOG LINE: nothing from here may be public',
+        '::warning::A workflow command printed during the build',
+        'Route (app)                 Revalidate  Expire',
+      ]
+      const lines = (...items: string[]) => items.map((item) => `${item}\n`).join('')
+
+      type BuildRun = ReturnType<typeof runBuild>
+      /** No line of Vercel's output is in the step's log, its error output or the summary. */
+      const expectNoVercelOutput = (run: BuildRun, output: string[]) => {
+        for (const line of output.map((item) => item.trim()).filter(Boolean)) {
+          expect(run.stdout, line).not.toContain(line)
+          expect(run.stderr, line).not.toContain(line)
+          expect(run.summary, line).not.toContain(line)
+        }
+      }
+
+      it('passes the URL on, and keeps the build log in a private file', () => {
+        const run = runBuild({ stdout: lines(BUILT_URL), stderr: lines(...BUILD_LOG) })
+        expect(run.stderr).toBe('')
+        expect(run.status).toBe(0)
+        // The CLI reads the token from VERCEL_TOKEN, so it is not on the command line.
+        expect(run.cliArgv).toBe('deploy --prod --skip-domain --yes\n')
+        // Exactly what "Make it live" reads.
+        expect(run.outputs).toBe(`url=${BUILT_URL}\n`)
+        expect(run.stdout).toBe(
+          lines(
+            `Vercel built the new deployment (not live yet): ${BUILT_URL}`,
+            'Its build log is private: open the deployment in the Vercel dashboard.',
+          ),
+        )
+        expect(run.summary).toBe(
+          lines(`Staged deployment (opens only with a Vercel login): ${BUILT_URL}`),
+        )
+        expectNoVercelOutput(run, BUILD_LOG)
+        // Captured on the runner (GitHub empties RUNNER_TEMP after the job), never printed.
+        expect(run.runnerTempFile('vercel-deploy-log.txt')).toBe(lines(...BUILD_LOG))
+      })
+
+      it.each([
+        ['plain', BUILD_LOG],
+        // The CLI may color its output; the ID is still found.
+        [
+          'colored',
+          BUILD_LOG.map((line) =>
+            line.includes('Inspect') ? `\x1b[2K\x1b[G${line}\x1b[0m` : line,
+          ),
+        ],
+      ])(
+        'fails a broken build without printing its log, naming the deployment (%s output)',
+        (_, buildLog) => {
+          const output = [...buildLog, 'Error: Command "npm run build" exited with 1']
+          const run = runBuild({ stderr: lines(...output), exit: 1 })
+          expect(run.status).toBe(1)
+          expect(run.stderr).toBe('')
+          expect(run.outputs).toBe('')
+          expect(run.stdout).toBe(
+            lines(
+              '::error::vercel deploy failed (exit code 1). Nothing was made live.',
+              "Vercel's output, including its build log, is not shown here because this log is public.",
+              `Deployment: dpl_${BUILD_ID}`,
+              'To read its build log, sign in to Vercel, then either open this deployment in the',
+              'dashboard (personal-web > Deployments) or run on your own computer:',
+              `  vercel inspect dpl_${BUILD_ID} --logs`,
+            ),
+          )
+          expect(run.summary).toBe(
+            lines(
+              `Vercel build failed (exit code 1), deployment dpl_${BUILD_ID}. ` +
+                'Its build log is private: see the Vercel dashboard.',
+            ),
+          )
+          expectNoVercelOutput(run, output)
+          expect(run.runnerTempFile('vercel-deploy-log.txt')).toBe(lines(...output))
+        },
+      )
+
+      it('fails with a short message when Vercel stops before creating a deployment', () => {
+        const output = [
+          'Vercel CLI 68.0.0',
+          'Error: You defined "--token", but its contents are invalid. Must not contain: "\\n"',
+          'Learn More: https://err.sh/vercel/invalid-token-value',
+        ]
+        const run = runBuild({ stderr: lines(...output), exit: 2 })
+        expect(run.status).toBe(1)
+        expect(run.stderr).toBe('')
+        expect(run.outputs).toBe('')
+        expect(run.stdout).toContain('::error::vercel deploy failed (exit code 2).')
+        expect(run.stdout).toContain("Vercel's output names no deployment")
+        expect(run.stdout).toContain('Check that the VERCEL_TOKEN secret is valid and not expired')
+        expect(run.stdout + run.summary).not.toContain('dpl_')
+        expect(run.summary).toBe(
+          lines(
+            'Vercel build failed (exit code 2). Its build log is private: see the Vercel dashboard.',
+          ),
+        )
+        expectNoVercelOutput(run, output)
+      })
+
+      it.each([
+        ['nothing', ''],
+        ['no URL', lines('Building…')],
+        ['more than the URL', lines(BUILT_URL, 'FAKE STDOUT LINE: not public either')],
+      ])('fails when vercel deploy succeeds but prints %s on stdout', (_, stdout) => {
+        const run = runBuild({ stdout, stderr: lines(...BUILD_LOG) })
+        expect(run.status).toBe(1)
+        expect(run.outputs).toBe('')
+        expect(run.stdout).toContain(
+          '::error::vercel deploy did not return a deployment URL. Nothing was made live.',
+        )
+        expect(run.stdout).toContain(`Deployment: dpl_${BUILD_ID}`)
+        // The URL alone is fine to show; any other stdout line is not.
+        const otherStdout = stdout.split('\n').filter((line) => line !== BUILT_URL)
+        expectNoVercelOutput(run, [...BUILD_LOG, ...otherStdout])
+      })
+    })
 
     it('promotes the new deployment, then waits until the production domain points at it', () => {
       const run = runStep('Make it live', {

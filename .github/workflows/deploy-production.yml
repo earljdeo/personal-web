@@ -2,7 +2,8 @@
 # 1. Re-runs the full CI on this exact commit.
 # 2. Waits for the owner's approval at the GitHub "production" environment.
 # 3. Vercel builds it with production settings (database migrations, then next build).
-#    The new version is not live yet (--skip-domain).
+#    The new version is not live yet (--skip-domain). Vercel's build log stays out of this
+#    public log; read it in the Vercel dashboard.
 # 4. Makes it live through the Vercel REST API (not `vercel promote`: see
 #    .github/scripts/vercel-api.sh), then checks that the public domain serves the new
 #    deployment and that its pages load.
@@ -87,17 +88,59 @@ jobs:
           # Safe as a one-line entry: the value has no newlines left.
           printf 'VERCEL_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
 
+      # This repository is public, so anyone can read this log. `vercel deploy` streams Vercel's
+      # whole remote build log (install, migrations, next build), so its output goes to files in
+      # RUNNER_TEMP instead, which GitHub empties at the end of the job. The files are never
+      # printed or uploaded as an artifact (anyone can download a public repository's
+      # artifacts). The build log stays readable, privately, in the Vercel dashboard.
       - name: Build on Vercel (migrations, then next build), not live yet
         id: build
         run: |
-          # Build logs stay in the Vercel dashboard (private). This public log only shows the URL.
-          url="$(vercel deploy --prod --skip-domain --yes)"
-          case "$url" in
-            https://*) ;;
-            *) echo "::error::vercel deploy did not return a deployment URL."; exit 1 ;;
-          esac
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Staged deployment (opens only with a Vercel login): $url" >> "$GITHUB_STEP_SUMMARY"
+          # stdout gets only the deployment URL; stderr gets the progress and the build log.
+          url_file="$RUNNER_TEMP/vercel-deploy-url.txt"
+          log_file="$RUNNER_TEMP/vercel-deploy-log.txt"
+          exit_code=0
+          vercel deploy --prod --skip-domain --yes > "$url_file" 2> "$log_file" || exit_code=$?
+          url="$(cat "$url_file")"
+          if [ "$exit_code" -eq 0 ] && [[ "$url" == https://* && "$url" != *[[:space:]]* ]]; then
+            echo "url=$url" >> "$GITHUB_OUTPUT"
+            echo "Vercel built the new deployment (not live yet): $url"
+            echo "Its build log is private: open the deployment in the Vercel dashboard."
+            echo "Staged deployment (opens only with a Vercel login): $url" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # It failed. Print the exit code and the deployment's ID, never a line of the output.
+          # Once Vercel has created the deployment, the CLI prints its dashboard link,
+          # "Inspect  https://vercel.com/<team>/<project>/<id>"; the ID is "dpl_" plus <id>.
+          # One sed call, no pipeline: it removes color codes, then prints each such <id>.
+          inspect_ids="$(sed -nE -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' \
+            -e 's#.*Inspect[[:space:]]+https://vercel\.com/[A-Za-z0-9_-]+/[A-Za-z0-9._-]+/([A-Za-z0-9]+).*#\1#p' \
+            "$log_file")"
+          inspect_id="${inspect_ids%%$'\n'*}"
+          deployment_id=""
+          if [[ "$inspect_id" =~ ^[A-Za-z0-9]{8,64}$ ]]; then
+            deployment_id="dpl_${inspect_id}"
+          fi
+
+          if [ "$exit_code" -ne 0 ]; then
+            echo "::error::vercel deploy failed (exit code ${exit_code}). Nothing was made live."
+          else
+            echo "::error::vercel deploy did not return a deployment URL. Nothing was made live."
+          fi
+          echo "Vercel's output, including its build log, is not shown here because this log is public."
+          if [ -n "$deployment_id" ]; then
+            echo "Deployment: ${deployment_id}"
+            echo "To read its build log, sign in to Vercel, then either open this deployment in the"
+            echo "dashboard (personal-web > Deployments) or run on your own computer:"
+            echo "  vercel inspect ${deployment_id} --logs"
+          else
+            echo "Vercel's output names no deployment, so it most likely stopped before building."
+            echo "Check that the VERCEL_TOKEN secret is valid and not expired, and Vercel's status page."
+            echo "If the Vercel dashboard (personal-web > Deployments) lists a failed deployment, its build log is there."
+          fi
+          echo "Vercel build failed (exit code ${exit_code})${deployment_id:+, deployment ${deployment_id}}. Its build log is private: see the Vercel dashboard." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       # Promotes with the REST API, because `vercel promote` needs a user lookup that this
       # project-scoped token can't do. It only points the domains at the build above; nothing
