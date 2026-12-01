@@ -3,7 +3,9 @@
 # 2. Waits for the owner's approval at the GitHub "production" environment.
 # 3. Vercel builds it with production settings (database migrations, then next build).
 #    The new version is not live yet (--skip-domain).
-# 4. Makes it live (vercel promote), then smoke-tests the public site.
+# 4. Makes it live through the Vercel REST API (not `vercel promote`: see
+#    .github/scripts/vercel-api.sh), then checks that the public domain serves the new
+#    deployment and that its pages load.
 name: Deploy production
 
 on:
@@ -97,18 +99,85 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Staged deployment (opens only with a Vercel login): $url" >> "$GITHUB_STEP_SUMMARY"
 
+      # Promotes with the REST API, because `vercel promote` needs a user lookup that this
+      # project-scoped token can't do. It only points the domains at the build above; nothing
+      # is rebuilt.
       - name: Make it live
         id: promote
         if: github.event_name == 'push' || inputs.promote
         env:
           DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
-        run: vercel promote "$DEPLOYMENT_URL" --yes --timeout=5m
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          source .github/scripts/vercel-api.sh
+          team="teamId=${VERCEL_ORG_ID}"
+          production_host="$(url_host "${PRODUCTION_URL:-}")"
+          if [ -z "$production_host" ]; then
+            echo "::error::The PRODUCTION_URL variable is empty. Nothing was promoted."
+            exit 1
+          fi
+
+          # 1. The deployment built above must be ready, built for production, and in this project.
+          deployment="$(vercel_api GET "/v13/deployments/$(url_host "$DEPLOYMENT_URL")?${team}")"
+          deployment_id="$(json_get id <<< "$deployment")"
+          ready_state="$(json_get readyState <<< "$deployment")"
+          target="$(json_get target <<< "$deployment")"
+          project_id="$(json_get projectId <<< "$deployment")"
+          if [[ "$deployment_id" != dpl_* || "$ready_state" != "READY" || "$target" != "production" \
+            || "$project_id" != "$VERCEL_PROJECT_ID" ]]; then
+            echo "::error::The new deployment is not a ready production deployment of this project (state: ${ready_state:-unknown}, target: ${target:-none}). Nothing was promoted."
+            exit 1
+          fi
+          echo "deployment_id=${deployment_id}" >> "$GITHUB_OUTPUT"
+
+          # 2. Point the production domains at it.
+          vercel_api POST "/v10/projects/${VERCEL_PROJECT_ID}/promote/${deployment_id}?${team}" '{}' > /dev/null
+          echo "requested=true" >> "$GITHUB_OUTPUT"
+          echo "Vercel accepted the promotion of ${deployment_id}."
+
+          # 3. Wait until the production domain points at it: every 5 seconds, for up to 5 minutes.
+          poll_seconds="${PROMOTE_POLL_SECONDS:-5}"
+          max_polls="${PROMOTE_MAX_POLLS:-60}"
+          for ((poll = 1; poll <= max_polls; poll++)); do
+            response="$(vercel_api GET "/v2/deployments/${deployment_id}/aliases?${team}")"
+            if grep -qxF "$production_host" <<< "$(json_get 'aliases.*.alias' <<< "$response")"; then
+              echo "Live: ${production_host} now points at ${deployment_id}."
+              exit 0
+            fi
+            # Stop early if Vercel reports that this promotion failed.
+            project="$(vercel_api GET "/v9/projects/${VERCEL_PROJECT_ID}?${team}&rollbackInfo=true")"
+            job_status="$(json_get lastAliasRequest.jobStatus <<< "$project")"
+            if [ "$(json_get lastAliasRequest.toDeploymentId <<< "$project")" = "$deployment_id" ] \
+              && [ "$job_status" = "failed" ]; then
+              echo "::error::Vercel could not point the production domains at ${deployment_id}. Check the project in the Vercel dashboard."
+              exit 1
+            fi
+            echo "Waiting for ${production_host} (${poll}/${max_polls}), promotion status: ${job_status:-unknown}"
+            sleep "$poll_seconds"
+          done
+          echo "::error::${production_host} still does not point at ${deployment_id}. Vercel may still finish the promotion: check the Vercel dashboard."
+          exit 1
 
       - name: Smoke test the live site
         if: steps.promote.outcome == 'success'
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          DEPLOYMENT_ID: ${{ steps.promote.outputs.deployment_id }}
         run: |
+          set -euo pipefail
+          source .github/scripts/vercel-api.sh
+          production_host="$(url_host "$PRODUCTION_URL")"
+
+          # The domain must serve the deployment this run built, not an older one. The site sends
+          # no header that names its deployment, so this asks the Vercel API.
+          response="$(vercel_api GET "/v2/deployments/${DEPLOYMENT_ID}/aliases?teamId=${VERCEL_ORG_ID}")"
+          if ! grep -qxF "$production_host" <<< "$(json_get 'aliases.*.alias' <<< "$response")"; then
+            echo "::error::${production_host} does not point at the new deployment ${DEPLOYMENT_ID}."
+            exit 1
+          fi
+          echo "${production_host} is served by the new deployment ${DEPLOYMENT_ID}."
+
           for path in / /admin/login; do
             code="$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' \
               --fail --retry 4 --retry-delay 10 --retry-all-errors --max-time 30 \
@@ -122,10 +191,16 @@ jobs:
 
       - name: What to do next if this failed
         if: failure()
+        env:
+          PROMOTE_REQUESTED: ${{ steps.promote.outputs.requested }}
         run: |
           {
             echo "### Production deploy failed"
-            echo "- Failed before **Make it live**: the previous version is still live. Nothing to roll back."
-            echo "- Failed in **Smoke test**: Vercel dashboard > personal-web > Production Deployment > **Instant Rollback** (Hobby can go back one deployment)."
+            if [ "$PROMOTE_REQUESTED" = "true" ]; then
+              echo "- Vercel accepted the promotion, so the new version may be live. Open the site and the Vercel dashboard."
+              echo "- If the live site is broken: Vercel dashboard > personal-web > Production Deployment > **Instant Rollback** (Hobby can go back one deployment)."
+            else
+              echo "- It failed before the promotion was requested: the previous version is still live. Nothing to roll back."
+            fi
             echo "- A rollback does not undo database migrations. See the rollback runbook."
           } >> "$GITHUB_STEP_SUMMARY"

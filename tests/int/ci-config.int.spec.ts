@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -289,7 +289,10 @@ describe('production deploy workflow', () => {
         .join('\n'),
     }))
   const stepIndex = (name: string) => steps.findIndex((step) => step.name === name)
-  const runsVercel = (step: Step) => /^\s*[^#\n]*\bvercel (deploy|promote)\b/m.test(step.text)
+  const stepNamed = (name: string) => steps[stepIndex(name)]
+  const runsVercelCli = (step: Step) => /^\s*[^#\n]*\bvercel [a-z]/m.test(step.text)
+  // Steps that send the token: the Vercel CLI reads VERCEL_TOKEN, and so do the API helpers.
+  const usesToken = (step: Step) => runsVercelCli(step) || step.text.includes('vercel-api.sh')
 
   /** The step's `run: |` script, without its YAML indentation. */
   const runScript = (step: Step) => {
@@ -310,16 +313,44 @@ describe('production deploy workflow', () => {
     const readers = steps.filter((step) => step.text.includes('secrets.VERCEL_TOKEN'))
     expect(readers.map((step) => step.name)).toEqual([prepareStep.name])
 
-    const vercelSteps = steps.filter(runsVercel)
-    expect(vercelSteps.map((step) => step.name)).toEqual([
+    const tokenSteps = steps.filter(usesToken)
+    expect(tokenSteps.map((step) => step.name)).toEqual([
       'Build on Vercel (migrations, then next build), not live yet',
       'Make it live',
+      'Smoke test the live site',
     ])
     expect(stepIndex(prepareStep.name)).toBeGreaterThan(stepIndex('Install the Vercel CLI'))
-    for (const step of vercelSteps) {
+    for (const step of tokenSteps) {
       expect(stepIndex(step.name)).toBeGreaterThan(stepIndex(prepareStep.name))
       // A step-level VERCEL_TOKEN would replace the cleaned value with the raw secret.
       expect(step.text, step.name).not.toMatch(/^\s+VERCEL_TOKEN:/m)
+    }
+  })
+
+  it('uses the Vercel CLI only to build, and promotes through the REST API', () => {
+    // `vercel promote` first looks up the user (GET /v2/user). The project-scoped deploy token
+    // gets "User not found" (404) there, so the CLI fails before it promotes anything.
+    expect(steps.filter(runsVercelCli).map((step) => step.name)).toEqual([
+      'Build on Vercel (migrations, then next build), not live yet',
+    ])
+    const promote = stepNamed('Make it live')
+    expect(promote.text).toMatch(
+      /vercel_api POST "\/v10\/projects\/\$\{VERCEL_PROJECT_ID\}\/promote\//,
+    )
+    // A manual run can still build without making the new version live.
+    expect(promote.text).toContain("if: github.event_name == 'push' || inputs.promote")
+    expect(stepNamed('Smoke test the live site').text).toContain(
+      "if: steps.promote.outcome == 'success'",
+    )
+  })
+
+  it('passes the token to curl on stdin only, never as a command-line argument', () => {
+    const helpers = readRepoFile('.github/scripts/vercel-api.sh')
+    expect(helpers).toContain(`printf 'Authorization: Bearer %s\\n' "$VERCEL_TOKEN" |`)
+    expect(helpers).toContain('--header @-')
+    expect(helpers.match(/\$\{?VERCEL_TOKEN\b/g)).toHaveLength(1)
+    for (const step of steps) {
+      expect(step.text, step.name).not.toMatch(/Authorization|\$\{?VERCEL_TOKEN\b/)
     }
   })
 
@@ -329,6 +360,8 @@ describe('production deploy workflow', () => {
     encoding: 'utf8',
   })
   const canRunBash = process.platform !== 'win32' || bashProbe.stdout === 'ok'
+  // Forward slashes, so Git Bash on Windows accepts the paths as well.
+  const toBashPath = (file: string) => file.replace(/\\/g, '/')
 
   describe.skipIf(!canRunBash)('token clean-up', () => {
     let tempDir = ''
@@ -336,8 +369,6 @@ describe('production deploy workflow', () => {
       tempDir = mkdtempSync(path.join(os.tmpdir(), 'deploy-token-'))
     })
     afterAll(() => rmSync(tempDir, { recursive: true, force: true }))
-    // Forward slashes, so Git Bash on Windows accepts the paths as well.
-    const toBashPath = (file: string) => file.replace(/\\/g, '/')
 
     let runCount = 0
     const runPrepareStep = (rawToken: string) => {
@@ -390,6 +421,239 @@ describe('production deploy workflow', () => {
       expect(stdout).toMatch(/^::error::The VERCEL_TOKEN secret is empty/)
       expect(stdout).not.toContain('::add-mask::')
       expect(githubEnv).toBe('')
+    })
+  })
+
+  describe.skipIf(!canRunBash)('making the new deployment live', () => {
+    const TOKEN = 'tok_123ABC'
+    const TEAM = 'team_TEST'
+    const PROJECT = 'prj_TEST'
+    const NEW_ID = 'dpl_NEW'
+    const SITE_HOST = 'site.example.vercel.app'
+    const BUILT_HOST = 'site-new.vercel.app'
+
+    // Requests as the fake curl records them: the method, then the URL without "https://".
+    const DEPLOYMENT = `GET api.vercel.com/v13/deployments/${BUILT_HOST}?teamId=${TEAM}`
+    const PROMOTE = `POST api.vercel.com/v10/projects/${PROJECT}/promote/${NEW_ID}?teamId=${TEAM}`
+    const ALIASES = `GET api.vercel.com/v2/deployments/${NEW_ID}/aliases?teamId=${TEAM}`
+    const PROMOTION_STATUS = `GET api.vercel.com/v9/projects/${PROJECT}?teamId=${TEAM}&rollbackInfo=true`
+    const page = (pathname: string) => `GET ${SITE_HOST}${pathname}`
+
+    type Answer = [status: number, body: unknown]
+    const readyDeployment = {
+      id: NEW_ID,
+      readyState: 'READY',
+      target: 'production',
+      projectId: PROJECT,
+    }
+    const aliasList = (...hosts: string[]) => ({ aliases: hosts.map((alias) => ({ alias })) })
+    const promotion = (jobStatus: string) => ({
+      lastAliasRequest: { toDeploymentId: NEW_ID, jobStatus, type: 'promote' },
+    })
+
+    let tempDir = ''
+    beforeAll(() => {
+      tempDir = mkdtempSync(path.join(os.tmpdir(), 'deploy-promote-'))
+    })
+    afterAll(() => rmSync(tempDir, { recursive: true, force: true }))
+
+    let runCount = 0
+    /** Runs one step's script against the fake API in tests/helpers/fake-curl.sh. */
+    const runStep = (
+      stepName: string,
+      answers: Record<string, Answer[]>,
+      extraEnv: Record<string, string> = {},
+    ) => {
+      runCount += 1
+      const runDir = path.join(tempDir, `run-${runCount}`)
+      const apiDir = path.join(runDir, 'api')
+      mkdirSync(apiDir, { recursive: true })
+      // One file per answer, named the way the fake looks it up. The last answer repeats.
+      for (const [request, list] of Object.entries(answers)) {
+        const [method, url] = request.split(' ')
+        const name = `${method}_${url.replace(/\?.*$/, '').replace(/\//g, '_')}`
+        list.forEach(([status, body], index) => {
+          const text = `${status}\n${typeof body === 'string' ? body : JSON.stringify(body)}`
+          writeFileSync(path.join(apiDir, `${name}.${index + 1}`), text)
+          if (index === list.length - 1) writeFileSync(path.join(apiDir, name), text)
+        })
+      }
+      const scriptFile = path.join(runDir, 'step.sh')
+      const outputFile = path.join(runDir, 'github-output')
+      const summaryFile = path.join(runDir, 'step-summary')
+      writeFileSync(
+        scriptFile,
+        `source tests/helpers/fake-curl.sh\n${runScript(stepNamed(stepName))}`,
+      )
+      writeFileSync(outputFile, '')
+      writeFileSync(summaryFile, '')
+      // The deploy job sets no `shell`, so GitHub runs these steps with `bash -e`.
+      const result = spawnSync('bash', ['--noprofile', '--norc', '-e', toBashPath(scriptFile)], {
+        env: {
+          ...process.env,
+          VERCEL_TOKEN: TOKEN,
+          VERCEL_ORG_ID: TEAM,
+          VERCEL_PROJECT_ID: PROJECT,
+          DEPLOYMENT_URL: `https://${BUILT_HOST}`,
+          PRODUCTION_URL: `https://${SITE_HOST}`,
+          DEPLOYMENT_ID: NEW_ID,
+          GITHUB_OUTPUT: toBashPath(outputFile),
+          GITHUB_STEP_SUMMARY: toBashPath(summaryFile),
+          FAKE_API: toBashPath(apiDir),
+          // No waiting between checks, and at most 3 of them.
+          PROMOTE_POLL_SECONDS: '0',
+          PROMOTE_MAX_POLLS: '3',
+          ...extraEnv,
+        },
+        encoding: 'utf8',
+      })
+      const record = (file: string) => {
+        try {
+          return readFileSync(path.join(apiDir, file), 'utf8')
+        } catch {
+          return ''
+        }
+      }
+      return {
+        status: result.status,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        outputs: readFileSync(outputFile, 'utf8'),
+        summary: readFileSync(summaryFile, 'utf8'),
+        calls: record('calls').split('\n').filter(Boolean),
+        argv: record('argv'),
+        headers: record('headers').split('\n').filter(Boolean),
+      }
+    }
+
+    /** The token went to `apiCalls` API calls as a header on stdin, and nowhere else. */
+    const expectTokenOnlyInHeaders = (run: ReturnType<typeof runStep>, apiCalls: number) => {
+      expect(run.headers).toEqual(Array(apiCalls).fill(`Authorization: Bearer ${TOKEN}`))
+      expect(run.argv).not.toContain(TOKEN)
+      expect(run.stdout + run.stderr).not.toContain(TOKEN)
+    }
+
+    it('promotes the new deployment, then waits until the production domain points at it', () => {
+      const run = runStep('Make it live', {
+        [DEPLOYMENT]: [[200, readyDeployment]],
+        [PROMOTE]: [[201, '']],
+        [ALIASES]: [
+          [200, aliasList()],
+          [200, aliasList('site-team.vercel.app', SITE_HOST)],
+        ],
+        [PROMOTION_STATUS]: [[200, promotion('in-progress')]],
+      })
+      expect(run.stderr).toBe('')
+      expect(run.status).toBe(0)
+      // Only deployment and project endpoints: never GET /v2/user, which this token can't read.
+      expect(run.calls).toEqual([DEPLOYMENT, PROMOTE, ALIASES, PROMOTION_STATUS, ALIASES])
+      expect(run.outputs).toBe(`deployment_id=${NEW_ID}\nrequested=true\n`)
+      expect(run.stdout).toContain(`Waiting for ${SITE_HOST} (1/3), promotion status: in-progress`)
+      expect(run.stdout).toContain(`Live: ${SITE_HOST} now points at ${NEW_ID}.`)
+      expectTokenOnlyInHeaders(run, 5)
+    })
+
+    it.each([
+      ['still building', { ...readyDeployment, readyState: 'BUILDING' }],
+      ['a preview', { ...readyDeployment, target: null }],
+      ['from another project', { ...readyDeployment, projectId: 'prj_OTHER' }],
+    ])('promotes nothing when the new deployment is %s', (_, deployment) => {
+      const run = runStep('Make it live', { [DEPLOYMENT]: [[200, deployment]] })
+      expect(run.status).not.toBe(0)
+      expect(run.stdout).toContain(
+        '::error::The new deployment is not a ready production deployment of this project',
+      )
+      expect(run.calls).toEqual([DEPLOYMENT])
+      expect(run.outputs).toBe('')
+    })
+
+    it('stops with Vercel’s error message when the promotion is refused', () => {
+      const run = runStep('Make it live', {
+        [DEPLOYMENT]: [[200, readyDeployment]],
+        [PROMOTE]: [[403, { error: { code: 'forbidden', message: 'Not allowed.' } }]],
+      })
+      expect(run.status).not.toBe(0)
+      expect(run.stderr).toContain(
+        `::error::Vercel API POST /v10/projects/${PROJECT}/promote/${NEW_ID} failed: ` +
+          '{"error":{"code":"forbidden","message":"Not allowed."}}',
+      )
+      expect(run.calls).toEqual([DEPLOYMENT, PROMOTE])
+      // No "requested=true", so the failure summary says the old version is still live.
+      expect(run.outputs).toBe(`deployment_id=${NEW_ID}\n`)
+      expectTokenOnlyInHeaders(run, 2)
+    })
+
+    it('stops early when Vercel reports that the promotion failed', () => {
+      const run = runStep('Make it live', {
+        [DEPLOYMENT]: [[200, readyDeployment]],
+        [PROMOTE]: [[201, '']],
+        [ALIASES]: [[200, aliasList()]],
+        [PROMOTION_STATUS]: [[200, promotion('failed')]],
+      })
+      expect(run.status).not.toBe(0)
+      expect(run.stdout).toContain(
+        `::error::Vercel could not point the production domains at ${NEW_ID}.`,
+      )
+      expect(run.calls).toEqual([DEPLOYMENT, PROMOTE, ALIASES, PROMOTION_STATUS])
+      expect(run.outputs).toBe(`deployment_id=${NEW_ID}\nrequested=true\n`)
+    })
+
+    it('gives up when the production domain never points at the new deployment', () => {
+      const run = runStep('Make it live', {
+        [DEPLOYMENT]: [[200, readyDeployment]],
+        [PROMOTE]: [[201, '']],
+        [ALIASES]: [[200, aliasList('site-team.vercel.app')]],
+        [PROMOTION_STATUS]: [[200, promotion('in-progress')]],
+      })
+      expect(run.status).not.toBe(0)
+      expect(run.stdout).toContain(`::error::${SITE_HOST} still does not point at ${NEW_ID}.`)
+      expect(run.calls.filter((call) => call === ALIASES)).toHaveLength(3)
+    })
+
+    it('smoke test passes when the domain serves the new deployment and its pages load', () => {
+      const run = runStep('Smoke test the live site', {
+        [ALIASES]: [[200, aliasList(SITE_HOST)]],
+        [page('/')]: [[200, '']],
+        [page('/admin/login')]: [[200, '']],
+      })
+      expect(run.stderr).toBe('')
+      expect(run.status).toBe(0)
+      expect(run.calls).toEqual([ALIASES, page('/'), page('/admin/login')])
+      expect(run.stdout).toContain(`${SITE_HOST} is served by the new deployment ${NEW_ID}.`)
+      expectTokenOnlyInHeaders(run, 1)
+    })
+
+    it('smoke test fails while the domain still serves an older deployment', () => {
+      const run = runStep('Smoke test the live site', {
+        [ALIASES]: [[200, aliasList('site-team.vercel.app')]],
+        [page('/')]: [[200, '']],
+        [page('/admin/login')]: [[200, '']],
+      })
+      expect(run.status).not.toBe(0)
+      expect(run.stdout).toContain(
+        `::error::${SITE_HOST} does not point at the new deployment ${NEW_ID}.`,
+      )
+      expect(run.calls).toEqual([ALIASES])
+    })
+
+    it('smoke test fails when a page does not load', () => {
+      const run = runStep('Smoke test the live site', {
+        [ALIASES]: [[200, aliasList(SITE_HOST)]],
+        [page('/')]: [[200, '']],
+        [page('/admin/login')]: [[500, '']],
+      })
+      expect(run.status).not.toBe(0)
+      expect(run.stdout).toContain('::error::Smoke test failed for /admin/login (HTTP 500).')
+    })
+
+    it.each([
+      ['true', 'Vercel accepted the promotion, so the new version may be live.'],
+      ['', 'the previous version is still live. Nothing to roll back.'],
+    ])('explains what to do after a failure (promotion requested: "%s")', (requested, advice) => {
+      const run = runStep('What to do next if this failed', {}, { PROMOTE_REQUESTED: requested })
+      expect(run.status).toBe(0)
+      expect(run.summary).toContain(advice)
+      expect(run.summary).toContain('A rollback does not undo database migrations.')
     })
   })
 })
