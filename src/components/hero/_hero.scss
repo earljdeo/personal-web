@@ -1,6 +1,7 @@
 @use '../../styles/mixins' as *;
 
 // Home / hero (design handoff §4.2), bio chips (§3.17), stats (§3.6) and intro animation (§6).
+// Used by hero.tsx, hero-heading.tsx and bio.tsx.
 
 .hero {
   position: relative;
@@ -31,7 +32,7 @@
   }
 }
 
-.inner {
+.hero-inner {
   @include container;
   display: flex;
   flex-direction: column;
@@ -46,7 +47,8 @@
   }
 }
 
-.row {
+// The intro column and the portrait; side by side from the hero's own 900px breakpoint.
+.hero-row {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -62,7 +64,7 @@
   }
 }
 
-.intro {
+.hero-intro {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -70,7 +72,7 @@
   min-width: 0;
 }
 
-.headingGroup {
+.hero-heading-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -80,9 +82,9 @@
   }
 }
 
-// ---------- H1: greeting + name ----------
+// ---------- H1: greeting + name (hero-heading.tsx) ----------
 
-.h1 {
+.hero-heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -96,7 +98,7 @@
   }
 }
 
-.greeting {
+.hero-greeting {
   --caret-w: 2px;
   --caret-h: 14px;
   position: relative;
@@ -105,7 +107,7 @@
   @include type(label-mono);
 }
 
-.name {
+.hero-name {
   --caret-w: 3px;
   --caret-h: 42px;
   display: block;
@@ -127,12 +129,12 @@
   }
 }
 
-.char {
+.hero-char {
   position: relative;
   white-space: pre;
 }
 
-.dot {
+.hero-dot {
   position: relative;
   display: inline-block;
   color: var(--color-accent-default);
@@ -140,9 +142,9 @@
 }
 
 // Carets exist on every letter but stay invisible unless the intro animation runs.
-.char::after,
-.dot::after,
-.leadCaret {
+.hero-char::after,
+.hero-dot::after,
+.hero-lead-caret {
   content: '';
   position: absolute;
   top: 50%;
@@ -154,16 +156,16 @@
   pointer-events: none;
 }
 
-.char::after,
-.dot::after {
+.hero-char::after,
+.hero-dot::after {
   left: calc(100% + 1px);
 }
 
-.leadCaret {
+.hero-lead-caret {
   left: 0;
 }
 
-.title {
+.hero-job-title {
   @include type(h4);
   color: var(--color-text-primary);
 
@@ -172,16 +174,16 @@
   }
 }
 
-// ---------- Bio with chips (§3.17) ----------
+// ---------- Bio with chips (§3.17, bio.tsx) ----------
 
-.bio {
+.hero-bio {
   display: flex;
   flex-direction: column;
   gap: 14px;
   max-width: 640px;
 }
 
-.bioParagraph {
+.hero-bio-paragraph {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 30px;
@@ -193,7 +195,7 @@
   }
 }
 
-.chip {
+.hero-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -218,7 +220,7 @@
   }
 }
 
-.chipAccent {
+.hero-chip--accent {
   color: var(--color-text-accent);
   background-color: var(--color-bg-accent-subtle);
   border-color: var(--color-border-accent-subtle);
@@ -226,7 +228,7 @@
 
 // ---------- Buttons ----------
 
-.ctas {
+.hero-ctas {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -239,7 +241,7 @@
 
 // ---------- Portrait and Now card ----------
 
-.portraitBlock {
+.hero-portrait-block {
   position: relative;
   flex: none;
   width: 100%;
@@ -254,7 +256,7 @@
   }
 }
 
-.portrait {
+.hero-portrait {
   position: relative;
   aspect-ratio: 440 / 528;
   overflow: hidden;
@@ -272,11 +274,11 @@
   }
 }
 
-.portraitImage {
+.hero-portrait-image {
   object-fit: cover;
 }
 
-.nowCard {
+.hero-now-card {
   display: none;
 
   @include respond-above(lg) {
@@ -299,30 +301,28 @@
   }
 }
 
-.nowLabel {
+.hero-now-label {
   color: var(--color-text-accent);
   @include type(label-mono);
 }
 
-.nowTitle {
+.hero-now-title {
   @include type(body-s);
   color: var(--color-text-primary);
 }
 
-.nowDetails {
+.hero-now-details {
   @include type(caption);
   color: var(--color-text-muted);
 }
 
 // ---------- Stats (§3.6) ----------
 
-.stats {
+// Also has Bootstrap's `list-unstyled`.
+.hero-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(lg) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -330,7 +330,7 @@
   }
 }
 
-.stat {
+.hero-stat {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -343,13 +343,13 @@
   }
 }
 
-.statBar {
+.hero-stat-bar {
   width: 24px;
   height: 2px;
   background-color: var(--color-accent-default);
 }
 
-.statValue {
+.hero-stat-value {
   @include type(stat-mobile);
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
@@ -359,7 +359,7 @@
   }
 }
 
-.statLabel {
+.hero-stat-label {
   @include type(caption);
   color: var(--color-text-secondary);
 
@@ -368,69 +368,58 @@
   }
 }
 
-.statLabelLong {
-  @include respond-below(lg) {
-    display: none;
-  }
-}
-
-.statLabelShort {
-  @include respond-above(lg) {
-    display: none;
-  }
-}
-
 // ---------- Intro animation (§6) ----------
 // Only under html.js-anim, which the inline head script adds when motion is allowed and removes
 // after 4 s as a safety net. Without it every element is simply visible in its final state.
+// `hero-enter` marks the elements that fade and lift in, each after its own delay (--d).
 //
 // No animation fills forwards: each one only covers the time an element is hidden or moving, and
 // when it ends the element's normal style applies. That keeps the end state exact (step timing
 // at the very end of an animation can round back to the start value in some browsers).
 
 @include motion-ok {
-  :global(html.js-anim) {
+  html.js-anim {
     .hero::before {
-      animation: fade-in 1000ms var(--ease-out-expo) backwards;
+      animation: hero-fade-in 1000ms var(--ease-out-expo) backwards;
     }
 
-    .portrait {
-      animation: portrait-in 600ms var(--ease-out-expo) backwards;
+    .hero-portrait {
+      animation: hero-portrait-in 600ms var(--ease-out-expo) backwards;
     }
 
-    .badge {
-      animation: fade-in 600ms var(--ease-out-expo) backwards;
+    .hero-badge {
+      animation: hero-fade-in 600ms var(--ease-out-expo) backwards;
     }
 
-    .enter {
+    .hero-enter {
       animation: hero-enter 500ms var(--ease-out-expo) var(--d) backwards;
     }
 
     // A letter stays hidden for exactly --t, then appears.
-    .char {
-      animation: stay-hidden var(--t) linear;
+    .hero-char {
+      animation: hero-stay-hidden var(--t) linear;
     }
 
     // Its caret shows from --t until the next letter appears (--u).
-    .char::after {
-      animation: stay-visible calc(var(--u) - var(--t)) linear var(--t);
+    .hero-char::after {
+      animation: hero-stay-visible calc(var(--u) - var(--t)) linear var(--t);
     }
 
-    .leadCaret {
-      animation: stay-visible 100ms linear 200ms;
+    .hero-lead-caret {
+      animation: hero-stay-visible 100ms linear 200ms;
     }
 
-    .dot {
-      animation: dot-pop 220ms linear var(--t) backwards;
+    .hero-dot {
+      animation: hero-dot-pop 220ms linear var(--t) backwards;
     }
 
-    .dot::after {
-      animation: caret-blink 1320ms linear var(--t);
+    .hero-dot::after {
+      animation: hero-caret-blink 1320ms linear var(--t);
     }
   }
 }
 
-@keyframes fade-in {
+@keyframes hero-fade-in {
   from {
     opacity: 0;
   }
@@ -443,21 +432,21 @@
   }
 }
 
-@keyframes portrait-in {
+@keyframes hero-portrait-in {
   from {
     opacity: 0;
     transform: scale(1.03);
   }
 }
 
-@keyframes stay-hidden {
+@keyframes hero-stay-hidden {
   from,
   to {
     opacity: 0;
   }
 }
 
-@keyframes stay-visible {
+@keyframes hero-stay-visible {
   from,
   to {
     opacity: 1;
@@ -465,7 +454,7 @@
 }
 
 // Opacity in 60 ms; scale to 1.15 at 140 ms, settling at 220 ms.
-@keyframes dot-pop {
+@keyframes hero-dot-pop {
   0% {
     opacity: 0;
     transform: scale(0.4);
@@ -485,7 +474,7 @@
 }
 
 // After the dot (t = 0): solid until +320 ms, then off/on every 250 ms, removed at +1320 ms.
-@keyframes caret-blink {
+@keyframes hero-caret-blink {
   0%,
   24.2% {
     opacity: 1;

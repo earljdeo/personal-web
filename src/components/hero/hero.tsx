@@ -8,7 +8,6 @@ import { getHeroTimeline } from '@/lib/hero-timeline'
 
 import { Bio } from './bio'
 import { HeroHeading } from './hero-heading'
-import styles from './hero.module.scss'
 
 type Props = {
   hero: SiteContent['hero']
@@ -17,23 +16,25 @@ type Props = {
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
+/** Marks an element that fades and lifts in during the intro animation, after its --d delay. */
+const ENTER = 'hero-enter'
+
 /** Home / hero section (design handoff §4.2) with the intro animation (§6). */
 export function Hero({ hero, site }: Props) {
   const timeline = getHeroTimeline(hero.greeting, site.displayName)
-  const enter = styles.enter
 
   return (
-    <section id="home" className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.inner}>
-        <div className={styles.row}>
-          <div className={styles.intro}>
+    <section id="home" className="hero" aria-labelledby="hero-title">
+      <div className="hero-inner">
+        <div className="hero-row">
+          <div className="hero-intro">
             <AvailabilityBadge
               long={site.badge.long}
               short={site.badge.short}
-              className={styles.badge}
+              className="hero-badge"
             />
 
-            <div className={styles.headingGroup}>
+            <div className="hero-heading-group">
               <HeroHeading
                 id="hero-title"
                 greeting={hero.greeting}
@@ -41,19 +42,19 @@ export function Hero({ hero, site }: Props) {
                 timeline={timeline}
               />
               {site.jobTitle ? (
-                <p className={`${styles.title} ${enter}`} style={delay(timeline.title)}>
+                <p className={`hero-job-title ${ENTER}`} style={delay(timeline.title)}>
                   {site.jobTitle}
                 </p>
               ) : null}
-              <Bio value={hero.bio} delayFor={timeline.bio} enterClassName={enter} />
+              <Bio value={hero.bio} delayFor={timeline.bio} enterClassName={ENTER} />
             </div>
 
-            <div className={styles.ctas}>
+            <div className="hero-ctas">
               <ButtonLink
                 href={hero.primaryCta.href}
                 icon="arrow-right"
                 isFullWidthOnMobile
-                className={enter}
+                className={ENTER}
                 style={delay(timeline.primaryButton)}
               >
                 {hero.primaryCta.label}
@@ -63,7 +64,7 @@ export function Hero({ hero, site }: Props) {
                 variant="secondary"
                 icon="mail"
                 isFullWidthOnMobile
-                className={enter}
+                className={ENTER}
                 style={delay(timeline.secondaryButton)}
               >
                 {hero.secondaryCta.label}
@@ -71,8 +72,8 @@ export function Hero({ hero, site }: Props) {
             </div>
           </div>
 
-          <div className={styles.portraitBlock}>
-            <div className={styles.portrait}>
+          <div className="hero-portrait-block">
+            <div className="hero-portrait">
               {hero.portrait ? (
                 <Image
                   src={hero.portrait.url}
@@ -81,18 +82,16 @@ export function Hero({ hero, site }: Props) {
                   preload
                   fetchPriority="high"
                   sizes="(min-width: 1200px) 440px, (min-width: 900px) 320px, 100vw"
-                  className={styles.portraitImage}
+                  className="hero-portrait-image"
                 />
               ) : null}
             </div>
             {hero.nowCard ? (
-              <div className={`${styles.nowCard} ${enter}`} style={delay(timeline.nowCard)}>
-                <p className={styles.nowLabel}>{hero.nowCard.label}</p>
-                {hero.nowCard.title ? (
-                  <p className={styles.nowTitle}>{hero.nowCard.title}</p>
-                ) : null}
+              <div className={`hero-now-card ${ENTER}`} style={delay(timeline.nowCard)}>
+                <p className="hero-now-label">{hero.nowCard.label}</p>
+                {hero.nowCard.title ? <p className="hero-now-title">{hero.nowCard.title}</p> : null}
                 {hero.nowCard.details ? (
-                  <p className={styles.nowDetails}>{hero.nowCard.details}</p>
+                  <p className="hero-now-details">{hero.nowCard.details}</p>
                 ) : null}
               </div>
             ) : null}
@@ -100,18 +99,18 @@ export function Hero({ hero, site }: Props) {
         </div>
 
         {hero.stats.length > 0 ? (
-          <ul className={styles.stats}>
+          <ul className="hero-stats list-unstyled">
             {hero.stats.map((stat, index) => (
               <li
                 key={`${stat.value}-${index}`}
-                className={`${styles.stat} ${enter}`}
+                className={`hero-stat ${ENTER}`}
                 style={delay(timeline.stat(index))}
               >
-                <span className={styles.statBar} aria-hidden="true" />
-                <span className={styles.statValue}>{stat.value}</span>
-                <span className={styles.statLabel}>
-                  <span className={styles.statLabelLong}>{stat.label}</span>
-                  <span className={styles.statLabelShort}>{stat.shortLabel}</span>
+                <span className="hero-stat-bar" aria-hidden="true" />
+                <span className="hero-stat-value">{stat.value}</span>
+                <span className="hero-stat-label">
+                  <span className="d-none d-lg-inline">{stat.label}</span>
+                  <span className="d-lg-none">{stat.shortLabel}</span>
                 </span>
               </li>
             ))}

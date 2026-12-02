@@ -4,8 +4,6 @@ import { Icon } from '@/components/icons/icon'
 import { getParagraphs, type LexicalRoot } from '@/lib/bio'
 import { isContentIconName } from '@/lib/icons'
 
-import styles from './hero.module.scss'
-
 /** Lexical text format bit flags (bold = 1, italic = 2). Kept in case pasted text carries them. */
 const IS_BOLD = 1
 const IS_ITALIC = 2
@@ -28,7 +26,7 @@ export function BioChip({
   variant?: string | null
 }) {
   return (
-    <span className={`${styles.chip} ${variant === 'accent' ? styles.chipAccent : ''}`}>
+    <span className={variant === 'accent' ? 'hero-chip hero-chip--accent' : 'hero-chip'}>
       {isContentIconName(icon) ? <Icon name={icon} size={17} strokeWidth={2} /> : null}
       {label}
     </span>
@@ -51,11 +49,11 @@ export function Bio({ value, delayFor, enterClassName }: Props) {
   if (paragraphs.length === 0) return null
 
   return (
-    <div className={styles.bio}>
+    <div className="hero-bio">
       {paragraphs.map((paragraph, index) => (
         <p
           key={index}
-          className={`${styles.bioParagraph} ${enterClassName}`}
+          className={`hero-bio-paragraph ${enterClassName}`}
           style={{ '--d': `${delayFor(index)}ms` } as CSSProperties}
         >
           {paragraph.children.map((child, childIndex) => {
