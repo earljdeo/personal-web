@@ -55,7 +55,7 @@ export const About = contentGlobal({
               maxRows: 8,
               admin: {
                 description:
-                  'Rows in the profile card. Location and availability can come straight from Site settings, so you only update them once.',
+                  'Rows in the profile card. Location and availability can come straight from Contact section → Contact details, so you only update them once.',
                 ...rowLabelAdmin,
               },
               fields: [
@@ -77,8 +77,8 @@ export const About = contentGlobal({
                       defaultValue: 'custom',
                       options: [
                         { label: 'Type my own text', value: 'custom' },
-                        { label: 'Location (from Site settings)', value: 'location' },
-                        { label: 'Availability (from Site settings)', value: 'availability' },
+                        { label: 'Location (from Contact section)', value: 'location' },
+                        { label: 'Availability (from Contact section)', value: 'availability' },
                       ],
                       admin: { width: '30%' },
                     },

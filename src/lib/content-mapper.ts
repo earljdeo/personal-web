@@ -10,6 +10,12 @@ import type {
   SiteSetting,
 } from '../payload-types'
 import type { LexicalRoot } from './bio'
+import {
+  CONTACT_DETAIL_LIMITS,
+  toSafeDetailText,
+  toSafeEmail,
+  toSafeLinkedinUrl,
+} from './contact-details'
 import type {
   ContactMethod,
   ContactMethodKind,
@@ -89,13 +95,18 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
   const displayName = text(s.displayName, 'Deo Co')
   const fullName = text(s.fullName, displayName)
   const jobTitle = text(s.jobTitle)
-  const location = text(s.location)
-  const timezone = text(s.timezone)
-  const locationLine = timezone ? `${location} (${timezone})` : location
-  const availability = text(s.availability)
+  // Contact details come only from Contact section → Contact details (the retired Site settings
+  // fields are ignored). They are checked again here, so an invalid value hides its row.
+  const location = toSafeDetailText(contactSection.location, CONTACT_DETAIL_LIMITS.location)
+  const timezone = toSafeDetailText(contactSection.timezone, CONTACT_DETAIL_LIMITS.timezone)
+  const locationLine = location && timezone ? `${location} (${timezone})` : location
+  const availability = toSafeDetailText(
+    contactSection.availability,
+    CONTACT_DETAIL_LIMITS.availability,
+  )
   const availableFor = availability ? `Available for ${availability}` : ''
-  const linkedinUrl = toSafeExternalUrl(s.linkedinUrl)
-  const email = text(s.email)
+  const linkedinUrl = toSafeLinkedinUrl(contactSection.linkedinUrl)
+  const email = toSafeEmail(contactSection.email) ?? ''
 
   const navLabels = s.navLabels
   const navFallback: Record<SectionId, string> = {

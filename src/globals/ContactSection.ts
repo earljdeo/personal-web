@@ -1,4 +1,6 @@
+import { contactDetailFields } from '../fields/contact-details'
 import { rowLabelAdmin, sectionHeaderFields } from '../fields/shared'
+import { CONTACT_DETAIL_LIMITS } from '../lib/contact-details'
 import { contentGlobal } from './shared'
 
 type TextRowField = {
@@ -31,7 +33,7 @@ export const ContactSection = contentGlobal({
   label: 'Contact section',
   admin: {
     description:
-      'The Contact section: heading, contact rows and the form text. Your email, LinkedIn, location and availability come from Site settings.',
+      'The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero badge, the About facts, the mobile menu and the footer.',
   },
   fields: [
     {
@@ -42,8 +44,11 @@ export const ContactSection = contentGlobal({
           fields: sectionHeaderFields({ titleExample: 'Let’s work together' }),
         },
         {
-          label: 'Contact rows',
+          label: 'Contact details',
+          description:
+            'Your public contact details, used across the whole site: the hero badge, the About facts, the mobile menu, the contact rows below and the footer. Never add a phone number or street address.',
           fields: [
+            ...contactDetailFields,
             {
               name: 'methods',
               type: 'array',
@@ -52,7 +57,7 @@ export const ContactSection = contentGlobal({
               maxRows: 4,
               admin: {
                 description:
-                  'Pick what to show and in which order. The values come from Site settings. Never add a phone number or street address.',
+                  'Pick which details to show in the Contact section, and in which order. The values come from the fields above.',
                 ...rowLabelAdmin,
               },
               fields: [
@@ -77,6 +82,7 @@ export const ContactSection = contentGlobal({
                       type: 'text',
                       label: 'Label',
                       required: true,
+                      maxLength: CONTACT_DETAIL_LIMITS.label,
                       admin: { width: '50%', description: 'Small heading on the row, e.g. Email.' },
                     },
                   ],

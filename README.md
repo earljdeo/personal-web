@@ -75,18 +75,18 @@ All content reads go through `src/lib/content.ts`, so the fallback is easy to re
 
 Open `/admin`. The sidebar is grouped:
 
-| Group           | Item               | What you edit there                                                                                   |
-| --------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
-| Website content | Home (hero)        | Greeting, the bio with chips, the two buttons, portrait, "Now" card, stats                            |
-|                 | About me           | Section heading, profile card and facts, summary, industries, highlight cards, fun facts              |
-|                 | Resume & skills    | Skill groups, the résumé PDF and its download banner                                                  |
-|                 | Experience section | Section heading, the "Selected projects" heading and note                                             |
-|                 | Experiences        | One entry per job, sorted by start date automatically                                                 |
-|                 | Projects           | One card per project; drag rows in the list to reorder                                                |
-|                 | Contact section    | Section heading, which contact rows to show, all form text                                            |
-|                 | Media              | Photos, logos and the résumé PDF                                                                      |
-| Settings        | Site settings      | Name, job title, location, time zone, availability, email, LinkedIn, menu labels, SEO. Used site-wide |
-|                 | Admin users        | Who can sign in                                                                                       |
+| Group           | Item               | What you edit there                                                                      |
+| --------------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| Website content | Home (hero)        | Greeting, the bio with chips, the two buttons, portrait, "Now" card, stats               |
+|                 | About me           | Section heading, profile card and facts, summary, industries, highlight cards, fun facts |
+|                 | Resume & skills    | Skill groups, the résumé PDF and its download banner                                     |
+|                 | Experience section | Section heading, the "Selected projects" heading and note                                |
+|                 | Experiences        | One entry per job, sorted by start date automatically                                    |
+|                 | Projects           | One card per project; drag rows in the list to reorder                                   |
+|                 | Contact section    | Section heading, contact details, which contact rows to show, all form text              |
+|                 | Media              | Photos, logos and the résumé PDF                                                         |
+| Settings        | Site settings      | Name, job title, logo letters, menu labels, SEO. Used site-wide                          |
+|                 | Admin users        | Who can sign in                                                                          |
 
 - **Drafts:** every page section, experience and project has **Save draft** and **Publish**.
   Visitors only ever see published content. Publishing updates the live site within seconds.
@@ -94,8 +94,19 @@ Open `/admin`. The sidebar is grouped:
   toolbar). Each chip has words, an icon from a list, and a Default or Accent (orange) style.
 - **Icons** for chips, fun facts and highlight cards are picked from a list. SVG uploads are
   not allowed.
-- **Site-wide details** (location, availability, email, LinkedIn) live once in Site settings.
-  The About facts and Contact rows can pull them from there.
+- **Contact details** (email, LinkedIn, location, time zone, availability) live once in
+  Contact section → Contact details. The hero badge, the mobile menu, the Contact rows and the
+  footer use them, and the About facts can pull location and availability from there. Below
+  them, the contact rows pick which details the Contact section shows, with their labels and
+  order. Publishing checks each value, and the page checks it again and hides anything that
+  fails:
+  - Email: a plain address such as `name@example.com` (no spaces, `?`, `&` or quotes).
+  - LinkedIn (optional): an `https://` address on `linkedin.com`, such as
+    `https://www.linkedin.com/in/your-name`, with no user name, password or port.
+  - Location (up to 80 characters), time zone (20) and availability (60): no phone numbers or
+    street addresses, so 5 or more digits in total are refused. Row labels: up to 30 characters.
+- **Site settings** still holds hidden, unused copies of the old contact fields for one release,
+  so a rollback to the previous version keeps working. They will be removed in a later release.
 
 ## Email alerts
 
@@ -169,6 +180,10 @@ never touches the database, so a visitor's message never wakes it up.
 `generate:types` and `generate:importmap` do not connect to the database, but `DATABASE_URL`
 and `PAYLOAD_SECRET` must be set because they load the Payload config.
 
+The migration carry-over tests (`tests/int/migration-*.int.spec.ts`) are skipped unless
+`MIGRATION_TEST_DATABASE_URL` is set. It must be a separate, local database whose name ends in
+`_test`, because those tests drop every table in it. CI creates one.
+
 ## Database migrations
 
 There are two ways the database schema gets created, and they must never be mixed on one
@@ -210,7 +225,10 @@ credentials. The only secret it reads is the optional `HYGIENE_EXTRA_PATTERN` (a
 - **npm audit gate:** `node .github/scripts/audit-gate.mjs` fails on any high or critical
   advisory that is not in `.github/audit-allowlist.json`, or whose review date has expired.
 - **CI:** lint, typecheck, tests, migrations on an empty PostgreSQL 18 database, a check that
-  every schema change has a migration, and the production build.
+  every schema change has a migration, and the production build. Migrations that move data have
+  a carry-over test on a database of their own (`MIGRATION_TEST_DATABASE_URL`). Finally,
+  `.github/scripts/revalidation-check.mjs` starts the production build, publishes a change
+  through the REST API and checks that the homepage shows it without a rebuild.
 - **E2E** (Playwright), **CodeQL** and **dependency review**. Dependabot proposes updates weekly.
 
 **Production deploys** (`deploy-production.yml`) run CI again, wait for the owner's approval,

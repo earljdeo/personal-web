@@ -594,7 +594,7 @@ export interface About {
    */
   shortSubtitle?: string | null;
   /**
-   * Rows in the profile card. Location and availability can come straight from Site settings, so you only update them once.
+   * Rows in the profile card. Location and availability can come straight from Contact section → Contact details, so you only update them once.
    */
   facts?:
     | {
@@ -789,7 +789,7 @@ export interface ExperienceSection {
   createdAt?: string | null;
 }
 /**
- * The Contact section: heading, contact rows and the form text. Your email, LinkedIn, location and availability come from Site settings.
+ * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero badge, the About facts, the mobile menu and the footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-section".
@@ -805,7 +805,27 @@ export interface ContactSection {
    */
   lede?: string | null;
   /**
-   * Pick what to show and in which order. The values come from Site settings. Never add a phone number or street address.
+   * Public email for the Contact rows and the mobile menu.
+   */
+  email: string;
+  /**
+   * Full address, e.g. https://www.linkedin.com/in/deoco. Leave empty to hide it.
+   */
+  linkedinUrl?: string | null;
+  /**
+   * City or region only, e.g. Central Luzon, Philippines
+   */
+  location: string;
+  /**
+   * e.g. UTC+8. Shown in brackets after the location.
+   */
+  timezone?: string | null;
+  /**
+   * e.g. "US business hours". The hero badge reads "Available for US business hours".
+   */
+  availability: string;
+  /**
+   * Pick which details to show in the Contact section, and in which order. The values come from the fields above.
    */
   methods?:
     | {
@@ -840,7 +860,7 @@ export interface ContactSection {
   createdAt?: string | null;
 }
 /**
- * Your name, title, location and contact details. They are used across the whole site (nav, hero, About, Contact, footer), so you only change them here.
+ * Your name, job title, menu labels and SEO, used across the whole site. Your email, LinkedIn, location, time zone and availability are edited in Contact section → Contact details.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -863,26 +883,6 @@ export interface SiteSetting {
    * Letters in the orange logo square, e.g. "DC".
    */
   monogram: string;
-  /**
-   * e.g. Central Luzon, Philippines
-   */
-  location: string;
-  /**
-   * e.g. UTC+8. Shown in brackets after the location.
-   */
-  timezone?: string | null;
-  /**
-   * e.g. "US business hours". The badge reads "Available for US business hours".
-   */
-  availability: string;
-  /**
-   * Public email shown in Contact and the mobile menu.
-   */
-  email: string;
-  /**
-   * Full address, e.g. https://www.linkedin.com/in/deoco. Leave empty to hide it.
-   */
-  linkedinUrl?: string | null;
   navLabels: {
     home: string;
     about: string;
@@ -900,6 +900,11 @@ export interface SiteSetting {
      */
     description?: string | null;
   };
+  location?: string | null;
+  timezone?: string | null;
+  availability?: string | null;
+  email?: string | null;
+  linkedinUrl?: string | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1044,6 +1049,11 @@ export interface ExperienceSectionSelect<T extends boolean = true> {
 export interface ContactSectionSelect<T extends boolean = true> {
   title?: T;
   lede?: T;
+  email?: T;
+  linkedinUrl?: T;
+  location?: T;
+  timezone?: T;
+  availability?: T;
   methods?:
     | T
     | {
@@ -1082,11 +1092,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   fullName?: T;
   jobTitle?: T;
   monogram?: T;
-  location?: T;
-  timezone?: T;
-  availability?: T;
-  email?: T;
-  linkedinUrl?: T;
   navLabels?:
     | T
     | {
@@ -1102,6 +1107,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
+  location?: T;
+  timezone?: T;
+  availability?: T;
+  email?: T;
+  linkedinUrl?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
