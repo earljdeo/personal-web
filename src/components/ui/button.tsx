@@ -2,9 +2,14 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 
 import { Icon, type IconName } from '@/components/icons/icon'
 
-import styles from './button.module.scss'
-
 type Variant = 'primary' | 'secondary' | 'ghost'
+
+/** Bootstrap's `btn` with the site's variants, themed in src/styles/bootstrap.scss (§3.1). */
+const VARIANT_CLASS: Record<Variant, string> = {
+  primary: 'btn-accent',
+  secondary: 'btn-subtle',
+  ghost: 'btn-ghost',
+}
 
 type CommonProps = {
   variant?: Variant
@@ -22,10 +27,10 @@ function classNames({
   isFullWidth,
 }: Omit<CommonProps, 'children'>) {
   return [
-    styles.button,
-    styles[variant],
-    isFullWidthOnMobile ? styles.fullWidthOnMobile : '',
-    isFullWidth ? styles.fullWidth : '',
+    'btn',
+    VARIANT_CLASS[variant],
+    // Bootstrap's width utilities: full width always, or only below tablet width.
+    isFullWidth ? 'w-100' : isFullWidthOnMobile ? 'w-100 w-md-auto' : '',
   ]
     .filter(Boolean)
     .join(' ')

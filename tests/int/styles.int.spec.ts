@@ -153,6 +153,19 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
     expect(expanded.css).toMatch(
       /\.btn:focus-visible \{\n\s+outline: 2px solid var\(--color-focus-ring\);\n\s+outline-offset: 2px;/,
     )
+    // Keyboard focus keeps the button's own colours (Bootstrap would show the hover colours).
+    expect(expanded.css).toMatch(
+      /\.btn:focus-visible:not\(:hover, :active, :disabled\) \{\n\s+color: var\(--bs-btn-color\);\n\s+background-color: var\(--bs-btn-bg\);/,
+    )
+  })
+
+  it('keeps the site’s button size, disabled cursor and colour fades', () => {
+    expect(expanded.css).toMatch(/\.btn \{[^}]*min-height: 48px;/)
+    expect(expanded.css).toMatch(
+      /\.btn:disabled \{\n\s+pointer-events: auto;\n\s+cursor: not-allowed;/,
+    )
+    // Colour transitions are not switched off for reduced motion, as before Bootstrap.
+    expect(expanded.css).not.toContain('prefers-reduced-motion: reduce')
   })
 
   it('restores the site’s base rules after Reboot', () => {
