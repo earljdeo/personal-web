@@ -70,11 +70,6 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
       fullName: 'Earl Johndeo Rafael Co',
       jobTitle: 'Senior Frontend Engineer',
       monogram: 'DC',
-      location: 'Central Luzon, Philippines',
-      timezone: 'UTC+8',
-      availability: 'US business hours',
-      email: 'earljdeo@gmail.com',
-      linkedinUrl: 'https://www.linkedin.com/in/deoco',
       navLabels: {
         home: 'Home',
         about: 'About Me',
@@ -265,6 +260,11 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
     contactSection: {
       title: 'Let’s work together',
       lede: 'Email is the fastest way to reach me. I’m based in Central Luzon, Philippines (UTC+8) and available for US business hours.',
+      email: 'earljdeo@gmail.com',
+      linkedinUrl: 'https://www.linkedin.com/in/deoco',
+      location: 'Central Luzon, Philippines',
+      timezone: 'UTC+8',
+      availability: 'US business hours',
       methods: [
         { type: 'email', label: 'Email' },
         { type: 'linkedin', label: 'LinkedIn' },

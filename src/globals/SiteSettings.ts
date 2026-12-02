@@ -1,3 +1,5 @@
+import type { EmailField, Field, TextField } from 'payload'
+
 import { contentGlobal } from './shared'
 
 export const SiteSettings = contentGlobal({
@@ -6,7 +8,7 @@ export const SiteSettings = contentGlobal({
   group: 'Settings',
   admin: {
     description:
-      'Your name, title, location and contact details. They are used across the whole site (nav, hero, About, Contact, footer), so you only change them here.',
+      'Your name, job title, menu labels and SEO, used across the whole site. Your email, LinkedIn, location, time zone and availability are edited in Contact section → Contact details.',
   },
   fields: [
     {
@@ -61,68 +63,6 @@ export const SiteSettings = contentGlobal({
                   },
                 },
               ],
-            },
-          ],
-        },
-        {
-          label: 'Location & availability',
-          description: 'Shown in the availability badge, the About facts, Contact and the footer.',
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'location',
-                  type: 'text',
-                  label: 'Location',
-                  required: true,
-                  admin: { width: '50%', description: 'e.g. Central Luzon, Philippines' },
-                },
-                {
-                  name: 'timezone',
-                  type: 'text',
-                  label: 'Time zone',
-                  admin: {
-                    width: '50%',
-                    description: 'e.g. UTC+8. Shown in brackets after the location.',
-                  },
-                },
-              ],
-            },
-            {
-              name: 'availability',
-              type: 'text',
-              label: 'Availability',
-              required: true,
-              admin: {
-                description:
-                  'e.g. "US business hours". The badge reads "Available for US business hours".',
-              },
-            },
-          ],
-        },
-        {
-          label: 'Contact details',
-          fields: [
-            {
-              name: 'email',
-              type: 'email',
-              label: 'Email',
-              required: true,
-              admin: { description: 'Public email shown in Contact and the mobile menu.' },
-            },
-            {
-              name: 'linkedinUrl',
-              type: 'text',
-              label: 'LinkedIn profile URL',
-              admin: {
-                description:
-                  'Full address, e.g. https://www.linkedin.com/in/deoco. Leave empty to hide it.',
-              },
-              validate: (value: string | null | undefined) =>
-                !value || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/.+/i.test(value)
-                  ? true
-                  : 'Enter your full LinkedIn URL, starting with https://www.linkedin.com/',
             },
           ],
         },
@@ -216,5 +156,29 @@ export const SiteSettings = contentGlobal({
         },
       ],
     },
+    // RETIRED: these moved to Contact section → Contact details. They stay hidden for one
+    // release so their database columns are kept, which lets an instant rollback to the previous
+    // deployment (which still reads them) keep working. Remove them in a later release with a
+    // migration that drops the columns.
+    ...retiredFields([
+      { name: 'location', type: 'text', label: 'Location (retired)' },
+      { name: 'timezone', type: 'text', label: 'Time zone (retired)' },
+      { name: 'availability', type: 'text', label: 'Availability (retired)' },
+      { name: 'email', type: 'email', label: 'Email (retired)' },
+      {
+        name: 'linkedinUrl',
+        type: 'text',
+        label: 'LinkedIn profile URL (retired)',
+        validate: (value: string | null | undefined) =>
+          !value || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/.+/i.test(value)
+            ? true
+            : 'Enter your full LinkedIn URL, starting with https://www.linkedin.com/',
+      },
+    ]),
   ],
 })
+
+/** Kept in the database but hidden in the admin and never required. */
+function retiredFields(fields: Array<TextField | EmailField>): Field[] {
+  return fields.map((field) => ({ ...field, required: false, admin: { hidden: true } }))
+}

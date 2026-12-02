@@ -69,7 +69,7 @@ describe('development content fallback', () => {
       'Gaming',
     ])
 
-    // Facts can pull location and availability from Site settings.
+    // Facts can pull location and availability from Contact section → Contact details.
     expect(content.about.facts.slice(0, 2)).toEqual([
       { label: 'Location', value: 'Central Luzon, Philippines (UTC+8)', hideOnMobile: false },
       { label: 'Availability', value: 'US business hours', hideOnMobile: false },

@@ -1,9 +1,15 @@
 import * as migration_20261130_154713_initial from './20261130_154713_initial';
+import * as migration_20261202_054022_contact_details from './20261202_054022_contact_details';
 
 export const migrations = [
   {
     up: migration_20261130_154713_initial.up,
     down: migration_20261130_154713_initial.down,
-    name: '20261130_154713_initial'
+    name: '20261130_154713_initial',
+  },
+  {
+    up: migration_20261202_054022_contact_details.up,
+    down: migration_20261202_054022_contact_details.down,
+    name: '20261202_054022_contact_details'
   },
 ];
