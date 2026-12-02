@@ -85,10 +85,11 @@
 }
 
 .groupPanel {
-  // Desktop groups are always expanded, even before the accordion script runs.
+  // Desktop groups are always expanded, even before the accordion script runs. `!important`
+  // outranks Bootstrap Reboot's `[hidden] { display: none !important }`.
   @include respond-above(lg) {
     &[hidden] {
-      display: block;
+      display: block !important;
     }
   }
 }

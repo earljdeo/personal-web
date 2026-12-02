@@ -31,6 +31,11 @@ export const FORBIDDEN_FILES = [
   { pattern: /(^|\/)id_(rsa|ecdsa|ed25519)/i, reason: 'SSH private key.' },
   { pattern: /^media\//i, reason: 'CMS uploads stay out of Git.' },
   {
+    // Playwright screenshot baselines: the custom folder of npm run test:visual, and the default.
+    pattern: /(^|\/)(__screenshots__|[^/]+\.ts-snapshots)\//i,
+    reason: 'Screenshots of the site (they show its photos). Keep them on your machine.',
+  },
+  {
     pattern: /\.pdf$/i,
     reason: 'PDF files (for example a résumé) must not be committed. Upload them in the CMS.',
   },

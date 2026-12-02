@@ -1,4 +1,4 @@
-// Global styles entry point, imported once by the frontend root layout.
+// The site's global styles, imported once by the frontend root layout after bootstrap.scss.
 // Component styles live in co-located *.module.scss files.
 @use 'tokens';
 @use 'reset';

@@ -220,8 +220,9 @@ credentials. The only secret it reads is the optional `HYGIENE_EXTRA_PATTERN` (a
 **secret**, never a variable, because variables are printed in this public repository's logs):
 
 - **Hygiene:** `node .github/scripts/hygiene-check.mjs` blocks files that must stay private
-  (agent instructions, env files, the Neon link file, PDFs, keys, uploads, large files, local
-  paths). It checks every file Git would commit, so you can run it before committing.
+  (agent instructions, env files, the Neon link file, PDFs, keys, uploads, screenshots, large
+  files, local paths). It checks every file Git would commit, so you can run it before
+  committing.
 - **npm audit gate:** `node .github/scripts/audit-gate.mjs` fails on any high or critical
   advisory that is not in `.github/audit-allowlist.json`, or whose review date has expired.
 - **CI:** lint, typecheck, tests, migrations on an empty PostgreSQL 18 database, a check that
@@ -240,11 +241,28 @@ so Vercel's build log is never printed there: read it in the Vercel dashboard, o
 
 Styles are written in SCSS.
 
+- `src/styles/_palette.scss`: the colour primitives (Sass only), shared by the tokens and Bootstrap.
 - `src/styles/_tokens.scss`: design tokens (colors, spacing, radii, effects) as CSS custom properties.
 - `src/styles/_mixins.scss`: breakpoints, the type scale (`@include type(h2)`), container and card helpers.
-- `src/styles/globals.scss`: global entry point, imported once by the frontend layout.
+- `src/styles/bootstrap.scss`: Bootstrap 5.3 (Sass only, no JavaScript), themed to the tokens:
+  Reboot, the grid, form labels and inputs, buttons (`btn` with `btn-accent`, `btn-subtle` and
+  `btn-ghost`), `visually-hidden` and trimmed utilities (display, flex, gap and `w-100` at every
+  breakpoint; margin and padding without breakpoints). `_reboot-overrides.scss` keeps the
+  site's base rules where Reboot differs. The admin never loads Bootstrap.
+- `src/styles/site.scss`: the site's global styles, imported by the frontend layout after Bootstrap.
 - Components use co-located CSS Modules (`*.module.scss`).
 - Fonts (Space Grotesk, Inter, JetBrains Mono) are self-hosted at build time with `next/font`.
+- `next.config.ts` silences the Sass deprecation warnings Bootstrap 5.3 causes;
+  `tests/int/styles.int.spec.ts` checks the site's own Sass has none.
+
+**Visual comparison.** `npm run test:visual` compares screenshots of two running production
+builds, usually `main` and a branch, at four widths, with a few interaction states and the admin
+login page. Record the baseline against `main`
+(`VISUAL_BASE_URL=http://localhost:3101 npm run test:visual -- --update-snapshots=all`), then
+run it against the branch (`VISUAL_BASE_URL=http://localhost:3102 npm run test:visual`). Both
+runs must use the same browser: Playwright's Chromium by default, or an installed one with
+`VISUAL_CHANNEL=msedge`. The screenshots show the site's photos, so they stay on your machine
+(git-ignored, and blocked by the hygiene check). Never commit or upload them.
 
 ## Project structure
 
@@ -263,11 +281,12 @@ src/
                   (contact-alert.ts emails contact messages; email-sender.ts picks the sender)
   migrations/     Database migrations (created with migrate:create, applied by npm run migrate)
   seed/           Seed content and the seed script
-  styles/         Tokens, mixins, reset and globals
+  styles/         Palette, tokens, mixins, reset, the Bootstrap theme and the site styles
   payload.config.ts
 tests/
   int/            Vitest tests
   e2e/            Playwright tests
+  visual/         Visual before/after comparison (npm run test:visual)
 .github/
   workflows/      CI, CodeQL
   scripts/        Hygiene check and npm audit gate (run by CI, also runnable locally)

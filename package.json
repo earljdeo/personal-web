@@ -19,6 +19,7 @@
     "test": "npm run test:int && npm run test:e2e",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
+    "test:visual": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.visual.config.ts",
     "devsafe": "node -e \"require('node:fs').rmSync('.next', { recursive: true, force: true })\" && cross-env NODE_OPTIONS=--no-deprecation next dev"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "4.5.2",
+    "bootstrap": "5.3.9",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
     "jsdom": "28.0.0",

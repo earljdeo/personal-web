@@ -5,7 +5,9 @@ import { Analytics } from '@vercel/analytics/next'
 
 import { getSiteContent } from '@/lib/content'
 
-import '@/styles/globals.scss'
+// Bootstrap first, then the site's own global styles, which win by source order.
+import '@/styles/bootstrap.scss'
+import '@/styles/site.scss'
 
 // Self-hosted at build time by next/font: no requests to Google from visitors' browsers.
 const spaceGrotesk = Space_Grotesk({

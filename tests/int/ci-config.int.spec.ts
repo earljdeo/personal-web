@@ -56,6 +56,19 @@ describe('hygiene check', () => {
     expect(blockedPaths(files)).toEqual(files.map((file) => file.path))
   })
 
+  it('blocks visual comparison screenshots', () => {
+    const files = [
+      { path: 'tests/visual/__screenshots__/phone-390/home.png', size: 10, content: null },
+      {
+        path: 'tests/e2e/frontend.e2e.spec.ts-snapshots/home-chromium.png',
+        size: 10,
+        content: null,
+      },
+    ]
+    expect(blockedPaths(files)).toEqual(files.map((file) => file.path))
+    expect(blockedPaths([textFile('tests/visual/visual.spec.ts')])).toEqual([])
+  })
+
   it('blocks local machine paths and workspace references in file contents', () => {
     const files = [
       textFile('a.ts', `const dir = '${DRIVE}/Users/someone/project'`),
@@ -252,15 +265,17 @@ describe('Dependabot', () => {
     ),
   ].map((match) => match[1])
 
-  it('leaves major updates of TypeScript, Node.js types and Payload’s peers to manual upgrades', () => {
+  it('leaves major updates of TypeScript, Node.js types, Payload’s peers, Bootstrap and Sass to manual upgrades', () => {
     expect(ignoredMajors.sort()).toEqual(
       [
         '@types/node',
+        'bootstrap',
         'eslint-config-next',
         'graphql',
         'next',
         'react',
         'react-dom',
+        'sass',
         'typescript',
       ].sort(),
     )

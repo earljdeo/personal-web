@@ -1,0 +1,319 @@
+// Bootstrap 5.3, themed to the site's design tokens. Imported by the frontend root layout only,
+// before site.scss; the admin never loads it.
+//
+// Only what the site uses is compiled: Reboot, type, the grid, form labels and inputs with the
+// invalid state, buttons, the visually-hidden helper and a trimmed set of utilities. No
+// containers (the `container` mixin keeps the fluid layout), no navbar and no JavaScript
+// components.
+//
+// Bootstrap 5.3 is written with @import and Sass's global functions. next.config.ts silences
+// those deprecation warnings (sassOptions).
+//
+// Bootstrap is loaded by relative path, as its own docs show. A package path
+// ('bootstrap/scss/...') goes through the bundler's importer, which cannot resolve Bootstrap's
+// own relative imports under Turbopack on Windows ("Can't find stylesheet to import").
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'palette' as *;
+
+// ---------- 1. Functions ----------
+
+@import '../../node_modules/bootstrap/scss/functions';
+
+// ---------- 2. Theme: our overrides of Bootstrap's defaults ----------
+
+// Colours (dark theme only, like the site).
+$primary: $ember-500;
+$success: $green-400;
+$danger: $red-400;
+$body-bg: $neutral-950;
+$body-color: $neutral-50;
+$border-color: $neutral-700;
+$color-contrast-dark: $neutral-950;
+$enable-dark-mode: false;
+// Bootstrap's secondary and tertiary text and surfaces, mapped to the semantic tokens
+// (text-secondary, text-muted, surface-raised, surface) instead of its light-theme greys.
+$body-secondary-color: $neutral-300;
+$body-tertiary-color: $neutral-400;
+$body-secondary-bg: $neutral-800;
+$body-tertiary-bg: $neutral-850;
+$body-emphasis-color: $neutral-0;
+// Bootstrap's own palette (--bs-blue, --bs-gray-100 and so on) is not part of the design.
+$colors: ();
+$grays: ();
+
+// Fonts: the next/font families from _tokens.scss.
+$font-family-sans-serif: var(--font-body);
+$font-family-base: var(--font-body);
+$headings-font-family: var(--font-display);
+$font-family-monospace: var(--font-mono);
+
+// Type: 16px / 26px body. Headings and paragraphs keep no margins, as with the site's reset.
+$font-size-base: 1rem;
+$line-height-base: 1.625;
+$headings-font-weight: 500;
+$headings-margin-bottom: 0;
+$paragraph-margin-bottom: 0;
+$enable-rfs: false;
+
+// Spacing: the site's 4px scale, the same values as --space-* in _tokens.scss.
+$spacers: (
+  0: 0,
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  5: 20px,
+  6: 24px,
+  8: 32px,
+  10: 40px,
+  12: 48px,
+  16: 64px,
+  20: 80px,
+  24: 96px,
+  30: 120px,
+);
+
+// Grid. `md`, `lg`, `xl` and `xxl` match the design's md, lg, wide and xl breakpoints in
+// _variables.scss; the hero's 900px breakpoint stays a custom one.
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1200px,
+  xxl: 1440px,
+);
+
+// Radii, as --radius-* in _tokens.scss.
+$border-radius: 10px;
+$border-radius-sm: 6px;
+$border-radius-lg: 16px;
+$border-radius-xl: 24px;
+$border-radius-pill: 999px;
+
+// Inputs (design handoff §3.11): canvas background, 1px border that turns accent on focus with a
+// 1px ring, so the box never changes size.
+$input-bg: $neutral-950;
+$input-color: $neutral-50;
+$input-border-color: $neutral-600;
+$input-border-radius: $border-radius;
+$input-padding-y: 12px;
+$input-padding-x: 16px;
+$input-placeholder-color: $neutral-400;
+$input-focus-border-color: $ember-500;
+$input-focus-box-shadow: 0 0 0 1px $ember-500;
+$input-disabled-bg: $neutral-800;
+$input-disabled-color: $neutral-500;
+$input-disabled-border-color: $neutral-700;
+$input-transition:
+  border-color 150ms ease,
+  box-shadow 150ms ease;
+$enable-validation-icons: false;
+$form-label-margin-bottom: 0;
+
+// Buttons (design handoff §3.1): pill, 12px / 24px padding, Inter 600 15px / 24px.
+$btn-padding-y: 12px;
+$btn-padding-x: 24px;
+$btn-font-family: var(--font-body);
+$btn-font-size: 15px;
+$btn-font-weight: 600;
+$btn-line-height: math.div(24px, 15px);
+$btn-border-radius: $border-radius-pill;
+$btn-white-space: nowrap;
+$btn-focus-box-shadow: none;
+$btn-disabled-opacity: 1;
+$btn-transition:
+  color 150ms ease,
+  background-color 150ms ease,
+  border-color 150ms ease;
+
+// ---------- 3. Variables, maps, mixins and utilities ----------
+
+@import '../../node_modules/bootstrap/scss/variables';
+@import '../../node_modules/bootstrap/scss/variables-dark';
+
+// Only the theme colours the site uses (links, buttons and form states need these three).
+$_theme-color-names: ('primary', 'success', 'danger');
+$theme-colors: map-get-multiple($theme-colors, $_theme-color-names);
+
+@import '../../node_modules/bootstrap/scss/maps';
+
+$theme-colors-text: map-get-multiple($theme-colors-text, $_theme-color-names);
+$theme-colors-bg-subtle: map-get-multiple($theme-colors-bg-subtle, $_theme-color-names);
+$theme-colors-border-subtle: map-get-multiple($theme-colors-border-subtle, $_theme-color-names);
+
+// Grid gutters: the layout gaps the design uses.
+$gutters: map-get-multiple($spacers, (0, 3, 4, 5, 6, 8, 10, 12, 16, 20));
+
+// The only validation state the site shows: an invalid field keeps a 1px error ring.
+$form-validation-states: (
+  'invalid': map.merge(
+      map.get($form-validation-states, 'invalid'),
+      (
+        'focus-box-shadow': 0 0 0 1px $danger,
+      )
+    ),
+);
+
+@import '../../node_modules/bootstrap/scss/mixins';
+@import '../../node_modules/bootstrap/scss/utilities';
+
+// Trimmed utilities, to stay within the CSS size budget:
+// - display, flex, gap and width (100% and auto) work at every breakpoint (`d-lg-flex`);
+// - margin and padding (`mb-4`, `px-6`) do not: responsive spacing belongs in component styles.
+$_spacing-utilities: (
+  'margin',
+  'margin-x',
+  'margin-y',
+  'margin-top',
+  'margin-end',
+  'margin-bottom',
+  'margin-start',
+  'padding',
+  'padding-x',
+  'padding-y',
+  'padding-top',
+  'padding-end',
+  'padding-bottom',
+  'padding-start'
+);
+$utilities: map-get-multiple(
+  $utilities,
+  list.join(
+    (
+      'display',
+      'width',
+      'flex',
+      'flex-direction',
+      'flex-grow',
+      'flex-shrink',
+      'flex-wrap',
+      'justify-content',
+      'align-items',
+      'align-self',
+      'gap',
+      'row-gap',
+      'column-gap'
+    ),
+    $_spacing-utilities
+  )
+);
+@each $key in $_spacing-utilities {
+  $utilities: map.set($utilities, $key, responsive, false);
+}
+$utilities: map.merge(
+  $utilities,
+  (
+    'display': map.merge(
+        map.get($utilities, 'display'),
+        (
+          values: none inline inline-block block grid flex inline-flex,
+          print: false,
+        )
+      ),
+    'width': map.merge(
+        map.get($utilities, 'width'),
+        (
+          responsive: true,
+          values: (
+            100: 100%,
+            auto: auto,
+          ),
+        )
+      ),
+  )
+);
+
+// ---------- 4. Layout and components ----------
+
+@import '../../node_modules/bootstrap/scss/root';
+@import '../../node_modules/bootstrap/scss/reboot';
+@import '../../node_modules/bootstrap/scss/type';
+@import '../../node_modules/bootstrap/scss/grid';
+@import '../../node_modules/bootstrap/scss/forms/labels';
+@import '../../node_modules/bootstrap/scss/forms/form-control';
+@import '../../node_modules/bootstrap/scss/forms/validation';
+@import '../../node_modules/bootstrap/scss/buttons';
+
+// Button layout and variants (design handoff §3.1): an icon sits beside the label, and the
+// site's 2px focus ring replaces Bootstrap's focus glow. Bootstrap 5.3 builds that glow from
+// $btn-focus-width, not $btn-focus-box-shadow, hence the custom property here.
+.btn {
+  --#{$prefix}btn-focus-box-shadow: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: map.get($spacers, 2);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// Primary call to action: ember background, dark text.
+.btn-accent {
+  @include button-variant(
+    $background: $ember-500,
+    $border: transparent,
+    $color: $neutral-950,
+    $hover-background: $ember-400,
+    $hover-border: transparent,
+    $hover-color: $neutral-950,
+    $active-background: $ember-600,
+    $active-border: transparent,
+    $active-color: $neutral-950,
+    $disabled-background: $neutral-700,
+    $disabled-border: transparent,
+    $disabled-color: $neutral-500
+  );
+}
+
+// Secondary: outlined.
+.btn-subtle {
+  @include button-variant(
+    $background: transparent,
+    $border: $neutral-600,
+    $color: $neutral-50,
+    $hover-background: $white-alpha-6,
+    $hover-border: $neutral-400,
+    $hover-color: $neutral-50,
+    $active-background: $neutral-800,
+    $active-border: $neutral-400,
+    $active-color: $neutral-50,
+    $disabled-background: transparent,
+    $disabled-border: $neutral-700,
+    $disabled-color: $neutral-500
+  );
+}
+
+// Tertiary: text only until hovered.
+.btn-ghost {
+  @include button-variant(
+    $background: transparent,
+    $border: transparent,
+    $color: $neutral-50,
+    $hover-background: $white-alpha-6,
+    $hover-border: transparent,
+    $hover-color: $neutral-50,
+    $active-background: $neutral-800,
+    $active-border: transparent,
+    $active-color: $neutral-50,
+    $disabled-background: transparent,
+    $disabled-border: transparent,
+    $disabled-color: $neutral-500
+  );
+}
+
+// Helpers and utilities last, as in Bootstrap's own build.
+@import '../../node_modules/bootstrap/scss/helpers/visually-hidden';
+@import '../../node_modules/bootstrap/scss/utilities/api';
+
+// ---------- 5. Reboot overrides ----------
+
+@include meta.load-css('reboot-overrides');
