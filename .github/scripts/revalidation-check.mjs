@@ -4,7 +4,8 @@
 // CI runs it after `npm run build`, against `next start` and the throwaway CI database:
 //   1. waits for the server;
 //   2. creates the first admin user (the CI database has none) and signs in;
-//   3. publishes a new Availability in Contact section → Contact details;
+//   3. checks that `/` is served from Next.js's static cache, then publishes a new
+//      Availability in Contact section → Contact details;
 //   4. loads `/` until the homepage shows it (the publish hook calls revalidatePath('/')).
 //
 // Usage: node .github/scripts/revalidation-check.mjs [base URL, default http://localhost:3000]
@@ -45,10 +46,11 @@ async function waitForServer() {
   fail(`the server did not answer on ${baseUrl} within ${SERVER_TIMEOUT_MS / 1000} s.`)
 }
 
+/** The homepage HTML, and how Next.js served it (x-nextjs-cache: HIT, STALE, MISS…). */
 async function homepage() {
   const response = await fetch(url('/'), { cache: 'no-store' })
   if (!response.ok) fail(`GET / returned ${response.status}.`)
-  return response.text()
+  return { html: await response.text(), cache: response.headers.get('x-nextjs-cache') }
 }
 
 async function postJson(path, body, token) {
@@ -82,7 +84,12 @@ if (!token) fail('signing in returned no token.')
 
 const availability = `Revalidation check ${randomWord()}`
 const expected = `Available for ${availability}`
-if ((await homepage()).includes(expected)) fail('the homepage already showed the new text.')
+const before = await homepage()
+if (before.html.includes(expected)) fail('the homepage already showed the new text.')
+// Without a cached static page this check would pass for the wrong reason.
+if (!['HIT', 'STALE'].includes(before.cache)) {
+  fail(`the homepage was not served from the static cache (x-nextjs-cache: ${before.cache}).`)
+}
 
 await postJson(
   '/api/globals/contact-section',
@@ -100,8 +107,12 @@ await postJson(
 
 const deadline = Date.now() + PAGE_TIMEOUT_MS
 for (let attempt = 1; Date.now() < deadline; attempt += 1) {
-  if ((await homepage()).includes(expected)) {
-    console.log(`The homepage showed the published change on request ${attempt}.`)
+  const after = await homepage()
+  if (after.html.includes(expected)) {
+    console.log(
+      `Before publishing, the homepage came from the static cache (${before.cache}). ` +
+        `It showed the published change on request ${attempt} (${after.cache}).`,
+    )
     process.exit(0)
   }
   await pause(1000)
