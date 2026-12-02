@@ -1,6 +1,9 @@
 @use '../../styles/mixins' as *;
 
-.header {
+// Eyebrow, h2 title and optional intro (design handoff §3.7). The mobile-only intro is switched
+// with Bootstrap's display utilities in section-heading.tsx.
+
+.section-heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -11,7 +14,7 @@
   }
 }
 
-.eyebrow {
+.section-heading-eyebrow {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -19,22 +22,22 @@
   @include type(label-mono);
 }
 
-.index {
+.section-heading-index {
   color: var(--color-text-accent);
   font-variant-numeric: tabular-nums;
 }
 
-.rule {
+.section-heading-rule {
   width: 32px;
   height: 1px;
   background-color: var(--color-border-strong);
 }
 
-.name {
+.section-heading-name {
   color: var(--color-text-muted);
 }
 
-.title {
+.section-heading-title {
   @include type(h2-mobile);
   color: var(--color-text-primary);
 
@@ -52,23 +55,11 @@
   }
 }
 
-.lede {
+.section-heading-lede {
   @include type(body-m);
   color: var(--color-text-secondary);
 
   @include respond-above(lg) {
     @include type(body-l);
-  }
-}
-
-.desktopOnly {
-  @include respond-below(lg) {
-    display: none;
-  }
-}
-
-.mobileOnly {
-  @include respond-above(lg) {
-    display: none;
   }
 }

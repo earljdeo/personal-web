@@ -1,10 +1,12 @@
 @use '../../styles/mixins' as *;
 
-.section {
+// A page section after the hero (design handoff §1.4).
+
+.page-section {
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.inner {
+.page-section-inner {
   @include container;
   display: flex;
   flex-direction: column;

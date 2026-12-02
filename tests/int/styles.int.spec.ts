@@ -173,11 +173,11 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
 
 describe('Site styles', () => {
   it('the site’s own Sass has no deprecation warnings, even with nothing silenced', () => {
+    // site.scss loads every component partial; CSS Modules not yet converted are checked alone.
     const componentsDir = path.join(root, 'src/components')
     const moduleFiles = readdirSync(componentsDir, { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.module.scss'))
       .map((file) => path.join(componentsDir, file))
-    expect(moduleFiles.length).toBeGreaterThan(10)
 
     for (const file of [path.join(stylesDir, 'site.scss'), ...moduleFiles]) {
       expect(compile(file).deprecations, path.relative(root, file)).toEqual([])

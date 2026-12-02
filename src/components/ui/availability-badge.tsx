@@ -1,5 +1,3 @@
-import styles from './availability-badge.module.scss'
-
 type Props = {
   long: string
   short: string
@@ -13,14 +11,14 @@ export function AvailabilityBadge({ long, short, mode = 'responsive', className 
   if (!long && !short) return null
 
   return (
-    <p className={[styles.badge, className].filter(Boolean).join(' ')}>
-      <span className={styles.dot} aria-hidden="true" />
+    <p className={['availability-badge', className].filter(Boolean).join(' ')}>
+      <span className="availability-badge-dot" aria-hidden="true" />
       {mode === 'short' ? (
         <span>{short}</span>
       ) : (
         <>
-          <span className={styles.long}>{long}</span>
-          <span className={styles.short}>{short}</span>
+          <span className="d-none d-lg-inline">{long}</span>
+          <span className="d-lg-none">{short}</span>
         </>
       )}
     </p>

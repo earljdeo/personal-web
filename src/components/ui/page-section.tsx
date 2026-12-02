@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 import type { SectionHeading as SectionHeadingData, SectionId } from '@/lib/content-types'
 
-import styles from './page-section.module.scss'
 import { SectionHeading } from './section-heading'
 
 type Props = {
@@ -16,8 +15,8 @@ export function PageSection({ id, heading, children }: Props) {
   const titleId = `${id}-title`
 
   return (
-    <section id={id} className={styles.section} aria-labelledby={titleId}>
-      <div className={styles.inner}>
+    <section id={id} className="page-section" aria-labelledby={titleId}>
+      <div className="page-section-inner">
         <SectionHeading heading={heading} titleId={titleId} />
         {children}
       </div>
