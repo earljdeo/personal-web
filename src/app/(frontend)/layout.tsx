@@ -62,7 +62,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
-        <Analytics />
+        {/* Analytics only on Vercel: its script 404s elsewhere, and the dev CSP blocks it. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   )
