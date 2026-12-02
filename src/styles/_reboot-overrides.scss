@@ -1,0 +1,50 @@
+// Restores the site's base rules where Bootstrap's Reboot differs, so adding Bootstrap changes
+// nothing on the page. Loaded at the end of bootstrap.scss, so these win by source order.
+// Today's base rules are the browser defaults plus _reset.scss (`* { margin: 0 }`).
+//
+// Not needed here: links keep `color: inherit` from site.scss, which loads after Bootstrap.
+// Reboot's `[hidden] { display: none !important }` cannot be undone globally; the one element
+// that showed a [hidden] element on purpose (resume skill groups on desktop) handles it itself.
+
+// Reboot gives these elements margins, which beat the reset's `*` selector.
+address,
+blockquote,
+dd,
+dl,
+figure,
+hr,
+legend,
+ol,
+pre,
+ul {
+  margin: 0;
+}
+
+// Lists: the browser's indent, not Reboot's 2rem.
+ol,
+ul {
+  padding-inline-start: 40px;
+}
+
+// Reboot makes rules 25% opaque and draws them with a 1px top border only.
+hr {
+  color: revert;
+  border: revert;
+  opacity: revert;
+}
+
+// Reboot uses `bolder`, which renders heavier inside text that is already semi-bold.
+b,
+strong {
+  font-weight: bold;
+}
+
+// Reboot makes labels inline blocks.
+label {
+  display: inline;
+}
+
+// Reboot hides the tap highlight on touch screens; keep the browser's feedback.
+body {
+  -webkit-tap-highlight-color: initial;
+}

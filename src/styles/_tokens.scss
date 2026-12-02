@@ -1,30 +1,33 @@
 // Design tokens from the approved design (design handoff §1). Dark theme only for v1.
-// Components use the semantic tokens, never the primitives directly.
+// Components use the semantic tokens, never the primitives directly. The primitive values come
+// from _palette.scss, which the Bootstrap theme (bootstrap.scss) shares.
+
+@use 'palette' as *;
 
 :root {
   /* ---------- Primitives ---------- */
-  --neutral-0: #ffffff;
-  --neutral-50: #f4f5f7;
-  --neutral-100: #e6e8ec;
-  --neutral-200: #c9ced6;
-  --neutral-300: #a3abb8;
-  --neutral-400: #7d8696;
-  --neutral-500: #5b6372;
-  --neutral-600: #3a414d;
-  --neutral-700: #272d36;
-  --neutral-800: #1a1f27;
-  --neutral-850: #141820;
-  --neutral-900: #0f1218;
-  --neutral-950: #0a0c10;
-  --ember-300: #ffb08f;
-  --ember-400: #ff9468;
-  --ember-500: #ff7a45;
-  --ember-600: #e8622e;
-  --green-400: #3dd68c;
-  --red-400: #ff5d6c;
-  --ember-alpha-12: rgba(255, 122, 69, 0.12);
-  --red-alpha-12: rgba(255, 93, 108, 0.12);
-  --white-alpha-6: rgba(255, 255, 255, 0.06);
+  --neutral-0: #{$neutral-0};
+  --neutral-50: #{$neutral-50};
+  --neutral-100: #{$neutral-100};
+  --neutral-200: #{$neutral-200};
+  --neutral-300: #{$neutral-300};
+  --neutral-400: #{$neutral-400};
+  --neutral-500: #{$neutral-500};
+  --neutral-600: #{$neutral-600};
+  --neutral-700: #{$neutral-700};
+  --neutral-800: #{$neutral-800};
+  --neutral-850: #{$neutral-850};
+  --neutral-900: #{$neutral-900};
+  --neutral-950: #{$neutral-950};
+  --ember-300: #{$ember-300};
+  --ember-400: #{$ember-400};
+  --ember-500: #{$ember-500};
+  --ember-600: #{$ember-600};
+  --green-400: #{$green-400};
+  --red-400: #{$red-400};
+  --ember-alpha-12: #{$ember-alpha-12};
+  --red-alpha-12: #{$red-alpha-12};
+  --white-alpha-6: #{$white-alpha-6};
 
   /* ---------- Semantic colors ---------- */
   --color-bg-canvas: var(--neutral-950);

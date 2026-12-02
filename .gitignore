@@ -48,4 +48,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+# Visual comparison screenshots (npm run test:visual) show the site's photos: never commit them.
+/tests/visual/__screenshots__/
 .neon
