@@ -249,11 +249,33 @@ Styles are written in SCSS.
   `btn-ghost`), `visually-hidden` and trimmed utilities (display, flex, gap and `w-100` at every
   breakpoint; margin and padding without breakpoints). `_reboot-overrides.scss` keeps the
   site's base rules where Reboot differs. The admin never loads Bootstrap.
-- `src/styles/site.scss`: the site's global styles, imported by the frontend layout after Bootstrap.
-- Components use co-located CSS Modules (`*.module.scss`).
+- `src/styles/site.scss`: the site's global styles, imported by the frontend layout after
+  Bootstrap. It loads the tokens, the reset and the base rules (`_base.scss`), then each
+  component's partial in a fixed order: the shared UI, then the page from top to bottom.
+- Each component's styles are a partial next to it (`src/components/hero/_hero.scss` for
+  `hero.tsx`), added to `site.scss` with `@use`. There are no CSS Modules: ESLint rejects
+  `*.module.scss` imports, because their generated class names (`csZEva_fieldRow`) are hard to
+  read.
 - Fonts (Space Grotesk, Inter, JetBrains Mono) are self-hosted at build time with `next/font`.
+  The frontend layout sets their CSS variables (`--font-inter` and so on) inline on `<html>`.
 - `next.config.ts` silences the Sass deprecation warnings Bootstrap 5.3 causes;
   `tests/int/styles.int.spec.ts` checks the site's own Sass has none.
+
+**Class names** are readable kebab-case, used alongside Bootstrap's own classes:
+
+- The block is the component's (and its partial's) name: `hero`, `site-header`, `contact`.
+- Its parts are `block-element` (`hero-stat-value`, `contact-form`) and variants
+  `block-element--variant` (`tag-list-item--accent`). No underscores.
+- A state is `is-*`, always together with a block class (`site-header-link is-active`). Inputs
+  with an error use Bootstrap's `is-invalid`. The intro animation runs under `html.js-anim`,
+  which the inline head script sets.
+- Keyframes start with the block (`hero-fade-in`). No class is named like one of Bootstrap's.
+- Where Bootstrap already has the piece, use its class: the grid (`row`, `col-lg`, `g-5`),
+  `form-control`, `form-label`, `btn btn-accent`, `list-unstyled`, and `d-none d-lg-inline` /
+  `d-lg-none` for text shown only on desktop or only on smaller screens.
+
+`tests/int/styles.int.spec.ts` checks each partial's classes start with its block, and
+`tests/e2e/class-names.e2e.spec.ts` checks every class on the homepage is readable.
 
 **Visual comparison.** `npm run test:visual` compares screenshots of two running production
 builds, usually `main` and a branch, at four widths, with a few interaction states and the admin
