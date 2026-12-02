@@ -1,6 +1,7 @@
 import * as migration_20261130_154713_initial from './20261130_154713_initial';
 import * as migration_20261202_054022_contact_details from './20261202_054022_contact_details';
 import * as migration_20261202_163544_retire_site_settings_contact_fields from './20261202_163544_retire_site_settings_contact_fields';
+import * as migration_20261202_164247_drop_retired_site_settings_columns from './20261202_164247_drop_retired_site_settings_columns';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261202_163544_retire_site_settings_contact_fields.up,
     down: migration_20261202_163544_retire_site_settings_contact_fields.down,
-    name: '20261202_163544_retire_site_settings_contact_fields'
+    name: '20261202_163544_retire_site_settings_contact_fields',
+  },
+  {
+    up: migration_20261202_164247_drop_retired_site_settings_columns.up,
+    down: migration_20261202_164247_drop_retired_site_settings_columns.down,
+    name: '20261202_164247_drop_retired_site_settings_columns'
   },
 ];
