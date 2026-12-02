@@ -1,14 +1,15 @@
 @use '../../styles/mixins' as *;
 
+// Resume (design handoff §4.4): skill groups (§3.13) and the download banner.
+// Used by resume.tsx and skill-group.tsx.
+
 // ---------- Skill groups (§3.13) ----------
 
-.groups {
+// Also has Bootstrap's `list-unstyled`.
+.resume-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -20,7 +21,7 @@
   }
 }
 
-.group {
+.resume-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -28,17 +29,18 @@
   @include surface-card;
 
   @include respond-below(lg) {
-    &:has(.groupPanel[hidden]) {
+    &:has(.resume-group-panel[hidden]) {
       gap: 0;
     }
   }
 }
 
-.groupHeaderWrap {
+.resume-group-header-wrap {
   margin: 0;
 }
 
-.groupHeader {
+// The group's header: a plain heading on desktop, the accordion button on phones and tablets.
+.resume-group-header {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -58,33 +60,30 @@
   }
 }
 
-.groupHeading {
+.resume-group-heading {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.groupTitle {
+.resume-group-title {
   color: var(--color-text-accent);
   @include type(label-mono);
 }
 
-.groupCount {
+.resume-group-count {
   @include type(caption);
   color: var(--color-text-muted);
 }
 
-.chevron {
+// Also has Bootstrap's `d-lg-none`.
+.resume-group-chevron {
   flex: none;
   color: var(--color-text-secondary);
-
-  @include respond-above(lg) {
-    display: none;
-  }
 }
 
-.groupPanel {
+.resume-group-panel {
   // Desktop groups are always expanded, even before the accordion script runs. `!important`
   // outranks Bootstrap Reboot's `[hidden] { display: none !important }`.
   @include respond-above(lg) {
@@ -96,7 +95,7 @@
 
 // ---------- Download banner ----------
 
-.banner {
+.resume-banner {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -114,18 +113,18 @@
   }
 }
 
-.bannerText {
+.resume-banner-text {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.bannerEyebrow {
+.resume-banner-eyebrow {
   color: var(--color-text-accent);
   @include type(label-mono);
 }
 
-.bannerTitle {
+.resume-banner-title {
   @include type(h4);
 
   @include respond-above(lg) {
@@ -133,7 +132,7 @@
   }
 }
 
-.bannerDescription {
+.resume-banner-description {
   @include type(body-s);
   color: var(--color-text-secondary);
 
@@ -142,18 +141,6 @@
   }
 }
 
-.bannerButton {
+.resume-banner-button {
   flex: none;
-}
-
-.desktopOnly {
-  @include respond-below(lg) {
-    display: none;
-  }
-}
-
-.mobileOnly {
-  @include respond-above(lg) {
-    display: none;
-  }
 }
