@@ -10,7 +10,6 @@ import type { SectionId } from '@/lib/content-types'
 
 import { scrollToSection } from './scroll-to-section'
 import type { SiteHeaderProps } from './site-header'
-import styles from './site-header.module.scss'
 
 type Props = SiteHeaderProps & {
   id: string
@@ -95,16 +94,16 @@ export function MobileMenu({
     <div
       ref={dialogRef}
       id={id}
-      className={styles.menu}
+      className="site-header-menu"
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
     >
-      <div className={styles.menuTop}>
+      <div className="site-header-menu-top">
         <Brand monogram={monogram} name={displayName} onClick={() => onClose(false)} />
         <button
           type="button"
-          className={styles.iconButton}
+          className="site-header-icon-button"
           aria-label="Close menu"
           onClick={() => onClose(true)}
         >
@@ -112,9 +111,9 @@ export function MobileMenu({
         </button>
       </div>
 
-      <nav aria-label="Menu" className={styles.menuNav}>
-        <p className={styles.menuLabel}>Menu</p>
-        <ul className={styles.menuLinks}>
+      <nav aria-label="Menu" className="site-header-menu-nav">
+        <p className="site-header-menu-label">Menu</p>
+        <ul className="site-header-menu-links list-unstyled">
           {nav.map((item, index) => {
             const isActive = item.id === activeId
             return (
@@ -122,13 +121,13 @@ export function MobileMenu({
                 <a
                   ref={index === 0 ? firstLinkRef : undefined}
                   href={`#${item.id}`}
-                  className={`${styles.menuLink} ${isActive ? styles.menuLinkActive : ''}`}
+                  className={isActive ? 'site-header-menu-link is-active' : 'site-header-menu-link'}
                   aria-current={isActive ? 'true' : undefined}
                   onClick={(event) => onLinkClick(event, item.id)}
                 >
-                  <span className={styles.menuIndex}>{item.index}</span>
-                  <span className={styles.menuText}>{item.label}</span>
-                  <span className={styles.menuDot} aria-hidden="true" />
+                  <span className="site-header-menu-index">{item.index}</span>
+                  <span className="site-header-menu-text">{item.label}</span>
+                  <span className="site-header-menu-dot" aria-hidden="true" />
                 </a>
               </li>
             )
@@ -136,17 +135,17 @@ export function MobileMenu({
         </ul>
       </nav>
 
-      <div className={styles.menuContact}>
-        <p className={styles.menuLabel}>Get in touch</p>
+      <div className="site-header-menu-contact">
+        <p className="site-header-menu-label">Get in touch</p>
         {email ? (
-          <a href={`mailto:${email}`} className={styles.menuEmail}>
+          <a href={`mailto:${email}`} className="site-header-menu-email">
             {email}
           </a>
         ) : null}
         {linkedin ? (
           <a
             href={linkedin.url}
-            className={styles.menuLinkedin}
+            className="site-header-menu-linkedin"
             target="_blank"
             rel="noopener noreferrer"
           >

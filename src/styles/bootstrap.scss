@@ -34,6 +34,9 @@ $body-color: $neutral-50;
 $border-color: $neutral-700;
 $color-contrast-dark: $neutral-950;
 $enable-dark-mode: false;
+// Button and input colour fades also run with reduced motion, as the site's own did: they are
+// not movement. Movement is gated by the `motion-ok` mixin in _mixins.scss.
+$enable-reduced-motion: false;
 // Bootstrap's secondary and tertiary text and surfaces, mapped to the semantic tokens
 // (text-secondary, text-muted, surface-raised, surface) instead of its light-theme greys.
 $body-secondary-color: $neutral-300;
@@ -239,9 +242,10 @@ $utilities: map.merge(
 @import '../../node_modules/bootstrap/scss/forms/validation';
 @import '../../node_modules/bootstrap/scss/buttons';
 
-// Button layout and variants (design handoff §3.1): an icon sits beside the label, and the
-// site's 2px focus ring replaces Bootstrap's focus glow. Bootstrap 5.3 builds that glow from
-// $btn-focus-width, not $btn-focus-box-shadow, hence the custom property here.
+// Button layout and variants (design handoff §3.1): an icon sits beside the label, the button is
+// at least 48px tall, and the site's 2px focus ring replaces Bootstrap's focus glow. Bootstrap 5.3
+// builds that glow from $btn-focus-width, not $btn-focus-box-shadow, hence the custom property.
+// src/components/ui/button.tsx renders these classes.
 .btn {
   --#{$prefix}btn-focus-box-shadow: none;
 
@@ -249,10 +253,29 @@ $utilities: map.merge(
   align-items: center;
   justify-content: center;
   gap: map.get($spacers, 2);
+  min-height: 48px;
+
+  svg {
+    flex: none;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
+  }
+
+  // Keyboard focus adds only the ring. Bootstrap would also switch to the hover colours.
+  &:focus-visible:not(:hover, :active, :disabled) {
+    color: var(--#{$prefix}btn-color);
+    background-color: var(--#{$prefix}btn-bg);
+    border-color: var(--#{$prefix}btn-border-color);
+  }
+
+  // A disabled button (the contact form while sending) shows the "not allowed" cursor.
+  // Bootstrap turns pointer events off instead.
+  &:disabled {
+    pointer-events: auto;
+    cursor: not-allowed;
   }
 }
 

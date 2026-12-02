@@ -1,80 +1,26 @@
 // The site's global styles, imported once by the frontend root layout after bootstrap.scss.
-// Component styles live in co-located *.module.scss files.
+//
+// Each component's styles are a partial next to it (for example
+// src/components/contact/_contact.scss), loaded here in a fixed order: tokens and base rules,
+// the shared UI, then the page from top to bottom. Class names are readable kebab-case, used
+// alongside Bootstrap's classes: `block`, `block-element`, `block-element--variant` and `is-*`
+// states, where the block is the partial's (component's) name. README > Styling has the details.
 @use 'tokens';
 @use 'reset';
-@use 'mixins' as *;
+@use 'base';
 
-:root {
-  color-scheme: dark;
+// Shared UI
+@use '../components/ui/page-section';
+@use '../components/ui/section-heading';
+@use '../components/ui/tag-list';
+@use '../components/ui/availability-badge';
+@use '../components/ui/brand';
 
-  @include respond-above(md) {
-    --page-gutter: var(--space-10);
-  }
-
-  @include respond-above(lg) {
-    --page-gutter: clamp(24px, 8.33vw, 120px);
-    --nav-offset: 104px;
-  }
-}
-
-html {
-  @include motion-ok {
-    scroll-behavior: smooth;
-  }
-}
-
-body {
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-canvas);
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-::selection {
-  color: var(--color-text-on-accent);
-  background-color: var(--color-accent-default);
-}
-
-// <main> receives focus from the skip link; it is a landmark, not a control.
-main:focus {
-  outline: none;
-}
-
-// Sections land below the sticky nav when reached through an anchor link.
-section[id] {
-  scroll-margin-top: var(--nav-offset);
-}
-
-// "Skip to content": the first focusable element on the page.
-.skip-link {
-  position: fixed;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 100;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-full);
-  color: var(--color-text-on-accent);
-  background-color: var(--color-accent-default);
-  @include type(label-button);
-  text-decoration: none;
-  transform: translateY(-200%);
-
-  &:focus-visible {
-    transform: none;
-  }
-}
-
-.visually-hidden {
-  @include visually-hidden;
-}
+// The page, top to bottom
+@use '../components/site-header/site-header';
+@use '../components/hero/hero';
+@use '../components/about/about';
+@use '../components/resume/resume';
+@use '../components/experience/experience';
+@use '../components/contact/contact';
+@use '../components/site-footer/site-footer';

@@ -1,34 +1,29 @@
 @use '../../styles/mixins' as *;
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-
-  @include respond-above(lg) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--space-20);
-  }
-}
+// Contact (design handoff §4.6): contact rows (§3.10) and the form card with its error and sent
+// states (§3.11). Used by contact.tsx and contact-form.tsx.
+//
+// Layout comes from Bootstrap's grid: `.contact-body` is a `row` (the rows and the form stack
+// with a 40px gap, then sit side by side from lg with an 80px gap), and `.contact-field-row` puts
+// the name and email fields side by side from md. The inputs are Bootstrap `form-control`s.
 
 // ---------- Contact rows (§3.10) ----------
 
-.methods {
+// Also has Bootstrap's `list-unstyled`. As a column of `.contact-body`, it takes the row's gutter
+// as horizontal padding, so it sets no margin or padding of its own.
+.contact-methods {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(lg) {
     flex: none;
-    width: 480px;
+    // 480px of content, plus the gutter padding on both sides.
+    width: calc(480px + var(--bs-gutter-x));
   }
 }
 
-.method {
+.contact-method {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -38,7 +33,8 @@
   text-decoration: none;
 }
 
-.methodLink {
+// A row that links somewhere (email, LinkedIn).
+.contact-method--link {
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
@@ -47,13 +43,13 @@
     border-color: var(--color-border-strong);
     background-color: var(--color-bg-surface-raised);
 
-    .methodArrow {
+    .contact-method-arrow {
       color: var(--color-text-accent);
     }
   }
 }
 
-.methodIcon {
+.contact-method-icon {
   display: grid;
   flex: none;
   place-items: center;
@@ -64,7 +60,7 @@
   background-color: var(--color-bg-accent-subtle);
 }
 
-.methodText {
+.contact-method-text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -72,12 +68,12 @@
   min-width: 0;
 }
 
-.methodLabel {
+.contact-method-label {
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.methodValue {
+.contact-method-value {
   @include type(body-m);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
@@ -87,7 +83,7 @@
   }
 }
 
-.methodArrow {
+.contact-method-arrow {
   flex: none;
   color: var(--color-text-muted);
   transition: color 150ms ease;
@@ -95,12 +91,12 @@
 
 // ---------- Form card ----------
 
-.formColumn {
-  flex: 1;
+// Also has Bootstrap's `col-12 col-lg`: full width, then the rest of the row from lg.
+.contact-form-column {
   min-width: 0;
 }
 
-.formCard {
+.contact-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -113,22 +109,22 @@
   }
 }
 
-.formHeader {
+.contact-form-header {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.formTitle {
+.contact-form-title {
   @include type(h4);
 }
 
-.formHint {
+.contact-form-hint {
   @include type(body-s);
   color: var(--color-text-secondary);
 }
 
-.summary {
+.contact-error-summary {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -149,81 +145,61 @@
   }
 }
 
-.summaryIcon {
+.contact-error-summary-icon {
   flex: none;
   color: var(--color-status-error);
 }
 
-.fieldRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-
-  @include respond-above(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-}
-
-.field {
+// Inside `.contact-field-row` (a Bootstrap row), fields take the row's gutters as padding.
+.contact-field {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.label {
+// Also has Bootstrap's `form-label`.
+.contact-label {
   @include type(label-field);
   color: var(--color-text-primary);
 }
 
-.input {
-  width: 100%;
+// Also has Bootstrap's `form-control`, which draws the colours, padding, border, the focus ring
+// (a 1px ring on the 1px accent border, so the box never changes size, §3.11) and the disabled
+// state. A field with an error also has `is-invalid`.
+.contact-input {
   min-height: 50px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-canvas);
-  @include type(body-m);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-
-  &::placeholder {
-    color: var(--color-text-muted);
-  }
+  // Paint the background under the border too, as before, so the rounded corners blend the same.
+  // Bootstrap clips it to the padding box.
+  background-clip: border-box;
 
   &:hover {
     border-color: var(--color-border-strong);
   }
 
-  // Focus: 2px accent border without changing the box size (§3.11).
+  // Focus and disabled win over hover.
   &:focus {
     border-color: var(--color-accent-default);
-    outline: none;
-    box-shadow: 0 0 0 1px var(--color-accent-default);
   }
 
   &:disabled {
     border-color: var(--color-border-subtle);
-    color: var(--color-disabled-text);
-    background-color: var(--color-bg-surface-raised);
+  }
+
+  // An invalid field keeps a 1px error ring, also when hovered.
+  &.is-invalid,
+  &.is-invalid:hover,
+  &.is-invalid:focus {
+    border-color: var(--color-status-error);
+    box-shadow: 0 0 0 1px var(--color-status-error);
   }
 }
 
-textarea.input {
+textarea.contact-input {
   min-height: 140px;
   resize: vertical;
 }
 
-.inputError,
-.inputError:hover,
-.inputError:focus {
-  border-color: var(--color-status-error);
-  box-shadow: 0 0 0 1px var(--color-status-error);
-}
-
-.fieldError {
+.contact-field-error {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -236,7 +212,7 @@ textarea.input {
   }
 }
 
-.formFooter {
+.contact-form-footer {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-4);
@@ -248,12 +224,12 @@ textarea.input {
   }
 }
 
-.privacy {
+.contact-privacy {
   @include type(caption);
   color: var(--color-text-muted);
 }
 
-.submit {
+.contact-submit {
   flex: none;
 
   // Keep the button on the right from tablet up, also when the optional privacy note is empty
@@ -263,8 +239,9 @@ textarea.input {
   }
 }
 
-// Off-screen honeypot field.
-.honeypot {
+// The honeypot field: off-screen rather than display: none, so bots still find and fill it.
+// The class name is deliberately plain.
+.contact-extra {
   position: absolute;
   left: -10000px;
   width: 1px;
@@ -274,7 +251,7 @@ textarea.input {
 
 // ---------- Sent state ----------
 
-.success {
+.contact-success {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -288,17 +265,17 @@ textarea.input {
   }
 }
 
-.successIcon {
+.contact-success-icon {
   flex: none;
   color: var(--color-status-success);
 }
 
-.successTitle {
+.contact-success-title {
   @include type(label-field);
   color: var(--color-text-primary);
 }
 
-.successBody {
+.contact-success-body {
   @include type(body-s);
   color: var(--color-text-secondary);
 }

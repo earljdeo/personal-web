@@ -2,8 +2,6 @@ import type { CSSProperties } from 'react'
 
 import type { HeroTimeline } from '@/lib/hero-timeline'
 
-import styles from './hero.module.scss'
-
 type Props = {
   id: string
   greeting: string
@@ -24,13 +22,13 @@ export function HeroHeading({ id, greeting, name, timeline }: Props) {
   const nameChars = Array.from(name)
 
   return (
-    <h1 id={id} className={styles.h1} aria-label={`${greeting} ${name}.`} tabIndex={-1}>
-      <span className={styles.greeting} aria-hidden="true">
-        <span className={styles.leadCaret} />
+    <h1 id={id} className="hero-heading" aria-label={`${greeting} ${name}.`} tabIndex={-1}>
+      <span className="hero-greeting" aria-hidden="true">
+        <span className="hero-lead-caret" />
         {greetingChars.map((char, i) => (
           <span
             key={i}
-            className={styles.char}
+            className="hero-char"
             style={
               {
                 '--t': ms(timeline.greetingChars[i]),
@@ -43,11 +41,11 @@ export function HeroHeading({ id, greeting, name, timeline }: Props) {
           </span>
         ))}
       </span>
-      <span className={styles.name} aria-hidden="true">
+      <span className="hero-name" aria-hidden="true">
         {nameChars.map((char, i) => (
           <span
             key={i}
-            className={styles.char}
+            className="hero-char"
             style={
               {
                 '--t': ms(timeline.nameChars[i]),
@@ -58,7 +56,7 @@ export function HeroHeading({ id, greeting, name, timeline }: Props) {
             {char}
           </span>
         ))}
-        <span className={styles.dot} style={{ '--t': ms(timeline.dot) } as CSSProperties}>
+        <span className="hero-dot" style={{ '--t': ms(timeline.dot) } as CSSProperties}>
           .
         </span>
       </span>

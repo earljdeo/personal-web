@@ -6,8 +6,6 @@ import { Icon } from '@/components/icons/icon'
 import { TagList } from '@/components/ui/tag-list'
 import { pluralize } from '@/lib/format'
 
-import styles from './resume.module.scss'
-
 type Props = {
   title: string
   skills: string[]
@@ -42,21 +40,21 @@ export function SkillGroup({ title, skills, isInitiallyOpen }: Props) {
   const count = pluralize(skills.length, 'skill')
 
   const heading = (
-    <span className={styles.groupHeading}>
-      <span className={styles.groupTitle}>{title}</span>
-      <span className={styles.groupCount}>{count}</span>
+    <span className="resume-group-heading">
+      <span className="resume-group-title">{title}</span>
+      <span className="resume-group-count">{count}</span>
     </span>
   )
 
   return (
-    <li className={styles.group}>
+    <li className="resume-group">
       {isDesktop ? (
-        <h3 className={styles.groupHeader}>{heading}</h3>
+        <h3 className="resume-group-header">{heading}</h3>
       ) : (
-        <h3 className={styles.groupHeaderWrap}>
+        <h3 className="resume-group-header-wrap">
           <button
             type="button"
-            className={styles.groupHeader}
+            className="resume-group-header"
             aria-expanded={isOpen}
             aria-controls={panelId}
             onClick={() => setIsOpen((open) => !open)}
@@ -65,12 +63,12 @@ export function SkillGroup({ title, skills, isInitiallyOpen }: Props) {
             <Icon
               name={isOpen ? 'chevron-up' : 'chevron-down'}
               size={20}
-              className={styles.chevron}
+              className="resume-group-chevron d-lg-none"
             />
           </button>
         </h3>
       )}
-      <div id={panelId} className={styles.groupPanel} hidden={!isDesktop && !isOpen}>
+      <div id={panelId} className="resume-group-panel" hidden={!isDesktop && !isOpen}>
         <TagList tags={skills} label={`${title} skills`} />
       </div>
     </li>

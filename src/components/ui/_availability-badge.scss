@@ -1,6 +1,9 @@
 @use '../../styles/mixins' as *;
 
-.badge {
+// Green-dot availability pill (design handoff §3.9). The long and short labels are switched with
+// Bootstrap's display utilities in availability-badge.tsx.
+
+.availability-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -12,22 +15,10 @@
   color: var(--color-text-secondary);
 }
 
-.dot {
+.availability-badge-dot {
   flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background-color: var(--color-status-success);
-}
-
-.long {
-  @include respond-below(lg) {
-    display: none;
-  }
-}
-
-.short {
-  @include respond-above(lg) {
-    display: none;
-  }
 }

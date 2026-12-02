@@ -153,6 +153,19 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
     expect(expanded.css).toMatch(
       /\.btn:focus-visible \{\n\s+outline: 2px solid var\(--color-focus-ring\);\n\s+outline-offset: 2px;/,
     )
+    // Keyboard focus keeps the button's own colours (Bootstrap would show the hover colours).
+    expect(expanded.css).toMatch(
+      /\.btn:focus-visible:not\(:hover, :active, :disabled\) \{\n\s+color: var\(--bs-btn-color\);\n\s+background-color: var\(--bs-btn-bg\);/,
+    )
+  })
+
+  it('keeps the site’s button size, disabled cursor and colour fades', () => {
+    expect(expanded.css).toMatch(/\.btn \{[^}]*min-height: 48px;/)
+    expect(expanded.css).toMatch(
+      /\.btn:disabled \{\n\s+pointer-events: auto;\n\s+cursor: not-allowed;/,
+    )
+    // Colour transitions are not switched off for reduced motion, as before Bootstrap.
+    expect(expanded.css).not.toContain('prefers-reduced-motion: reduce')
   })
 
   it('restores the site’s base rules after Reboot', () => {
@@ -173,15 +186,8 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
 
 describe('Site styles', () => {
   it('the site’s own Sass has no deprecation warnings, even with nothing silenced', () => {
-    const componentsDir = path.join(root, 'src/components')
-    const moduleFiles = readdirSync(componentsDir, { recursive: true, encoding: 'utf8' })
-      .filter((file) => file.endsWith('.module.scss'))
-      .map((file) => path.join(componentsDir, file))
-    expect(moduleFiles.length).toBeGreaterThan(10)
-
-    for (const file of [path.join(stylesDir, 'site.scss'), ...moduleFiles]) {
-      expect(compile(file).deprecations, path.relative(root, file)).toEqual([])
-    }
+    // site.scss loads the tokens, the base rules and every component partial.
+    expect(compile(path.join(stylesDir, 'site.scss')).deprecations).toEqual([])
   }, 60_000)
 
   it('the design tokens take their colours from the shared palette', () => {
@@ -202,4 +208,73 @@ describe('Site styles', () => {
     expect(admin).not.toContain('styles/')
     expect(admin).not.toContain('bootstrap')
   })
+})
+
+// ---------- Class names (README > Styling) ----------
+
+// Readable kebab-case: `block`, `block-element`, `block-element--variant`.
+const CLASS_NAME = /^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?$/
+
+/** The class names in the selectors of compiled CSS (not in declarations or keyframe steps). */
+function selectorClassNames(css: string): string[] {
+  const names = new Set<string>()
+  for (const [, prelude] of css.matchAll(/([^{};]+)\{/g)) {
+    if (prelude.trim().startsWith('@')) continue
+    for (const [, name] of prelude.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) names.add(name)
+  }
+  return [...names].sort()
+}
+
+const componentsDir = path.join(root, 'src/components')
+
+/** Each component's partial (`_hero.scss` next to hero.tsx) and its block: the file's name. */
+const partials = readdirSync(componentsDir, { recursive: true, encoding: 'utf8' })
+  .filter((file) => /^_[\w-]+\.scss$/.test(path.basename(file)))
+  .map((file) => ({
+    file: path.join(componentsDir, file),
+    block: path.basename(file, '.scss').slice(1),
+  }))
+
+describe('Component partials and class names', () => {
+  it('every component partial is loaded from site.scss, and there are no CSS Modules', () => {
+    expect(partials.length).toBeGreaterThanOrEqual(12)
+    const site = readRepoFile('src/styles/site.scss')
+    for (const { file, block } of partials) {
+      const usePath = path.relative(stylesDir, path.join(path.dirname(file), block))
+      expect(site, block).toContain(`@use '${usePath.split(path.sep).join('/')}';`)
+    }
+
+    const cssModules = readdirSync(path.join(root, 'src'), {
+      recursive: true,
+      encoding: 'utf8',
+    }).filter((file) => /\.module\.(s[ac]ss|css)$/.test(file))
+    expect(cssModules).toEqual([])
+  })
+
+  it.each(partials)('$block: every class starts with the block name', ({ file, block }) => {
+    const { css } = compile(file)
+    const names = selectorClassNames(css)
+    expect(names.length).toBeGreaterThan(0)
+
+    const isOwn = (name: string) => name === block || name.startsWith(`${block}-`)
+    // `is-*` states, and `js-anim`, which the inline head script sets on <html> for the intro.
+    const isShared = (name: string) => /^is-/.test(name) || name === 'js-anim'
+    expect(names.filter((name) => !isOwn(name) && !isShared(name))).toEqual([])
+    expect(names.filter((name) => !CLASS_NAME.test(name))).toEqual([])
+
+    // A state is always combined with a block class (`.site-header-link.is-active`).
+    expect(css).not.toMatch(/(^|[^\w-])\.is-/m)
+    // Keyframes are named after the block too (`hero-fade-in`).
+    for (const [, name] of css.matchAll(/@keyframes\s+([\w-]+)/g)) {
+      expect(name.startsWith(`${block}-`), name).toBe(true)
+    }
+  })
+
+  it('the site’s classes never redefine one of Bootstrap’s', () => {
+    const bootstrap = new Set(selectorClassNames(compile(bootstrapFile, buildSassOptions).css))
+    const site = selectorClassNames(compile(path.join(stylesDir, 'site.scss')).css)
+    expect(site.filter((name) => !CLASS_NAME.test(name))).toEqual([])
+    // Bootstrap's `is-invalid` state is used on purpose (`.contact-input.is-invalid`).
+    expect(site.filter((name) => bootstrap.has(name) && !/^is-/.test(name))).toEqual([])
+  }, 60_000)
 })

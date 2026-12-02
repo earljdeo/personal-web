@@ -23,6 +23,20 @@ const eslintConfig = [
           caughtErrorsIgnorePattern: '^(_|ignore)',
         },
       ],
+      // Component styles are global partials with readable class names (README > Styling). CSS
+      // Modules would bring back generated class names such as `csZEva_fieldRow`.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['*.module.scss', '*.module.sass', '*.module.css'],
+              message:
+                'Use a global partial next to the component, loaded from src/styles/site.scss, with readable class names (README > Styling).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

@@ -1,6 +1,8 @@
 @use '../../styles/mixins' as *;
 
-.body {
+// About Me (design handoff §4.3), info cards (§3.14) and fun-fact tiles (§3.18). Used by about.tsx.
+
+.about-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
@@ -14,7 +16,7 @@
 
 // ---------- Profile card ----------
 
-.profile {
+.about-profile {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -29,7 +31,7 @@
   }
 }
 
-.identity {
+.about-identity {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -39,7 +41,7 @@
   }
 }
 
-.avatar {
+.about-avatar {
   position: relative;
   flex: none;
   width: 96px;
@@ -65,27 +67,28 @@
   }
 }
 
-.identityText {
+.about-identity-text {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.profileName {
+.about-profile-name {
   @include type(h4);
 }
 
-.profileSubtitle {
+.about-profile-subtitle {
   @include type(body-s);
   color: var(--color-text-secondary);
 }
 
-.facts {
+.about-facts {
   margin: 0;
 }
 
-.fact {
+// Facts marked "hide on mobile" also have Bootstrap's `d-none d-lg-flex`.
+.about-fact {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -100,13 +103,13 @@
   }
 }
 
-.factKey {
+.about-fact-key {
   flex: none;
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.factValue {
+.about-fact-value {
   margin: 0;
   @include type(body-s);
   color: var(--color-text-primary);
@@ -118,7 +121,7 @@
 
 // ---------- Content column ----------
 
-.content {
+.about-content {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -126,18 +129,18 @@
   min-width: 0;
 }
 
-.summary {
+.about-summary {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.lead {
+.about-lead {
   @include type(h4);
   color: var(--color-text-primary);
 }
 
-.summaryBody {
+.about-summary-body {
   @include type(body-m);
   color: var(--color-text-secondary);
 
@@ -146,31 +149,29 @@
   }
 }
 
-.industries {
+.about-industries {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.monoLabel {
+.about-industries-label {
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.cards {
+// Also has Bootstrap's `list-unstyled`.
+.about-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.card {
+.about-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -178,7 +179,7 @@
   @include surface-card;
 }
 
-.cardIcon {
+.about-card-icon {
   display: grid;
   place-items: center;
   width: 40px;
@@ -188,11 +189,11 @@
   background-color: var(--color-bg-accent-subtle);
 }
 
-.cardTitle {
+.about-card-title {
   @include type(h4);
 }
 
-.cardBody {
+.about-card-body {
   @include type(body-s);
   color: var(--color-text-secondary);
   white-space: pre-line;
@@ -200,34 +201,32 @@
 
 // ---------- Passions & fun facts ----------
 
-.funFacts {
+.about-fun-facts {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
 
-.funFactsHeading {
+.about-fun-facts-heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.funFactsEyebrow {
+.about-fun-facts-eyebrow {
   color: var(--color-text-accent);
   @include type(label-mono);
 }
 
-.funFactsTitle {
+.about-fun-facts-title {
   @include type(h3);
 }
 
-.tiles {
+// Also has Bootstrap's `list-unstyled`.
+.about-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -239,7 +238,7 @@
   }
 }
 
-.tile {
+.about-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -260,7 +259,7 @@
   }
 }
 
-.tileIcon {
+.about-tile-icon {
   display: grid;
   place-items: center;
   width: 52px;
@@ -270,21 +269,7 @@
   background-color: var(--color-bg-accent-subtle);
 }
 
-.tileLabel {
+.about-tile-label {
   @include type(label-nav);
   color: var(--color-text-primary);
-}
-
-// ---------- Responsive helpers ----------
-
-.desktopOnly {
-  @include respond-below(lg) {
-    display: none;
-  }
-}
-
-.mobileOnly {
-  @include respond-above(lg) {
-    display: none;
-  }
 }

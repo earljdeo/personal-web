@@ -3,8 +3,6 @@
 import { scrollToSection } from '@/components/site-header/scroll-to-section'
 import { Button } from '@/components/ui/button'
 
-import styles from './site-footer.module.scss'
-
 type Props = {
   copyright: string
   tagline: string
@@ -13,11 +11,11 @@ type Props = {
 /** Footer (design handoff §3.16) with "Back to top", which scrolls home and focuses the H1. */
 export function SiteFooter({ copyright, tagline }: Props) {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.inner}>
-        <div className={styles.text}>
-          <p className={styles.copyright}>{copyright}</p>
-          {tagline ? <p className={styles.tagline}>{tagline}</p> : null}
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div className="site-footer-text">
+          <p className="site-footer-copyright">{copyright}</p>
+          {tagline ? <p className="site-footer-tagline">{tagline}</p> : null}
         </div>
         <Button
           variant="ghost"

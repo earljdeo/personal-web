@@ -1,8 +1,13 @@
-import styles from './tag-list.module.scss'
+type Variant = 'neutral' | 'accent'
+
+const VARIANT_CLASS: Record<Variant, string> = {
+  neutral: 'tag-list-item--neutral',
+  accent: 'tag-list-item--accent',
+}
 
 type Props = {
   tags: string[]
-  variant?: 'neutral' | 'accent'
+  variant?: Variant
   /** Accessible name for the list, e.g. "Tech stack". */
   label?: string
   className?: string
@@ -13,9 +18,12 @@ export function TagList({ tags, variant = 'neutral', label, className }: Props) 
   if (tags.length === 0) return null
 
   return (
-    <ul className={[styles.list, className].filter(Boolean).join(' ')} aria-label={label}>
+    <ul
+      className={['tag-list list-unstyled', className].filter(Boolean).join(' ')}
+      aria-label={label}
+    >
       {tags.map((tag, index) => (
-        <li key={`${tag}-${index}`} className={`${styles.tag} ${styles[variant]}`}>
+        <li key={`${tag}-${index}`} className={`tag-list-item ${VARIANT_CLASS[variant]}`}>
           {tag}
         </li>
       ))}

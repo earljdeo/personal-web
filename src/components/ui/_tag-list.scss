@@ -1,15 +1,15 @@
 @use '../../styles/mixins' as *;
 
-.list {
+// Wrapping row of non-interactive tags (design handoff §3.5). The list also has Bootstrap's
+// `list-unstyled`.
+
+.tag-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.tag {
+.tag-list-item {
   display: inline-flex;
   align-items: center;
   padding: var(--space-1) var(--space-3);
@@ -17,13 +17,13 @@
   @include type(label-tag);
 }
 
-.neutral {
+.tag-list-item--neutral {
   color: var(--color-text-secondary);
   background-color: var(--color-bg-surface-raised);
   border: 1px solid var(--color-border-subtle);
 }
 
-.accent {
+.tag-list-item--accent {
   color: var(--color-text-accent);
   background-color: var(--color-bg-accent-subtle);
   border: 1px solid transparent;

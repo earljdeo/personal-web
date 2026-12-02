@@ -1,5 +1,7 @@
 @use '../../styles/mixins' as *;
 
+// "DC" mark plus the display name (design handoff §3.3).
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -10,7 +12,7 @@
   text-decoration: none;
 }
 
-.mark {
+.brand-mark {
   display: grid;
   flex: none;
   place-items: center;
@@ -22,7 +24,7 @@
   @include type(label-mono);
 }
 
-.name {
+.brand-name {
   @include type(h4);
   white-space: nowrap;
 }

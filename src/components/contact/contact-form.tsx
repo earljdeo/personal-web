@@ -24,8 +24,6 @@ import {
   type ContactInput,
 } from '@/lib/contact-validation'
 
-import styles from './contact.module.scss'
-
 type Props = { copy: ContactFormCopy }
 
 /** Contact form card (design handoff §4.6): validation, error summary, sending and sent states. */
@@ -100,7 +98,7 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
       value: values[field],
       'aria-invalid': hasError || undefined,
       'aria-describedby': hasError ? errorId : undefined,
-      className: `${styles.input} ${hasError ? styles.inputError : ''}`,
+      className: hasError ? 'form-control contact-input is-invalid' : 'form-control contact-input',
       onChange: (event: { target: { value: string } }) => {
         const value = event.target.value
         setValues((current) => ({ ...current, [field]: value }))
@@ -115,12 +113,12 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
 
   if (state.status === 'success') {
     return (
-      <div className={styles.formCard}>
-        <div ref={successRef} className={styles.success} role="status" tabIndex={-1}>
-          <Icon name="check" size={20} className={styles.successIcon} />
+      <div className="contact-form">
+        <div ref={successRef} className="contact-success" role="status" tabIndex={-1}>
+          <Icon name="check" size={20} className="contact-success-icon" />
           <div>
-            <p className={styles.successTitle}>{copy.successTitle}</p>
-            {copy.successBody ? <p className={styles.successBody}>{copy.successBody}</p> : null}
+            <p className="contact-success-title">{copy.successTitle}</p>
+            {copy.successBody ? <p className="contact-success-body">{copy.successBody}</p> : null}
           </div>
         </div>
         <Button variant="secondary" isFullWidth onClick={onReset}>
@@ -131,20 +129,20 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
   }
 
   return (
-    <form className={styles.formCard} action={formAction} onSubmit={onSubmit} noValidate>
-      <div className={styles.formHeader}>
-        <h3 className={styles.formTitle}>{copy.title}</h3>
-        {copy.hint ? <p className={styles.formHint}>{copy.hint}</p> : null}
+    <form className="contact-form" action={formAction} onSubmit={onSubmit} noValidate>
+      <div className="contact-form-header">
+        <h3 className="contact-form-title">{copy.title}</h3>
+        {copy.hint ? <p className="contact-form-hint">{copy.hint}</p> : null}
       </div>
 
       {errorCount > 0 || notice ? (
-        <div ref={summaryRef} className={styles.summary} role="alert" tabIndex={-1}>
-          <Icon name="alert-circle" size={20} className={styles.summaryIcon} />
+        <div ref={summaryRef} className="contact-error-summary" role="alert" tabIndex={-1}>
+          <Icon name="alert-circle" size={20} className="contact-error-summary-icon" />
           <p>{errorCount > 0 ? describeErrorCount(errorCount) : notice}</p>
         </div>
       ) : null}
 
-      <div className={styles.fieldRow}>
+      <div className="contact-field-row row row-cols-1 row-cols-md-2 g-5 g-md-4">
         <Field
           label={copy.nameLabel}
           htmlFor={`${idPrefix}-name`}
@@ -191,7 +189,7 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
       </Field>
 
       {/* Honeypot: hidden from people and assistive tech; bots that fill it are ignored. */}
-      <div className={styles.honeypot} aria-hidden="true">
+      <div className="contact-extra" aria-hidden="true">
         <label htmlFor={`${idPrefix}-${HONEYPOT_FIELD}`}>Leave this field empty</label>
         <input
           id={`${idPrefix}-${HONEYPOT_FIELD}`}
@@ -202,14 +200,14 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
         />
       </div>
 
-      <div className={styles.formFooter}>
-        {copy.privacyNote ? <p className={styles.privacy}>{copy.privacyNote}</p> : null}
+      <div className="contact-form-footer">
+        {copy.privacyNote ? <p className="contact-privacy">{copy.privacyNote}</p> : null}
         <Button
           type="submit"
           icon="send"
           disabled={isPending}
           isFullWidthOnMobile
-          className={styles.submit}
+          className="contact-submit"
         >
           {isPending ? 'Sending…' : copy.submitLabel}
         </Button>
@@ -228,13 +226,13 @@ type FieldProps = {
 
 function Field({ label, htmlFor, error, errorId, children }: FieldProps) {
   return (
-    <div className={styles.field}>
-      <label htmlFor={htmlFor} className={styles.label}>
+    <div className="contact-field">
+      <label htmlFor={htmlFor} className="form-label contact-label">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={errorId} className={styles.fieldError}>
+        <p id={errorId} className="contact-field-error">
           <Icon name="alert-circle" size={16} />
           <span>{error}</span>
         </p>
