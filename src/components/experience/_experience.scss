@@ -1,14 +1,16 @@
 @use '../../styles/mixins' as *;
 
+// Experiences: timeline (§3.12) and selected projects (§3.15, §4.5). Used by experience.tsx.
+
 // ---------- Timeline (§3.12) ----------
 
-.timeline {
+// Also has Bootstrap's `list-unstyled`.
+.experience-timeline {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.item {
+// The current role also has `is-current`.
+.experience-item {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   column-gap: var(--space-4);
@@ -23,7 +25,7 @@
   }
 }
 
-.meta {
+.experience-meta {
   display: none;
 
   @include respond-above(md) {
@@ -34,38 +36,29 @@
   }
 }
 
-.date,
-.dateMobile {
+// Shown twice: in the meta column from md up, and above the role (with `d-md-none`) below md.
+.experience-date {
   @include type(label-mono);
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 
-  .current & {
+  .experience-item.is-current & {
     color: var(--color-text-accent);
   }
 }
 
-.dateMobile {
-  @include respond-above(md) {
-    display: none;
-  }
-}
-
-.metaLine {
+.experience-meta-line {
   @include type(body-s);
   color: var(--color-text-muted);
 }
 
-.metaMobile {
+// Also has Bootstrap's `d-md-none`.
+.experience-meta-mobile {
   @include type(caption);
   color: var(--color-text-muted);
-
-  @include respond-above(md) {
-    display: none;
-  }
 }
 
-.rail {
+.experience-rail {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,7 +70,7 @@
   }
 }
 
-.railDot {
+.experience-rail-dot {
   flex: none;
   width: 12px;
   height: 12px;
@@ -90,24 +83,24 @@
     height: 14px;
   }
 
-  .current & {
+  .experience-item.is-current & {
     border-color: var(--color-accent-default);
     background-color: var(--color-accent-default);
     box-shadow: var(--halo-current);
   }
 }
 
-.railLine {
+.experience-rail-line {
   flex: 1;
   width: 2px;
   background-color: var(--color-border-subtle);
 
-  .item:last-child & {
+  .experience-item:last-child & {
     display: none;
   }
 }
 
-.itemContent {
+.experience-item-content {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -119,12 +112,12 @@
     padding-bottom: var(--space-16);
   }
 
-  .item:last-child & {
+  .experience-item:last-child & {
     padding-bottom: 0;
   }
 }
 
-.role {
+.experience-role {
   @include type(h4);
 
   @include respond-above(md) {
@@ -132,7 +125,7 @@
   }
 }
 
-.company {
+.experience-company {
   @include type(body-s);
   color: var(--color-text-secondary);
 
@@ -141,7 +134,7 @@
   }
 }
 
-.highlights {
+.experience-highlights {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -160,7 +153,7 @@
 
 // ---------- Selected projects (§3.15) ----------
 
-.projects {
+.experience-projects {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -170,7 +163,7 @@
   }
 }
 
-.projectsHeader {
+.experience-projects-header {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -183,22 +176,20 @@
   }
 }
 
-.projectsTitle {
+.experience-projects-title {
   @include type(h3);
 }
 
-.projectsNote {
+.experience-projects-note {
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.projectGrid {
+// Also has Bootstrap's `list-unstyled`.
+.experience-project-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include respond-above(hero) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -206,11 +197,11 @@
   }
 }
 
-.projectItem {
+.experience-project-item {
   display: flex;
 }
 
-.card {
+.experience-card {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -226,7 +217,7 @@
 }
 
 // Only linked cards get a hover state (§3.15).
-.cardLink {
+.experience-card--link {
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -239,7 +230,7 @@
   }
 }
 
-.cardTop {
+.experience-card-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -247,7 +238,7 @@
   min-height: 40px;
 }
 
-.logo {
+.experience-card-logo {
   display: block;
   width: auto;
   max-width: 190px;
@@ -255,12 +246,12 @@
   object-fit: contain;
 }
 
-.kicker {
+.experience-card-kicker {
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.cardTitle {
+.experience-card-title {
   @include type(h4);
 
   @include respond-above(md) {
@@ -268,12 +259,12 @@
   }
 }
 
-.cardDescription {
+.experience-card-description {
   @include type(body-m);
   color: var(--color-text-secondary);
 }
 
-.cardDivider {
+.experience-card-divider {
   width: 100%;
   height: 1px;
   margin: 0;
