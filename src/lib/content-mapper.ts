@@ -95,8 +95,8 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
   const displayName = text(s.displayName, 'Deo Co')
   const fullName = text(s.fullName, displayName)
   const jobTitle = text(s.jobTitle)
-  // Contact details come only from Contact section → Contact details (the retired Site settings
-  // fields are ignored). They are checked again here, so an invalid value hides its row.
+  // Contact details come from Contact section → Contact details. They are checked again here, so
+  // an invalid value hides its row.
   const location = toSafeDetailText(contactSection.location, CONTACT_DETAIL_LIMITS.location)
   const timezone = toSafeDetailText(contactSection.timezone, CONTACT_DETAIL_LIMITS.timezone)
   const locationLine = location && timezone ? `${location} (${timezone})` : location
