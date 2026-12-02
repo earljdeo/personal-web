@@ -66,8 +66,27 @@ test.describe('Homepage', () => {
     const row = page.locator('#contact ul a').first()
     test.skip((await row.count()) === 0, 'The content has no linked contact rows.')
     await row.hover()
-    // The list, not the whole section: scrolling a tall section would move the row from the mouse.
-    await expect(page.locator('#contact ul').first()).toHaveScreenshot('contact-row-hover.png')
+    // The rows, not the whole section: scrolling a tall section would move the row from the mouse.
+    // Their own boxes, not the list's: as a grid column, the list's box includes the gutter.
+    const edges = await page
+      .locator('#contact ul')
+      .first()
+      .locator(':scope > li')
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const { left, top, right, bottom } = item.getBoundingClientRect()
+          return { left, top, right, bottom }
+        }),
+      )
+    const x = Math.floor(Math.min(...edges.map((edge) => edge.left)))
+    const y = Math.floor(Math.min(...edges.map((edge) => edge.top)))
+    const clip = {
+      x,
+      y,
+      width: Math.ceil(Math.max(...edges.map((edge) => edge.right))) - x,
+      height: Math.ceil(Math.max(...edges.map((edge) => edge.bottom))) - y,
+    }
+    await expect(page).toHaveScreenshot('contact-row-hover.png', { clip })
   })
 
   test('input focus', async ({ page }) => {
