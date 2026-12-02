@@ -1,8 +1,9 @@
 @use '../../styles/mixins' as *;
 
 // Design handoff §3.2–3.4 and §1.2. Desktop bar from 1024px; hamburger below (tablet included).
+// The full-screen menu (mobile-menu.tsx) is part of the header: `site-header-menu-*`.
 
-.header {
+.site-header {
   position: sticky;
   top: 0;
   z-index: 50;
@@ -15,7 +16,7 @@
 
 // ---------- Desktop ----------
 
-.desktopWrap {
+.site-header-desktop {
   display: none;
 
   @include respond-above(lg) {
@@ -25,7 +26,7 @@
   }
 }
 
-.bar {
+.site-header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,15 +44,13 @@
   }
 }
 
-.links {
+// Also has Bootstrap's `list-unstyled`.
+.site-header-links {
   display: flex;
   gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.link {
+.site-header-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -72,7 +71,7 @@
   }
 }
 
-.dot {
+.site-header-link-dot {
   display: none;
   width: 6px;
   height: 6px;
@@ -80,27 +79,24 @@
   background-color: var(--color-accent-default);
 }
 
-.active {
+// The section in view; it keeps these colours when hovered.
+.site-header-link.is-active {
   color: var(--color-text-primary);
   background-color: var(--color-bg-surface-raised);
   border-color: var(--color-border-subtle);
 
-  .dot {
+  .site-header-link-dot {
     display: block;
-  }
-
-  &:hover {
-    background-color: var(--color-bg-surface-raised);
   }
 }
 
-.cta {
+.site-header-cta {
   flex: none;
 }
 
 // ---------- Mobile and tablet ----------
 
-.mobileBar {
+.site-header-mobile-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -119,7 +115,8 @@
   }
 }
 
-.iconButton {
+// The round menu and close buttons.
+.site-header-icon-button {
   display: grid;
   flex: none;
   place-items: center;
@@ -139,7 +136,7 @@
 
 // ---------- Menu overlay ----------
 
-.menu {
+.site-header-menu {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -152,44 +149,42 @@
   background-color: var(--color-bg-canvas);
 
   @include motion-ok {
-    animation: menu-fade 200ms ease both;
+    animation: site-header-menu-fade 200ms ease both;
   }
 }
 
-@keyframes menu-fade {
+@keyframes site-header-menu-fade {
   from {
     opacity: 0;
   }
 }
 
-.menuTop {
+.site-header-menu-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.menuNav {
+.site-header-menu-nav {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.menuLabel {
+.site-header-menu-label {
   margin: 0;
   color: var(--color-text-muted);
   @include type(label-mono);
 }
 
-.menuLinks {
+// Also has Bootstrap's `list-unstyled`.
+.site-header-menu-links {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.menuLink {
+.site-header-menu-link {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -203,18 +198,18 @@
   }
 }
 
-.menuIndex {
+.site-header-menu-index {
   color: var(--color-text-muted);
   @include type(label-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.menuText {
+.site-header-menu-text {
   flex: 1;
   @include type(h3);
 }
 
-.menuDot {
+.site-header-menu-dot {
   display: none;
   width: 8px;
   height: 8px;
@@ -222,32 +217,32 @@
   background-color: var(--color-accent-default);
 }
 
-.menuLinkActive {
-  .menuIndex,
-  .menuText {
+.site-header-menu-link.is-active {
+  .site-header-menu-index,
+  .site-header-menu-text {
     color: var(--color-text-accent);
   }
 
-  .menuDot {
+  .site-header-menu-dot {
     display: block;
   }
 }
 
-.menuContact {
+.site-header-menu-contact {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   margin-top: auto;
 }
 
-.menuEmail {
+.site-header-menu-email {
   @include type(body-l);
   color: var(--color-text-primary);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.menuLinkedin {
+.site-header-menu-linkedin {
   @include type(body-m);
   color: var(--color-text-secondary);
   text-decoration: none;

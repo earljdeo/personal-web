@@ -8,7 +8,6 @@ import { ButtonLink } from '@/components/ui/button'
 import type { NavItem, SectionId } from '@/lib/content-types'
 
 import { MobileMenu } from './mobile-menu'
-import styles from './site-header.module.scss'
 import { useActiveSection } from './use-active-section'
 
 export type SiteHeaderProps = {
@@ -45,21 +44,21 @@ export function SiteHeader(props: SiteHeaderProps) {
   }, [isMenuOpen])
 
   return (
-    <header className={styles.header}>
-      <div className={styles.desktopWrap}>
-        <nav className={styles.bar} aria-label="Main">
+    <header className="site-header">
+      <div className="site-header-desktop">
+        <nav className="site-header-bar" aria-label="Main">
           <Brand monogram={monogram} name={displayName} />
-          <ul className={styles.links}>
+          <ul className="site-header-links list-unstyled">
             {nav.map((item) => {
               const isActive = item.id === activeId
               return (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className={`${styles.link} ${isActive ? styles.active : ''}`}
+                    className={isActive ? 'site-header-link is-active' : 'site-header-link'}
                     aria-current={isActive ? 'true' : undefined}
                   >
-                    <span className={styles.dot} aria-hidden="true" />
+                    <span className="site-header-link-dot" aria-hidden="true" />
                     {item.label}
                   </a>
                 </li>
@@ -72,7 +71,7 @@ export function SiteHeader(props: SiteHeaderProps) {
               download
               variant="secondary"
               icon="download"
-              className={styles.cta}
+              className="site-header-cta"
             >
               {resume.shortLabel}
             </ButtonLink>
@@ -80,12 +79,12 @@ export function SiteHeader(props: SiteHeaderProps) {
         </nav>
       </div>
 
-      <div className={styles.mobileBar}>
+      <div className="site-header-mobile-bar">
         <Brand monogram={monogram} name={displayName} />
         <button
           ref={menuButtonRef}
           type="button"
-          className={styles.iconButton}
+          className="site-header-icon-button"
           aria-label="Open menu"
           aria-expanded={isMenuOpen}
           aria-controls={MENU_ID}

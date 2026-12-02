@@ -15,3 +15,7 @@
 @use '../components/ui/tag-list';
 @use '../components/ui/availability-badge';
 @use '../components/ui/brand';
+
+// The page, top to bottom
+@use '../components/site-header/site-header';
+@use '../components/site-footer/site-footer';
