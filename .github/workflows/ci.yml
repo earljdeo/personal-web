@@ -106,11 +106,15 @@ jobs:
       - name: Unit and integration tests (own database)
         # Tests start Payload in dev mode, which pushes the schema straight into the database.
         # Keeping them on a separate database stops that from mixing with the migrations below.
+        # The migration carry-over tests get a third, empty database of their own: they apply
+        # and undo migrations directly and drop every table when they finish.
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/payload_test
+          MIGRATION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/payload_migration_test
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec "$POSTGRES_CONTAINER" createdb -U postgres payload_test
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres payload_migration_test
           npm run test:int
 
       - name: Migrations run cleanly on an empty database
@@ -147,6 +151,19 @@ jobs:
           if ! git diff --quiet -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'; then
             git diff --stat -- src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
             echo "::warning::Payload types or the admin import map are out of date. Run 'npm run generate:types' and 'npm run generate:importmap' and commit the result."
+          fi
+
+      - name: Publishing a change updates the built homepage (revalidation)
+        # Last step: it starts the production build on the migrated CI database, publishes a
+        # change through the REST API and checks that the homepage shows it without a rebuild.
+        # The server log stays in a file and is printed only when the check fails.
+        timeout-minutes: 5
+        run: |
+          npm run start -- -p 3000 > "$RUNNER_TEMP/next-start.log" 2>&1 &
+          if ! node .github/scripts/revalidation-check.mjs http://localhost:3000; then
+            echo "Last lines of the server log:"
+            tail -n 40 "$RUNNER_TEMP/next-start.log"
+            exit 1
           fi
 
   e2e:
