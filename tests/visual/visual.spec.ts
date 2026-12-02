@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
 // Visual before/after comparison: see playwright.visual.config.ts for how to run it.
 // Each screenshot is taken with reduced motion, animations stopped, every image loaded and the
@@ -15,6 +15,24 @@ async function settle(page: Page) {
     await Promise.all(images.map((image) => image.decode().catch(() => undefined)))
     await document.fonts.ready
   })
+}
+
+/**
+ * The element's box plus a margin, so a focus ring drawn outside it is compared too. Rounded out
+ * to whole pixels: a clip that starts between pixels makes the capture itself vary.
+ */
+async function around(locator: Locator, margin = 8) {
+  await locator.scrollIntoViewIfNeeded()
+  const box = await locator.boundingBox()
+  if (!box) throw new Error('The element is not visible.')
+  const x = Math.max(0, Math.floor(box.x - margin))
+  const y = Math.max(0, Math.floor(box.y - margin))
+  return {
+    x,
+    y,
+    width: Math.ceil(box.x + box.width + margin) - x,
+    height: Math.ceil(box.y + box.height + margin) - y,
+  }
 }
 
 async function openHome(page: Page) {
@@ -63,6 +81,45 @@ test.describe('Homepage', () => {
     await page.locator('#contact form button[type="submit"]').click()
     await expect(page.locator('#contact form [role="alert"]')).toBeVisible()
     await expect(page.locator('#contact form')).toHaveScreenshot('form-errors.png')
+  })
+
+  test('invalid input hover', async ({ page }) => {
+    await openHome(page)
+    await page.locator('#contact form button[type="submit"]').click()
+    await expect(page.locator('#contact form [aria-invalid="true"]').first()).toBeVisible()
+    await page.locator('#contact form [aria-invalid="true"]').first().hover()
+    await expect(page.locator('#contact form')).toHaveScreenshot('invalid-input-hover.png')
+  })
+
+  test('button hover', async ({ page }) => {
+    await openHome(page)
+    // The hero's two calls to action (primary, then secondary) and the footer's ghost button.
+    const buttons = [
+      page.locator('#home a').first(),
+      page.locator('#home a').nth(1),
+      page.locator('footer button'),
+    ]
+    for (const [index, button] of buttons.entries()) {
+      await button.hover()
+      await expect(page).toHaveScreenshot(`button-hover-${index + 1}.png`, {
+        clip: await around(button),
+      })
+    }
+  })
+
+  test('button keyboard focus', async ({ page }) => {
+    await openHome(page)
+    for (const [index, button] of [
+      page.locator('#home a').first(),
+      page.locator('footer button'),
+    ].entries()) {
+      // Focus from a script, before any mouse use, counts as keyboard focus (:focus-visible).
+      await button.focus()
+      expect(await button.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
+      await expect(page).toHaveScreenshot(`button-focus-${index + 1}.png`, {
+        clip: await around(button),
+      })
+    }
   })
 
   test('mobile menu open', async ({ page }) => {
