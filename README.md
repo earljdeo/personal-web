@@ -271,6 +271,10 @@ vercel.json       Vercel build settings: migrations then build, Singapore region
   unguessable name.
 - Security headers (CSP, HSTS, X-Content-Type-Options, Referrer-Policy, frame restrictions) are
   set in `next.config.ts` (see `src/lib/security-headers.ts`).
+- Vercel Web Analytics (`@vercel/analytics`) counts page views on the public pages only (not
+  `/admin`), and only on Vercel deployments. It sets no cookies. Its script and page-view reports
+  go through the site's own `/_vercel/insights/` path to Vercel, which already hosts the site, so
+  the Content Security Policy needs no extra host.
 
 ## Notes
 
