@@ -286,6 +286,18 @@ describe('Dependabot', () => {
       expect(pkg.dependencies[name] ?? pkg.devDependencies[name], name).toBeDefined()
     }
   })
+
+  it('looks for version updates once every two months (Manila time) in every ecosystem', () => {
+    const ecosystems = readRepoFile('.github/dependabot.yml')
+      .split(/^ {2}- package-ecosystem: /m)
+      .slice(1)
+    expect(ecosystems.length).toBeGreaterThan(0)
+    for (const block of ecosystems) {
+      expect(block, block.slice(0, block.indexOf('\n'))).toContain(
+        "    schedule:\n      interval: cron\n      cronjob: '0 9 1 */2 *'\n      timezone: Asia/Manila\n",
+      )
+    }
+  })
 })
 
 describe('production deploy workflow', () => {

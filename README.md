@@ -230,7 +230,9 @@ credentials. The only secret it reads is the optional `HYGIENE_EXTRA_PATTERN` (a
   a carry-over test on a database of their own (`MIGRATION_TEST_DATABASE_URL`). Finally,
   `.github/scripts/revalidation-check.mjs` starts the production build, publishes a change
   through the REST API and checks that the homepage shows it without a rebuild.
-- **E2E** (Playwright), **CodeQL** and **dependency review**. Dependabot proposes updates weekly.
+- **E2E** (Playwright), **CodeQL** and **dependency review**. Dependabot proposes version updates
+  every two months (the 1st of Jan, Mar, May, Jul, Sep and Nov); security updates arrive as soon
+  as a vulnerability is flagged.
 
 **Production deploys** (`deploy-production.yml`) run CI again, wait for the owner's approval,
 then build on Vercel and make the new version live. Actions logs are public in this repository,
