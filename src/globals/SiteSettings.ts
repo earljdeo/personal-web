@@ -1,5 +1,3 @@
-import type { EmailField, Field, TextField } from 'payload'
-
 import { contentGlobal } from './shared'
 
 export const SiteSettings = contentGlobal({
@@ -156,29 +154,5 @@ export const SiteSettings = contentGlobal({
         },
       ],
     },
-    // RETIRED: these moved to Contact section → Contact details. They stay hidden for one
-    // release so their database columns are kept, which lets an instant rollback to the previous
-    // deployment (which still reads them) keep working. Remove them in a later release with a
-    // migration that drops the columns.
-    ...retiredFields([
-      { name: 'location', type: 'text', label: 'Location (retired)' },
-      { name: 'timezone', type: 'text', label: 'Time zone (retired)' },
-      { name: 'availability', type: 'text', label: 'Availability (retired)' },
-      { name: 'email', type: 'email', label: 'Email (retired)' },
-      {
-        name: 'linkedinUrl',
-        type: 'text',
-        label: 'LinkedIn profile URL (retired)',
-        validate: (value: string | null | undefined) =>
-          !value || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/.+/i.test(value)
-            ? true
-            : 'Enter your full LinkedIn URL, starting with https://www.linkedin.com/',
-      },
-    ]),
   ],
 })
-
-/** Kept in the database but hidden in the admin and never required. */
-function retiredFields(fields: Array<TextField | EmailField>): Field[] {
-  return fields.map((field) => ({ ...field, required: false, admin: { hidden: true } }))
-}

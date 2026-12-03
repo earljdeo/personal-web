@@ -1,5 +1,6 @@
 import * as migration_20261130_154713_initial from './20261130_154713_initial';
 import * as migration_20261202_054022_contact_details from './20261202_054022_contact_details';
+import * as migration_20261202_163544_retire_site_settings_contact_fields from './20261202_163544_retire_site_settings_contact_fields';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261202_054022_contact_details.up,
     down: migration_20261202_054022_contact_details.down,
-    name: '20261202_054022_contact_details'
+    name: '20261202_054022_contact_details',
+  },
+  {
+    up: migration_20261202_163544_retire_site_settings_contact_fields.up,
+    down: migration_20261202_163544_retire_site_settings_contact_fields.down,
+    name: '20261202_163544_retire_site_settings_contact_fields'
   },
 ];
