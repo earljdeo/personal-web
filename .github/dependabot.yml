@@ -2,8 +2,13 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Look for new versions only once every two months, to keep update pull requests few:
+    # 09:00 Manila time on the 1st of Jan, Mar, May, Jul, Sep and Nov. Security updates don't
+    # follow this schedule; they arrive as soon as GitHub flags a vulnerability.
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: '0 9 1 */2 *'
+      timezone: Asia/Manila
     # Wait a few days after a release before proposing it (supply-chain safety).
     # Security updates are not delayed.
     cooldown:
@@ -52,8 +57,11 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    # Same two-month schedule as npm.
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: '0 9 1 */2 *'
+      timezone: Asia/Manila
     cooldown:
       default-days: 5
     commit-message:
