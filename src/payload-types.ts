@@ -900,11 +900,6 @@ export interface SiteSetting {
      */
     description?: string | null;
   };
-  location?: string | null;
-  timezone?: string | null;
-  availability?: string | null;
-  email?: string | null;
-  linkedinUrl?: string | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1107,11 +1102,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
-  location?: T;
-  timezone?: T;
-  availability?: T;
-  email?: T;
-  linkedinUrl?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

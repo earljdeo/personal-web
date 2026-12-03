@@ -105,8 +105,9 @@ Open `/admin`. The sidebar is grouped:
     `https://www.linkedin.com/in/your-name`, with no user name, password or port.
   - Location (up to 80 characters), time zone (20) and availability (60): no phone numbers or
     street addresses, so 5 or more digits in total are refused. Row labels: up to 30 characters.
-- **Site settings** still holds hidden, unused copies of the old contact fields for one release,
-  so a rollback to the previous version keeps working. They will be removed in a later release.
+- **Site settings** no longer has the old contact fields. Their database columns are kept, unused,
+  for one more release, so a rollback to the previous version keeps working. A later migration
+  drops them.
 
 ## Email alerts
 

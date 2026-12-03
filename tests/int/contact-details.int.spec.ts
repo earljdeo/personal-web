@@ -178,15 +178,6 @@ describe('contact details on the page', () => {
   function docsWith(details: Partial<ContentDocs['contactSection']>): ContentDocs {
     vi.stubEnv('SEED_ASSETS_DIR', '')
     const docs = buildFallbackDocs()
-    // The retired Site settings values must never be shown.
-    docs.siteSettings = {
-      ...docs.siteSettings,
-      location: 'Old place',
-      timezone: 'UTC-5',
-      availability: 'old hours',
-      email: 'old@example.com',
-      linkedinUrl: 'https://www.linkedin.com/in/old',
-    }
     docs.contactSection = { ...docs.contactSection, ...details }
     return docs
   }
