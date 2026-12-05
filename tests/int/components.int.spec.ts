@@ -351,6 +351,7 @@ describe('anchor jumps', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     document.body.innerHTML = ''
+    history.replaceState(null, '', location.pathname)
   })
 
   const click = (id: string, init: MouseEventInit = {}) => {
@@ -392,6 +393,33 @@ describe('anchor jumps', () => {
   it('focuses the sent message when the form has been replaced by it', () => {
     scrollToTarget('sent')
     expect(document.activeElement?.className).toBe('contact-success')
+  })
+
+  describe('once the scroll settles', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    const placeForm = (top: number) => {
+      const form = document.getElementById('contact-form')!
+      form.getBoundingClientRect = () => ({ top, bottom: top + 500 }) as DOMRect
+    }
+
+    it('writes the address again after the scroll-spy changed it on the way', () => {
+      placeForm(120)
+      click('to-form')
+      history.replaceState(null, '', '#about') // the scroll-spy, passing About Me
+      window.dispatchEvent(new Event('scroll'))
+      vi.advanceTimersByTime(200)
+      expect(location.hash).toBe('#contact-form')
+    })
+
+    it('leaves the address alone when the visitor has scrolled away', () => {
+      placeForm(3000)
+      click('to-form')
+      history.replaceState(null, '', '#about')
+      vi.advanceTimersByTime(200)
+      expect(location.hash).toBe('#about')
+    })
   })
 })
 
