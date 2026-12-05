@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '@/components/icons/icon'
 import { Brand } from '@/components/ui/brand'
 import { ButtonLink } from '@/components/ui/button'
-import type { NavItem, SectionId } from '@/lib/content-types'
+import type { Doors, NavItem, SectionId } from '@/lib/content-types'
 
 import { MobileMenu } from './mobile-menu'
 import { useActiveSection } from './use-active-section'
+import { useAnchorJumps } from './use-anchor-jumps'
 
 export type SiteHeaderProps = {
   nav: NavItem[]
@@ -17,7 +18,8 @@ export type SiteHeaderProps = {
   resume: { url: string; label: string; shortLabel: string } | null
   email: string
   linkedin: { url: string; label: string } | null
-  badgeShort: string
+  /** The résumé, "See the work" and "Send a message": the phone menu's three equal pills. */
+  doors: Doors
 }
 
 const MENU_ID = 'mobile-menu'
@@ -29,6 +31,7 @@ export function SiteHeader(props: SiteHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const shouldReturnFocus = useRef(false)
+  useAnchorJumps()
 
   const closeMenu = useCallback((returnFocus: boolean) => {
     shouldReturnFocus.current = returnFocus
