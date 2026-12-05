@@ -77,7 +77,7 @@ Open `/admin`. The sidebar is grouped:
 
 | Group           | Item               | What you edit there                                                                      |
 | --------------- | ------------------ | ---------------------------------------------------------------------------------------- |
-| Website content | Home (hero)        | Greeting, the bio with chips, the two buttons, portrait, "Now" card, stats               |
+| Website content | Home (hero)        | Greeting, the bio with chips, the chapter index, portrait, "Now" card                    |
 |                 | About me           | Section heading, profile card and facts, summary, industries, highlight cards, fun facts |
 |                 | Resume & skills    | Skill groups, the résumé PDF and its download banner                                     |
 |                 | Experience section | Section heading, the "Selected projects" heading and note                                |
@@ -92,11 +92,21 @@ Open `/admin`. The sidebar is grouped:
   Visitors only ever see published content. Publishing updates the live site within seconds.
 - **Bio chips:** in Home → Intro & bio, type `/` and choose **Chip** (or use **+** in the
   toolbar). Each chip has words, an icon from a list, and a Default or Accent (orange) style.
+- **Chapter index:** the four rows under the hero bio, in Home → Chapter index. Each row has a
+  short proof line (up to 160 characters; leave it empty to hide the line) and one action label.
+  The chapter names are the menu labels from Site settings. The Resume row's button uses
+  Resume & skills → "Download button text" from tablet width up, plus a shorter label for
+  phones, and only appears while a résumé PDF is uploaded. The Contact row is built
+  automatically from Contact section → Contact details ("Available for … · your email").
+- **Figures are emphasized automatically:** numbers such as "9+ years", "20,000+", "90%" or
+  "10" are shown in bold white wherever they appear in the chapter proof lines, the About
+  summary, the Experience section's intro and the experience highlights. Type plain text; a
+  number joined to letters or symbols ("UTC+8", "B2B") stays plain.
 - **Icons** for chips, fun facts and highlight cards are picked from a list. SVG uploads are
   not allowed.
 - **Contact details** (email, LinkedIn, location, time zone, availability) live once in
-  Contact section → Contact details. The hero badge, the mobile menu, the Contact rows and the
-  footer use them, and the About facts can pull location and availability from there. Below
+  Contact section → Contact details. The hero chapter index, the mobile menu, the Contact rows
+  and the footer use them, and the About facts can pull location and availability from there. Below
   them, the contact rows pick which details the Contact section shows, with their labels and
   order. Publishing checks each value, and the page checks it again and hides anything that
   fails:
@@ -105,6 +115,10 @@ Open `/admin`. The sidebar is grouped:
     `https://www.linkedin.com/in/your-name`, with no user name, password or port.
   - Location (up to 80 characters), time zone (20) and availability (60): no phone numbers or
     street addresses, so 5 or more digits in total are refused. Row labels: up to 30 characters.
+- **Retired fields:** the hero's old buttons and stats, the fun facts' small heading and the
+  résumé banner's small heading are no longer shown, so they are hidden in the admin. Their
+  values stay in the database for now, so an instant rollback to the previous version still
+  works; a later release deletes them.
 
 ## Email alerts
 
