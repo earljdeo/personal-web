@@ -514,6 +514,36 @@ export interface Home {
     };
     [k: string]: unknown;
   };
+  /**
+   * The four rows under the bio. Each has a short proof line and one button. The names come from Site settings → menu labels; the Contact line is built from Contact section → Contact details.
+   */
+  chapterIndex: {
+    /**
+     * e.g. 9+ years for US & European clients · insurance, healthcare. Numbers are bolded automatically. Leave empty to hide this line.
+     */
+    aboutProof?: string | null;
+    aboutLinkLabel: string;
+    /**
+     * e.g. 6 skill groups · React, Next.js, TypeScript. Numbers are bolded automatically. Leave empty to hide this line.
+     */
+    resumeProof?: string | null;
+    /**
+     * Wider screens use Resume & skills → "Download button text". Hidden while no résumé PDF is uploaded.
+     */
+    resumeShortButtonLabel: string;
+    /**
+     * e.g. 20+ production apps · 10+ enterprise platforms. Numbers are bolded automatically. Leave empty to hide this line.
+     */
+    experiencesProof?: string | null;
+    /**
+     * Also used in the phone menu.
+     */
+    experiencesButtonLabel: string;
+    /**
+     * Also used in the phone menu. The Contact line reads "Available for … · your email", from Contact section → Contact details.
+     */
+    contactButtonLabel: string;
+  };
   primaryButton: {
     label: string;
     target: 'home' | 'about' | 'resume' | 'experiences' | 'contact';
@@ -911,6 +941,17 @@ export interface SiteSetting {
 export interface HomeSelect<T extends boolean = true> {
   greeting?: T;
   bio?: T;
+  chapterIndex?:
+    | T
+    | {
+        aboutProof?: T;
+        aboutLinkLabel?: T;
+        resumeProof?: T;
+        resumeShortButtonLabel?: T;
+        experiencesProof?: T;
+        experiencesButtonLabel?: T;
+        contactButtonLabel?: T;
+      };
   primaryButton?:
     | T
     | {

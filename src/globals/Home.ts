@@ -5,6 +5,7 @@ import {
   ParagraphFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
+import type { GroupField, TextField } from 'payload'
 
 import { ChipBlock } from '../blocks/Chip'
 import { imageField, rowLabelAdmin } from '../fields/shared'
@@ -19,6 +20,103 @@ const bioEditor = lexicalEditor({
     BlocksFeature({ inlineBlocks: [ChipBlock] }),
   ],
 })
+
+/** Longest proof line. Longer text would wrap the one-line rows on wide screens. */
+export const CHAPTER_PROOF_MAX_LENGTH = 160
+/** Longest button or link label in the chapter index. */
+export const CHAPTER_LABEL_MAX_LENGTH = 40
+
+function proofField(name: string, label: string, example: string): TextField {
+  return {
+    name,
+    type: 'text',
+    label,
+    maxLength: CHAPTER_PROOF_MAX_LENGTH,
+    admin: {
+      width: '65%',
+      description: `e.g. ${example}. Numbers are bolded automatically. Leave empty to hide this line.`,
+    },
+  }
+}
+
+function labelField(name: string, label: string, defaultValue: string): TextField {
+  return {
+    name,
+    type: 'text',
+    label,
+    required: true,
+    maxLength: CHAPTER_LABEL_MAX_LENGTH,
+    defaultValue,
+    admin: { width: '35%' },
+  }
+}
+
+/**
+ * The four rows under the bio (About Me, Resume, Experiences, Contact): a proof line and an
+ * action each. The chapter names come from Site settings → menu labels. Contact's line is built
+ * from Contact section → Contact details, so it has no field here.
+ */
+const chapterIndexGroup: GroupField = {
+  name: 'chapterIndex',
+  type: 'group',
+  label: 'Chapter index',
+  admin: {
+    description:
+      'The four rows under the bio. Each has a short proof line and one button. The names come from Site settings → menu labels; the Contact line is built from Contact section → Contact details.',
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        proofField(
+          'aboutProof',
+          'About Me: proof line',
+          '9+ years for US & European clients · insurance, healthcare',
+        ),
+        labelField('aboutLinkLabel', 'About Me: link text', 'Read more'),
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        proofField(
+          'resumeProof',
+          'Resume: proof line',
+          '6 skill groups · React, Next.js, TypeScript',
+        ),
+        {
+          ...labelField('resumeShortButtonLabel', 'Resume: button text on phones', 'Download PDF'),
+          admin: {
+            width: '35%',
+            description:
+              'Wider screens use Resume & skills → "Download button text". Hidden while no résumé PDF is uploaded.',
+          },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        proofField(
+          'experiencesProof',
+          'Experiences: proof line',
+          '20+ production apps · 10+ enterprise platforms',
+        ),
+        {
+          ...labelField('experiencesButtonLabel', 'Experiences: button text', 'See the work'),
+          admin: { width: '35%', description: 'Also used in the phone menu.' },
+        },
+      ],
+    },
+    {
+      ...labelField('contactButtonLabel', 'Contact: button text', 'Send a message'),
+      admin: {
+        description:
+          'Also used in the phone menu. The Contact line reads "Available for … · your email", from Contact section → Contact details.',
+      },
+    },
+  ],
+}
 
 function buttonGroup(name: string, label: string, defaults: { label: string; target: string }) {
   return {
@@ -90,6 +188,10 @@ export const Home = contentGlobal({
               },
             },
           ],
+        },
+        {
+          label: 'Chapter index',
+          fields: [chapterIndexGroup],
         },
         {
           label: 'Buttons',
