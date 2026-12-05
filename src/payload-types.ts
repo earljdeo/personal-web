@@ -485,7 +485,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The first screen: greeting, bio, buttons, portrait, "Now" card and stats. Your name and job title come from Site settings.
+ * The first screen: greeting, bio, the chapter index, portrait and "Now" card. Your name and job title come from Site settings.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
@@ -544,20 +544,12 @@ export interface Home {
      */
     contactButtonLabel: string;
   };
-  primaryButton: {
-    label: string;
-    target: 'home' | 'about' | 'resume' | 'experiences' | 'contact';
-  };
-  secondaryButton: {
-    label: string;
-    target: 'home' | 'about' | 'resume' | 'experiences' | 'contact';
-  };
   /**
    * Portrait-shaped photo (about 5:6, at least 880 × 1056 px). JPEG or WebP. Your face should be fully visible.
    */
   portrait: number | Media;
   /**
-   * The small card over the portrait (desktop only).
+   * The small card on the portrait, shown on every screen size. On phones it sits just under the photo.
    */
   nowCard?: {
     show?: boolean | null;
@@ -571,22 +563,18 @@ export interface Home {
      */
     details?: string | null;
   };
-  /**
-   * Up to 4 numbers shown under the hero. Drag to reorder.
-   */
+  primaryButton?: {
+    label?: string | null;
+    target?: ('home' | 'about' | 'resume' | 'experiences' | 'contact') | null;
+  };
+  secondaryButton?: {
+    label?: string | null;
+    target?: ('home' | 'about' | 'resume' | 'experiences' | 'contact') | null;
+  };
   stats?:
     | {
-        /**
-         * e.g. 9+
-         */
-        value: string;
-        /**
-         * e.g. Years building web platforms
-         */
-        label: string;
-        /**
-         * Leave empty to use the label.
-         */
+        value?: string | null;
+        label?: string | null;
         shortLabel?: string | null;
         id?: string | null;
       }[]
@@ -695,7 +683,7 @@ export interface About {
   funFactsEyebrow?: string | null;
   funFactsTitle?: string | null;
   /**
-   * Small tiles with an icon and a word or two. Six fit in one row on desktop.
+   * Small tiles with an icon and a word or two. Up to seven fit in one row on desktop, four on tablets.
    */
   funFacts?:
     | {
@@ -819,7 +807,7 @@ export interface ExperienceSection {
   createdAt?: string | null;
 }
 /**
- * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero badge, the About facts, the mobile menu and the footer.
+ * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero chapter index, the About facts, the mobile menu and the footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-section".
@@ -851,7 +839,7 @@ export interface ContactSection {
    */
   timezone?: string | null;
   /**
-   * e.g. "US business hours". The hero badge reads "Available for US business hours".
+   * e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".
    */
   availability: string;
   /**
@@ -952,6 +940,15 @@ export interface HomeSelect<T extends boolean = true> {
         experiencesButtonLabel?: T;
         contactButtonLabel?: T;
       };
+  portrait?: T;
+  nowCard?:
+    | T
+    | {
+        show?: T;
+        label?: T;
+        title?: T;
+        details?: T;
+      };
   primaryButton?:
     | T
     | {
@@ -963,15 +960,6 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         label?: T;
         target?: T;
-      };
-  portrait?: T;
-  nowCard?:
-    | T
-    | {
-        show?: T;
-        label?: T;
-        title?: T;
-        details?: T;
       };
   stats?:
     | T
