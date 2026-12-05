@@ -58,6 +58,22 @@ export const APPROVED_BIO = bioToLexical([
   ],
 ])
 
+/**
+ * The hero's chapter index (owner-approved copy). Migration 20261205_060303_home_chapter_index
+ * filled the same proof lines into the databases that existed then.
+ */
+export const CHAPTER_INDEX = {
+  aboutProof:
+    '9+ years for US & European clients · insurance, healthcare, renewable energy, real estate',
+  aboutLinkLabel: 'Read more',
+  resumeProof: '6 skill groups · React, Next.js, TypeScript · AI engineering · CMS & delivery',
+  resumeShortButtonLabel: 'Download PDF',
+  experiencesProof:
+    '20+ production apps · 10+ enterprise platforms · 90% faster new-site builds',
+  experiencesButtonLabel: 'See the work',
+  contactButtonLabel: 'Send a message',
+} satisfies NonNullable<Home['chapterIndex']>
+
 const published = 'published' as const
 
 /** `media` turns a seed media key into whatever the target needs (an id, or a file object). */
@@ -88,6 +104,7 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
     home: {
       greeting: 'Hello, I’m',
       bio: APPROVED_BIO,
+      chapterIndex: CHAPTER_INDEX,
       primaryButton: { label: 'View Experience', target: 'experiences' },
       secondaryButton: { label: 'Contact Me', target: 'contact' },
       portrait: media('portrait') as number | Media,

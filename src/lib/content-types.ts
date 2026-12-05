@@ -24,6 +24,34 @@ export type NavItem = { id: SectionId; label: string; index: string }
 
 export type CtaLink = { label: string; href: `#${SectionId}` }
 
+/** The four sections after the hero, listed by the hero's chapter index. */
+export type ChapterId = Exclude<SectionId, 'home'>
+
+/** One row of the hero's chapter index. Its action comes from `doors` (or `readMoreLabel`). */
+export type ChapterRow = {
+  id: ChapterId
+  /** "01" to "04", the same number as the section heading. */
+  number: string
+  /** The menu label, e.g. "About Me". */
+  name: string
+  href: `#${ChapterId}`
+  /** Shown with its figures emphasized; null hides the line. */
+  proof: string | null
+}
+
+/** A same-page or file link with its visible label. */
+export type DoorLink = { href: string; label: string }
+
+/**
+ * The three ways into the page, shared by the chapter index and the phone menu: the résumé PDF
+ * (null while none is uploaded), the work and the contact form.
+ */
+export type Doors = {
+  resume: (DoorLink & { compactLabel: string }) | null
+  work: DoorLink
+  message: DoorLink
+}
+
 export type ContactMethodKind = 'email' | 'linkedin' | 'location' | 'availability'
 
 export type ContactMethod = {
@@ -88,9 +116,13 @@ export type SiteContent = {
   }
   nav: NavItem[]
   resumeDownload: { url: string; label: string; shortLabel: string } | null
+  doors: Doors
   hero: {
     greeting: string
     bio: LexicalRoot | null
+    chapters: ChapterRow[]
+    /** Row 01's quiet text link ("Read more"). */
+    readMoreLabel: string
     primaryCta: CtaLink
     secondaryCta: CtaLink
     portrait: ImageAsset | null
