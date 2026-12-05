@@ -37,3 +37,15 @@
   @include type(caption);
   color: var(--color-text-muted);
 }
+
+// "Back to top" (a ghost pill, also has Bootstrap's `btn btn-ghost`). Pulled out by its own 24px
+// side padding, so its label and icon line up with the content column: left on phones, right
+// from 768.
+.site-footer-top-button {
+  margin-inline-start: -24px;
+
+  @include respond-above(md) {
+    margin-inline-start: 0;
+    margin-inline-end: -24px;
+  }
+}
