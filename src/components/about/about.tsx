@@ -1,13 +1,17 @@
 import Image from 'next/image'
 
 import { Icon } from '@/components/icons/icon'
+import { FigureText } from '@/components/ui/figure-text'
 import { PageSection } from '@/components/ui/page-section'
 import { TagList } from '@/components/ui/tag-list'
 import type { SiteContent } from '@/lib/content-types'
 
 type Props = { about: SiteContent['about'] }
 
-/** About Me (design handoff §4.3), with info cards (§3.14) and fun-fact tiles (§3.18). */
+/**
+ * About Me: the profile card beside the summary and industries, then the info cards and the
+ * fun-fact tiles full width below.
+ */
 export function About({ about }: Props) {
   return (
     <PageSection id="about" heading={about.heading}>
@@ -53,8 +57,16 @@ export function About({ about }: Props) {
 
         <div className="about-content">
           <div className="about-summary">
-            {about.summaryLead ? <p className="about-lead">{about.summaryLead}</p> : null}
-            {about.summaryBody ? <p className="about-summary-body">{about.summaryBody}</p> : null}
+            {about.summaryLead ? (
+              <p className="about-lead">
+                <FigureText text={about.summaryLead} keepWeight />
+              </p>
+            ) : null}
+            {about.summaryBody ? (
+              <p className="about-summary-body">
+                <FigureText text={about.summaryBody} />
+              </p>
+            ) : null}
           </div>
 
           {about.industries.length > 0 ? (
@@ -63,34 +75,31 @@ export function About({ about }: Props) {
               <TagList tags={about.industries} />
             </div>
           ) : null}
-
-          {about.infoCards.length > 0 ? (
-            <ul className="about-cards list-unstyled">
-              {about.infoCards.map((card, index) => (
-                <li key={`${card.title}-${index}`} className="about-card">
-                  <span className="about-card-icon">
-                    <Icon name={card.icon} size={20} />
-                  </span>
-                  <h3 className="about-card-title">{card.title}</h3>
-                  <p className="about-card-body">{card.body}</p>
-                  <TagList tags={card.tags} variant="accent" />
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       </div>
 
+      {about.infoCards.length > 0 ? (
+        <ul className="about-cards list-unstyled">
+          {about.infoCards.map((card, index) => (
+            <li key={`${card.title}-${index}`} className="about-card">
+              <div className="about-card-head">
+                <span className="about-card-icon">
+                  <Icon name={card.icon} size={20} />
+                </span>
+                <h3 className="about-card-title">{card.title}</h3>
+              </div>
+              <p className="about-card-body">{card.body}</p>
+              <TagList tags={card.tags} variant="accent" />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {about.funFacts.items.length > 0 ? (
         <div className="about-fun-facts">
-          <div className="about-fun-facts-heading">
-            {about.funFacts.eyebrow ? (
-              <p className="about-fun-facts-eyebrow">{about.funFacts.eyebrow}</p>
-            ) : null}
-            {about.funFacts.title ? (
-              <h3 className="about-fun-facts-title">{about.funFacts.title}</h3>
-            ) : null}
-          </div>
+          {about.funFacts.title ? (
+            <h3 className="about-fun-facts-title">{about.funFacts.title}</h3>
+          ) : null}
           <ul className="about-tiles list-unstyled">
             {about.funFacts.items.map((fact, index) => (
               <li key={`${fact.label}-${index}`} className="about-tile">
