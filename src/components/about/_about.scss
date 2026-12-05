@@ -1,6 +1,7 @@
 @use '../../styles/mixins' as *;
 
-// About Me (design handoff §4.3), info cards (§3.14) and fun-fact tiles (§3.18). Used by about.tsx.
+// About Me: the profile card beside the summary (the intro), then the info cards and the
+// fun-fact tiles full width below. Used by about.tsx.
 
 .about-body {
   display: flex;
@@ -119,7 +120,7 @@
   }
 }
 
-// ---------- Content column ----------
+// ---------- Content column: summary and industries ----------
 
 .about-content {
   display: flex;
@@ -160,6 +161,8 @@
   @include type(label-mono);
 }
 
+// ---------- Info cards (full width below the intro) ----------
+
 // Also has Bootstrap's `list-unstyled`.
 .about-cards {
   display: grid;
@@ -179,8 +182,16 @@
   @include surface-card;
 }
 
+// The icon tile beside the title.
+.about-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .about-card-icon {
   display: grid;
+  flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
@@ -199,23 +210,12 @@
   white-space: pre-line;
 }
 
-// ---------- Passions & fun facts ----------
+// ---------- Fun facts ----------
 
 .about-fun-facts {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
-
-.about-fun-facts-heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.about-fun-facts-eyebrow {
-  color: var(--color-text-accent);
-  @include type(label-mono);
 }
 
 .about-fun-facts-title {
@@ -228,13 +228,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 
+  // As many 150px-or-wider tiles per line as fit (four across with four tiles).
   @include respond-above(md) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: var(--space-4);
-  }
-
-  @include respond-above(lg) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -264,7 +261,7 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   color: var(--color-accent-default);
   background-color: var(--color-bg-accent-subtle);
 }

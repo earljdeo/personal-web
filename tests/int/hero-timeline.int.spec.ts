@@ -12,9 +12,8 @@ describe('hero intro timeline', () => {
     expect(t.shift).toBe(0)
     expect(t.title).toBe(1600)
     expect([t.bio(0), t.bio(1)]).toEqual([1680, 1760])
-    expect([t.primaryButton, t.secondaryButton]).toEqual([1840, 1920])
-    expect([0, 1, 2, 3].map(t.stat)).toEqual([2000, 2080, 2160, 2240])
-    expect(t.nowCard).toBe(2320)
+    expect([0, 1, 2, 3].map(t.chapterRow)).toEqual([1840, 1920, 2000, 2080])
+    expect(t.nowCard).toBe(2160)
   })
 
   it('shifts later steps when the owner uses a longer name', () => {
@@ -22,7 +21,8 @@ describe('hero intro timeline', () => {
     expect(t.dot).toBe(1620)
     expect(t.shift).toBe(240)
     expect(t.title).toBe(1840)
-    expect(t.nowCard).toBe(2560)
+    expect([0, 1, 2, 3].map(t.chapterRow)).toEqual([2080, 2160, 2240, 2320])
+    expect(t.nowCard).toBe(2400)
   })
 
   it('starts the name after a longer greeting', () => {

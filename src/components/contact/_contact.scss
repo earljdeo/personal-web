@@ -73,14 +73,21 @@
   @include type(label-mono);
 }
 
+// Never hyphenated. An email may still break anywhere if it must; the LinkedIn value breaks
+// only after "linkedin.com/in/" (contact.tsx), because its handle never wraps.
 .contact-method-value {
   @include type(body-m);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
+  hyphens: manual;
 
   @include respond-above(md) {
     @include type(body-l);
   }
+}
+
+.contact-method-handle {
+  white-space: nowrap;
 }
 
 .contact-method-arrow {
@@ -91,9 +98,11 @@
 
 // ---------- Form card ----------
 
-// Also has Bootstrap's `col-12 col-lg`: full width, then the rest of the row from lg.
+// Also has Bootstrap's `col-12 col-lg`: full width, then the rest of the row from lg. It is the
+// target of "Send a message", so it lands below the sticky header.
 .contact-form-column {
   min-width: 0;
+  scroll-margin-top: var(--nav-offset);
 }
 
 .contact-form {
@@ -117,6 +126,11 @@
 
 .contact-form-title {
   @include type(h4);
+
+  // Focused by an anchor jump, without a ring (like the section headings).
+  &:focus {
+    outline: none;
+  }
 }
 
 .contact-form-hint {

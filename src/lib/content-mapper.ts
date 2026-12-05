@@ -22,7 +22,6 @@ import type {
   ChapterRow,
   ContactMethod,
   ContactMethodKind,
-  CtaLink,
   ImageAsset,
   NavItem,
   SectionHeading,
@@ -78,16 +77,6 @@ function iconOr(value: unknown, fallback: ContentIconName): ContentIconName {
   return isContentIconName(value) ? value : fallback
 }
 
-function toCta(
-  button: Home['primaryButton'] | undefined,
-  fallback: { label: string; target: SectionId },
-): CtaLink {
-  const target = SECTION_ORDER.includes(button?.target as SectionId)
-    ? (button?.target as SectionId)
-    : fallback.target
-  return { label: text(button?.label, fallback.label), href: `#${target}` }
-}
-
 function isLexicalRoot(value: unknown): value is LexicalRoot {
   const root = (value as { root?: { children?: unknown } } | null)?.root
   return Boolean(root && Array.isArray(root.children))
@@ -108,6 +97,7 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
     contactSection.availability,
     CONTACT_DETAIL_LIMITS.availability,
   )
+  // The Contact chapter's proof line. CI's revalidation check looks for this exact text.
   const availableFor = availability ? `Available for ${availability}` : ''
   const linkedinUrl = toSafeLinkedinUrl(contactSection.linkedinUrl)
   const email = toSafeEmail(contactSection.email) ?? ''
@@ -120,10 +110,11 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
     experiences: 'Experiences',
     contact: 'Contact',
   }
+  // Numbered like the chapters: About Me is 01; Home has no number.
   const nav: NavItem[] = SECTION_ORDER.map((id, i) => ({
     id,
     label: text(navLabels?.[id], navFallback[id]),
-    index: formatIndex(i + 1),
+    index: id === 'home' ? null : formatIndex(i),
   }))
   const navLabel = (id: SectionId) => nav.find((item) => item.id === id)?.label ?? navFallback[id]
 
@@ -178,10 +169,6 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
       availability,
       email,
       linkedin: linkedinUrl ? { url: linkedinUrl, label: toDisplayUrl(linkedinUrl) } : null,
-      badge: {
-        long: joinWithDots(locationLine, availableFor),
-        short: joinWithDots(timezone, availableFor),
-      },
       footer: {
         copyright: `© ${new Date().getFullYear()} ${joinWithDots(displayName, fullName)}`,
         tagline: joinWithDots(jobTitle, locationLine),
@@ -225,8 +212,6 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
       bio: isLexicalRoot(home.bio) ? (home.bio as unknown as LexicalRoot) : null,
       chapters,
       readMoreLabel: text(chapterIndex?.aboutLinkLabel, 'Read more'),
-      primaryCta: toCta(home.primaryButton, { label: 'View Experience', target: 'experiences' }),
-      secondaryCta: toCta(home.secondaryButton, { label: 'Contact Me', target: 'contact' }),
       portrait: toImageAsset(home.portrait),
       nowCard:
         nowCard?.show && (nowCard.title || nowCard.details)
@@ -236,11 +221,6 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
               details: text(nowCard.details),
             }
           : null,
-      stats: (home.stats ?? []).slice(0, 4).map((stat) => ({
-        value: text(stat.value),
-        label: text(stat.label),
-        shortLabel: text(stat.shortLabel, text(stat.label)),
-      })),
     },
 
     about: {
@@ -272,7 +252,6 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
         tags: list(card.tags),
       })),
       funFacts: {
-        eyebrow: text(about.funFactsEyebrow),
         title: text(about.funFactsTitle),
         items: (about.funFacts ?? []).map((fact) => ({
           icon: iconOr(fact.icon, 'coding'),
@@ -289,7 +268,6 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
         openOnMobile: Boolean(group.openOnMobile),
       })),
       banner: {
-        eyebrow: text(resume.banner?.eyebrow, 'Full resume'),
         title: text(resume.banner?.title, fullName),
         description: text(resume.banner?.description),
         shortDescription: text(resume.banner?.shortDescription, text(resume.banner?.description)),

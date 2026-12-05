@@ -112,10 +112,11 @@ test.describe('Homepage', () => {
 
   test('button hover', async ({ page }) => {
     await openHome(page)
-    // The hero's two calls to action (primary, then secondary) and the footer's ghost button.
+    // The chapter index's quiet text link and its first outlined pill, and the footer's ghost
+    // button.
     const buttons = [
-      page.locator('#home a').first(),
-      page.locator('#home a').nth(1),
+      page.locator('#home nav a.text-link').first(),
+      page.locator('#home nav a.btn-subtle').first(),
       page.locator('footer button'),
     ]
     for (const [index, button] of buttons.entries()) {
@@ -129,7 +130,7 @@ test.describe('Homepage', () => {
   test('button keyboard focus', async ({ page }) => {
     await openHome(page)
     for (const [index, button] of [
-      page.locator('#home a').first(),
+      page.locator('#home nav a.btn-subtle').first(),
       page.locator('footer button'),
     ].entries()) {
       // Focus from a script, before any mouse use, counts as keyboard focus (:focus-visible).

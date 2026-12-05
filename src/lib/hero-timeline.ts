@@ -13,10 +13,9 @@ export const HERO_TIMING = {
   specDotAt: 1380,
   title: 1600,
   bio: [1680, 1760],
-  primaryButton: 1840,
-  secondaryButton: 1920,
-  stats: [2000, 2080, 2160, 2240],
-  nowCard: 2320,
+  /** The four chapter index rows. */
+  chapterRows: [1840, 1920, 2000, 2080],
+  nowCard: 2160,
   /** The caret blinks after the dot and is removed at this time (spec: 2700). */
   caretRemovedAfterDot: 1320,
 } as const
@@ -29,9 +28,7 @@ export type HeroTimeline = {
   shift: number
   title: number
   bio: (index: number) => number
-  primaryButton: number
-  secondaryButton: number
-  stat: (index: number) => number
+  chapterRow: (index: number) => number
   nowCard: number
 }
 
@@ -46,7 +43,7 @@ export function getHeroTimeline(greeting: string, name: string): HeroTimeline {
   const shift = Math.max(0, dot - t.specDotAt)
 
   const bioStep = t.bio[1] - t.bio[0]
-  const statStep = t.stats[1] - t.stats[0]
+  const rowStep = t.chapterRows[1] - t.chapterRows[0]
 
   return {
     greetingChars,
@@ -55,9 +52,7 @@ export function getHeroTimeline(greeting: string, name: string): HeroTimeline {
     shift,
     title: t.title + shift,
     bio: (index) => t.bio[0] + bioStep * index + shift,
-    primaryButton: t.primaryButton + shift,
-    secondaryButton: t.secondaryButton + shift,
-    stat: (index) => t.stats[0] + statStep * index + shift,
+    chapterRow: (index) => t.chapterRows[0] + rowStep * index + shift,
     nowCard: t.nowCard + shift,
   }
 }

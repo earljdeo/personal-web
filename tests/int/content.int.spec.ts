@@ -32,10 +32,6 @@ describe('development content fallback', () => {
     const content = toSiteContent(buildFallbackDocs())
 
     expect(content.site.displayName).toBe('Deo Co')
-    expect(content.site.badge).toEqual({
-      long: 'Central Luzon, Philippines (UTC+8) · Available for US business hours',
-      short: 'UTC+8 · Available for US business hours',
-    })
     expect(content.site.linkedin).toEqual({
       url: 'https://www.linkedin.com/in/deoco',
       label: 'linkedin.com/in/deoco',
@@ -45,13 +41,15 @@ describe('development content fallback', () => {
       'Senior Frontend Engineer · Central Luzon, Philippines (UTC+8)',
     )
 
-    expect(content.nav.map((item) => `${item.index} ${item.label}`)).toEqual([
-      '01 Home',
-      '02 About Me',
-      '03 Resume',
-      '04 Experiences',
-      '05 Contact',
+    // Numbered like the chapters: Home has no number.
+    expect(content.nav.map((item) => [item.index, item.label].filter(Boolean).join(' '))).toEqual([
+      'Home',
+      '01 About Me',
+      '02 Resume',
+      '03 Experiences',
+      '04 Contact',
     ])
+    expect(content.nav[0].index).toBeNull()
     expect(content.about.heading).toMatchObject({
       index: '01',
       name: 'About Me',
@@ -59,8 +57,13 @@ describe('development content fallback', () => {
     })
     expect(content.experience.heading.index).toBe('03')
 
-    expect(content.hero.stats.map((stat) => stat.value)).toEqual(['9+', '20+', '10+', '90%'])
-    expect(content.hero.primaryCta).toEqual({ label: 'View Experience', href: '#experiences' })
+    // The retired hero buttons, stats, badge and small headings are no longer read.
+    expect(content.hero).not.toHaveProperty('stats')
+    expect(content.hero).not.toHaveProperty('primaryCta')
+    expect(content.hero).not.toHaveProperty('secondaryCta')
+    expect(content.site).not.toHaveProperty('badge')
+    expect(content.about.funFacts).not.toHaveProperty('eyebrow')
+    expect(content.resume.banner).not.toHaveProperty('eyebrow')
     expect(content.about.funFacts.items.map((fact) => fact.label)).toEqual([
       'Coding',
       'Riding',
@@ -222,7 +225,11 @@ describe('hero chapter index', () => {
 
   it('trims the proof lines and hides empty ones', () => {
     const { hero } = toSiteContent(
-      withChapterIndex({ aboutProof: '  Nine years  ', resumeProof: '   ', experiencesProof: null }),
+      withChapterIndex({
+        aboutProof: '  Nine years  ',
+        resumeProof: '   ',
+        experiencesProof: null,
+      }),
     )
     expect(hero.chapters.map((row) => row.proof)).toEqual([
       'Nine years',

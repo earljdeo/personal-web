@@ -1,13 +1,14 @@
+import { FigureText } from '@/components/ui/figure-text'
 import { PageSection } from '@/components/ui/page-section'
 import { TagList } from '@/components/ui/tag-list'
 import type { ProjectCardData, SiteContent, TimelineEntry } from '@/lib/content-types'
 
 type Props = { experience: SiteContent['experience'] }
 
-/** Experiences: timeline (§3.12) and selected projects (§3.15, §4.5). */
+/** Experiences: the timeline and the selected projects. Figures in the intro and highlights are emphasized. */
 export function Experience({ experience }: Props) {
   return (
-    <PageSection id="experiences" heading={experience.heading}>
+    <PageSection id="experiences" heading={experience.heading} emphasizeFigures>
       {experience.entries.length > 0 ? (
         <ol className="experience-timeline list-unstyled">
           {experience.entries.map((entry) => (
@@ -56,7 +57,9 @@ function TimelineItem({ entry }: { entry: TimelineEntry }) {
         {entry.highlights.length > 0 ? (
           <ul className="experience-highlights">
             {entry.highlights.map((highlight, index) => (
-              <li key={index}>{highlight}</li>
+              <li key={index}>
+                <FigureText text={highlight} />
+              </li>
             ))}
           </ul>
         ) : null}
@@ -68,10 +71,10 @@ function TimelineItem({ entry }: { entry: TimelineEntry }) {
 function ProjectCard({ project }: { project: ProjectCardData }) {
   const content = (
     <>
-      <div className="experience-card-top">
-        {project.logo ? (
-          // Logos are small pre-sized PNGs (64px tall); a plain img keeps their natural width.
-          // eslint-disable-next-line @next/next/no-img-element
+      {project.logo ? (
+        <div className="experience-card-top">
+          {/* Logos are small pre-sized PNGs (64px tall); a plain img keeps their natural width. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={project.logo.url}
             alt={project.logo.alt}
@@ -81,10 +84,13 @@ function ProjectCard({ project }: { project: ProjectCardData }) {
             loading="lazy"
             decoding="async"
           />
-        ) : null}
-        {project.kicker ? <p className="experience-card-kicker">{project.kicker}</p> : null}
+        </div>
+      ) : null}
+      {/* The meta line sits under the title; nothing sits above a heading. */}
+      <div className="experience-card-heading">
+        <h4 className="experience-card-title">{project.title}</h4>
+        {project.kicker ? <p className="experience-card-meta">{project.kicker}</p> : null}
       </div>
-      <h4 className="experience-card-title">{project.title}</h4>
       <p className="experience-card-description">{project.description}</p>
       {project.stack.length > 0 ? (
         <>

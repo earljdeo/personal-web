@@ -131,7 +131,10 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
   return (
     <form className="contact-form" action={formAction} onSubmit={onSubmit} noValidate>
       <div className="contact-form-header">
-        <h3 className="contact-form-title">{copy.title}</h3>
+        {/* Focusable without a ring, so "Send a message" can land here (scrollToTarget). */}
+        <h3 className="contact-form-title" tabIndex={-1}>
+          {copy.title}
+        </h3>
         {copy.hint ? <p className="contact-form-hint">{copy.hint}</p> : null}
       </div>
 

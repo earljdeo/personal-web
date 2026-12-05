@@ -13,12 +13,14 @@
 @use '../components/ui/page-section';
 @use '../components/ui/section-heading';
 @use '../components/ui/tag-list';
-@use '../components/ui/availability-badge';
 @use '../components/ui/brand';
+@use '../components/ui/text-link';
+@use '../components/ui/figure-text';
 
 // The page, top to bottom
 @use '../components/site-header/site-header';
 @use '../components/hero/hero';
+@use '../components/hero/chapter-index';
 @use '../components/about/about';
 @use '../components/resume/resume';
 @use '../components/experience/experience';
