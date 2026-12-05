@@ -21,10 +21,7 @@ export function SiteFooter({ copyright, tagline }: Props) {
           variant="ghost"
           icon="arrow-up"
           className="site-footer-top-button"
-          onClick={() => {
-            history.replaceState(history.state, '', `${location.pathname}${location.search}`)
-            scrollToTarget('home')
-          }}
+          onClick={() => scrollToTarget('home')}
         >
           Back to top
         </Button>

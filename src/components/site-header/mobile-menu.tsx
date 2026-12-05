@@ -88,10 +88,7 @@ export function MobileMenu({
     event.preventDefault()
     onClose(false)
     // Wait for the menu to unmount (and scrolling to unlock) before moving.
-    requestAnimationFrame(() => {
-      history.replaceState(history.state, '', `#${targetId}`)
-      scrollToTarget(targetId)
-    })
+    requestAnimationFrame(() => scrollToTarget(targetId))
   }
 
   return (

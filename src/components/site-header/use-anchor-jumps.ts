@@ -36,8 +36,6 @@ export function useAnchorJumps(): void {
       if (!JUMP_TARGETS.has(id) || !document.getElementById(id)) return
 
       event.preventDefault()
-      const url = id === 'home' ? `${location.pathname}${location.search}` : `#${id}`
-      history.replaceState(history.state, '', url)
       scrollToTarget(id)
     }
 
