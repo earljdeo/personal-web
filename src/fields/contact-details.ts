@@ -105,7 +105,7 @@ export const contactDetailFields: Field[] = [
     validate: validateDetailText,
     admin: {
       description:
-        'e.g. "US business hours". The hero badge reads "Available for US business hours".',
+        'e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".',
     },
   },
 ]

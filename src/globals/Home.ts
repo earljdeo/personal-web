@@ -8,7 +8,7 @@ import {
 import type { GroupField, TextField } from 'payload'
 
 import { ChipBlock } from '../blocks/Chip'
-import { imageField, rowLabelAdmin } from '../fields/shared'
+import { imageField } from '../fields/shared'
 import { SECTION_TARGET_OPTIONS, contentGlobal } from './shared'
 
 /** Paragraphs and chips only: no headings, links or formatting, so the bio always matches the design. */
@@ -118,33 +118,29 @@ const chapterIndexGroup: GroupField = {
   ],
 }
 
-function buttonGroup(name: string, label: string, defaults: { label: string; target: string }) {
+// RETIRED with the chapter index: the hero's two buttons and its stats are no longer shown. They
+// stay hidden for a while so their database columns are kept, which lets an instant rollback to
+// the previous deployment (which still reads them) keep working. Names, types and defaults are
+// unchanged, so hiding them changes nothing in the database. A later release removes them with
+// a migration that drops the columns.
+function retiredButtonGroup(
+  name: string,
+  label: string,
+  defaults: { label: string; target: string },
+): GroupField {
   return {
     name,
-    type: 'group' as const,
+    type: 'group',
     label,
+    admin: { hidden: true },
     fields: [
+      { name: 'label', type: 'text', label: 'Button text', defaultValue: defaults.label },
       {
-        type: 'row' as const,
-        fields: [
-          {
-            name: 'label',
-            type: 'text' as const,
-            label: 'Button text',
-            required: true,
-            defaultValue: defaults.label,
-            admin: { width: '50%' },
-          },
-          {
-            name: 'target',
-            type: 'select' as const,
-            label: 'Scrolls to',
-            required: true,
-            defaultValue: defaults.target,
-            options: SECTION_TARGET_OPTIONS,
-            admin: { width: '50%' },
-          },
-        ],
+        name: 'target',
+        type: 'select',
+        label: 'Scrolls to',
+        defaultValue: defaults.target,
+        options: SECTION_TARGET_OPTIONS,
       },
     ],
   }
@@ -155,7 +151,7 @@ export const Home = contentGlobal({
   label: 'Home (hero)',
   admin: {
     description:
-      'The first screen: greeting, bio, buttons, portrait, "Now" card and stats. Your name and job title come from Site settings.',
+      'The first screen: greeting, bio, the chapter index, portrait and "Now" card. Your name and job title come from Site settings.',
   },
   fields: [
     {
@@ -194,19 +190,6 @@ export const Home = contentGlobal({
           fields: [chapterIndexGroup],
         },
         {
-          label: 'Buttons',
-          fields: [
-            buttonGroup('primaryButton', 'Main button (orange)', {
-              label: 'View Experience',
-              target: 'experiences',
-            }),
-            buttonGroup('secondaryButton', 'Second button (outlined)', {
-              label: 'Contact Me',
-              target: 'contact',
-            }),
-          ],
-        },
-        {
           label: 'Portrait & Now card',
           fields: [
             imageField({
@@ -220,7 +203,10 @@ export const Home = contentGlobal({
               name: 'nowCard',
               type: 'group',
               label: '"Now" card',
-              admin: { description: 'The small card over the portrait (desktop only).' },
+              admin: {
+                description:
+                  'The small card on the portrait, shown on every screen size. On phones it sits just under the photo.',
+              },
               fields: [
                 {
                   name: 'show',
@@ -264,50 +250,29 @@ export const Home = contentGlobal({
             },
           ],
         },
-        {
-          label: 'Stats',
-          fields: [
-            {
-              name: 'stats',
-              type: 'array',
-              label: 'Stats',
-              labels: { singular: 'Stat', plural: 'Stats' },
-              maxRows: 4,
-              admin: {
-                description: 'Up to 4 numbers shown under the hero. Drag to reorder.',
-                ...rowLabelAdmin,
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'value',
-                      type: 'text',
-                      label: 'Number',
-                      required: true,
-                      maxLength: 8,
-                      admin: { width: '20%', description: 'e.g. 9+' },
-                    },
-                    {
-                      name: 'label',
-                      type: 'text',
-                      label: 'Label',
-                      required: true,
-                      admin: { width: '40%', description: 'e.g. Years building web platforms' },
-                    },
-                    {
-                      name: 'shortLabel',
-                      type: 'text',
-                      label: 'Shorter label for phones (optional)',
-                      admin: { width: '40%', description: 'Leave empty to use the label.' },
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
+      ],
+    },
+    // RETIRED (see retiredButtonGroup above). They used to sit in the "Buttons" and "Stats" tabs;
+    // tabs without a name don't change database names, so moving them out keeps their columns.
+    retiredButtonGroup('primaryButton', 'Main button (retired)', {
+      label: 'View Experience',
+      target: 'experiences',
+    }),
+    retiredButtonGroup('secondaryButton', 'Second button (retired)', {
+      label: 'Contact Me',
+      target: 'contact',
+    }),
+    {
+      name: 'stats',
+      type: 'array',
+      label: 'Stats (retired)',
+      labels: { singular: 'Stat', plural: 'Stats' },
+      maxRows: 4,
+      admin: { hidden: true },
+      fields: [
+        { name: 'value', type: 'text', label: 'Number', maxLength: 8 },
+        { name: 'label', type: 'text', label: 'Label' },
+        { name: 'shortLabel', type: 'text', label: 'Shorter label for phones' },
       ],
     },
   ],

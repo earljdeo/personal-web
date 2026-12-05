@@ -106,18 +106,20 @@ export const Resume = contentGlobal({
                 {
                   type: 'row',
                   fields: [
+                    // RETIRED: the small heading above the title is no longer shown. Kept hidden
+                    // so an instant rollback still finds its column; a later release drops it.
                     {
                       name: 'eyebrow',
                       type: 'text',
-                      label: 'Small heading',
+                      label: 'Small heading (retired)',
                       defaultValue: 'Full resume',
-                      admin: { width: '30%' },
+                      admin: { hidden: true },
                     },
                     {
                       name: 'title',
                       type: 'text',
                       label: 'Title',
-                      admin: { width: '70%', description: 'e.g. your full name.' },
+                      admin: { description: 'e.g. your full name.' },
                     },
                   ],
                 },
