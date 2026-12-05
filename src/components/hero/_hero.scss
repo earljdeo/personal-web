@@ -1,7 +1,8 @@
 @use '../../styles/mixins' as *;
 
-// Home / hero (design handoff §4.2), bio chips (§3.17), stats (§3.6) and intro animation (§6).
-// Used by hero.tsx, hero-heading.tsx and bio.tsx.
+// Home / hero: the intro (H1, job title, bio with chips), the portrait with the "Now" card, and
+// the intro animation. Used by hero.tsx, hero-heading.tsx and bio.tsx. The chapter index has its
+// own partial (_chapter-index.scss); here it is only placed in the grid (`hero-index`).
 
 .hero {
   position: relative;
@@ -32,54 +33,55 @@
   }
 }
 
+// Phones: intro, chapter index, then the portrait band. From 768: the intro beside the portrait
+// column (240, 280 then 300px wide), with the chapter index full width below.
 .hero-inner {
   @include container;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding-top: var(--space-8);
-  padding-bottom: var(--space-16);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'intro'
+    'index'
+    'portrait';
+  row-gap: var(--space-8);
+  padding-top: var(--space-6);
+  padding-bottom: 56px;
+
+  @include respond-above(md) {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-areas:
+      'intro portrait'
+      'index index';
+    column-gap: var(--space-12);
+    row-gap: var(--space-10);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-16);
+  }
 
   @include respond-above(lg) {
-    gap: var(--space-20);
-    padding-top: var(--space-20);
+    grid-template-columns: minmax(0, 1fr) 280px;
+    column-gap: var(--space-16);
+    padding-top: var(--space-10);
     padding-bottom: var(--space-24);
-  }
-}
-
-// The intro column and the portrait; side by side from the hero's own 900px breakpoint.
-.hero-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-
-  @include respond-above(hero) {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-12);
   }
 
   @include respond-above(wide) {
-    gap: var(--space-20);
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: var(--space-20);
   }
 }
 
 .hero-intro {
+  grid-area: intro;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--space-8);
   min-width: 0;
 }
 
-.hero-heading-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-
-  @include respond-above(lg) {
-    gap: var(--space-4);
-  }
+// The chapter index (also has `chapter-index`).
+.hero-index {
+  grid-area: index;
+  min-width: 0;
 }
 
 // ---------- H1: greeting + name (hero-heading.tsx) ----------
@@ -166,10 +168,12 @@
 }
 
 .hero-job-title {
+  margin-top: var(--space-3);
   @include type(h4);
   color: var(--color-text-primary);
 
   @include respond-above(lg) {
+    margin-top: var(--space-4);
     @include type(h3);
   }
 }
@@ -179,15 +183,25 @@
 .hero-bio {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 640px;
+  gap: var(--space-3);
+  max-width: 660px;
+  margin-top: var(--space-4);
+
+  @include respond-above(md) {
+    gap: 14px;
+    margin-top: var(--space-5);
+  }
 }
 
 .hero-bio-paragraph {
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 30px;
+  line-height: 28px;
   color: var(--color-text-secondary);
+
+  @include respond-above(md) {
+    line-height: 30px;
+  }
 
   @include respond-above(lg) {
     font-size: 18px;
@@ -206,7 +220,8 @@
   color: var(--color-text-primary);
   background-color: var(--color-bg-surface-raised);
   font-weight: 600;
-  line-height: 1.7;
+  // Slightly tighter on phones, so lines with a chip stay close to the 28px line height.
+  line-height: 1.55;
   white-space: nowrap;
   vertical-align: baseline;
   transition: border-color 0.2s;
@@ -218,6 +233,10 @@
   &:hover {
     border-color: var(--color-accent-default);
   }
+
+  @include respond-above(md) {
+    line-height: 1.7;
+  }
 }
 
 .hero-chip--accent {
@@ -226,39 +245,19 @@
   border-color: var(--color-border-accent-subtle);
 }
 
-// ---------- Buttons ----------
-
-.hero-ctas {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-
-  @include respond-above(md) {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-}
-
 // ---------- Portrait and Now card ----------
 
+// Phones: a full-width band, 280px tall. From 768: the portrait column, 5:6.
 .hero-portrait-block {
+  grid-area: portrait;
   position: relative;
-  flex: none;
-  width: 100%;
-  max-width: 440px;
-
-  @include respond-above(hero) {
-    width: 320px;
-  }
-
-  @include respond-above(wide) {
-    width: 440px;
-  }
+  align-self: start;
+  min-width: 0;
 }
 
 .hero-portrait {
   position: relative;
-  aspect-ratio: 440 / 528;
+  height: 280px;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-surface-raised);
@@ -272,32 +271,58 @@
     box-shadow: inset 0 0 0 1px var(--color-border-subtle);
     pointer-events: none;
   }
+
+  @include respond-above(md) {
+    height: auto;
+    aspect-ratio: 5 / 6;
+  }
 }
 
 .hero-portrait-image {
   object-fit: cover;
+  // The band shows a lower part of the photo, so the face sits well above the Now card.
+  object-position: 50% 30%;
+
+  @include respond-above(md) {
+    object-position: 50% 50%;
+  }
 }
 
+// Overlaps the portrait's lower left. On phones it sits in the page flow under the band, pulled
+// up over only the band's bottom 24px, so it never covers the face, whatever the photo.
 .hero-now-card {
-  display: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -24px var(--space-4) 0;
+  padding: 14px var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-now-card);
+  backdrop-filter: blur(var(--blur-now-card));
 
-  @include respond-above(lg) {
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-bg-surface);
+  }
+
+  // 32px outside the portrait's left edge, to 12px inside its right edge.
+  @include respond-above(md) {
     position: absolute;
-    bottom: var(--space-8);
-    left: -56px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    max-width: 380px;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface-now-card);
-    backdrop-filter: blur(var(--blur-now-card));
+    right: var(--space-3);
+    bottom: var(--space-4);
+    left: -32px;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+  }
 
-    @supports not (backdrop-filter: blur(1px)) {
-      background-color: var(--color-bg-surface);
-    }
+  // 56px outside the left edge, 28px up from the bottom, as wide as its text.
+  @include respond-above(lg) {
+    right: auto;
+    bottom: 28px;
+    left: -56px;
+    max-width: 380px;
+    padding: 14px var(--space-5);
   }
 }
 
@@ -309,69 +334,20 @@
 .hero-now-title {
   @include type(body-s);
   color: var(--color-text-primary);
+  text-wrap: balance;
 }
 
 .hero-now-details {
   @include type(caption);
   color: var(--color-text-muted);
-}
-
-// ---------- Stats (§3.6) ----------
-
-// Also has Bootstrap's `list-unstyled`.
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-
-  @include respond-above(lg) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  @include surface-card;
-
-  @include respond-above(lg) {
-    gap: var(--space-3);
-    padding: var(--space-6);
-  }
-}
-
-.hero-stat-bar {
-  width: 24px;
-  height: 2px;
-  background-color: var(--color-accent-default);
-}
-
-.hero-stat-value {
-  @include type(stat-mobile);
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-
-  @include respond-above(lg) {
-    @include type(stat);
-  }
-}
-
-.hero-stat-label {
-  @include type(caption);
-  color: var(--color-text-secondary);
-
-  @include respond-above(lg) {
-    @include type(body-s);
-  }
+  text-wrap: balance;
 }
 
 // ---------- Intro animation (§6) ----------
 // Only under html.js-anim, which the inline head script adds when motion is allowed and removes
 // after 4 s as a safety net. Without it every element is simply visible in its final state.
-// `hero-enter` marks the elements that fade and lift in, each after its own delay (--d).
+// `hero-enter` marks the elements that fade and lift in, each after its own delay (--d): the job
+// title, the bio paragraphs, the four chapter index rows and the "Now" card.
 //
 // No animation fills forwards: each one only covers the time an element is hidden or moving, and
 // when it ends the element's normal style applies. That keeps the end state exact (step timing
@@ -385,10 +361,6 @@
 
     .hero-portrait {
       animation: hero-portrait-in 600ms var(--ease-out-expo) backwards;
-    }
-
-    .hero-badge {
-      animation: hero-fade-in 600ms var(--ease-out-expo) backwards;
     }
 
     .hero-enter {
