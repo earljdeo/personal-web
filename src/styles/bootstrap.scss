@@ -81,7 +81,7 @@ $spacers: (
 );
 
 // Grid. `md`, `lg`, `xl` and `xxl` match the design's md, lg, wide and xl breakpoints in
-// _variables.scss; the hero's 900px breakpoint stays a custom one.
+// _variables.scss; the 900px breakpoint (project cards) stays a custom one.
 $grid-breakpoints: (
   xs: 0,
   sm: 576px,
@@ -297,7 +297,7 @@ $utilities: map.merge(
   );
 }
 
-// Secondary: outlined.
+// Secondary: outlined, with its icon in the accent text colour.
 .btn-subtle {
   @include button-variant(
     $background: transparent,
@@ -313,6 +313,10 @@ $utilities: map.merge(
     $disabled-border: $neutral-700,
     $disabled-color: $neutral-500
   );
+
+  svg {
+    color: $ember-400;
+  }
 }
 
 // Tertiary: text only until hovered.
