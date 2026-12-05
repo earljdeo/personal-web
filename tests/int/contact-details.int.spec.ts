@@ -185,6 +185,9 @@ describe('contact details on the page', () => {
   const rows = (docs: ContentDocs) =>
     toSiteContent(docs).contact.methods.map((method) => [method.kind, method.value, method.href])
 
+  const contactProof = (content: ReturnType<typeof toSiteContent>) =>
+    content.hero.chapters.find((row) => row.id === 'contact')?.proof
+
   it('reads every value from Contact section → Contact details', () => {
     const content = toSiteContent(
       docsWith({
@@ -201,6 +204,8 @@ describe('contact details on the page', () => {
       long: 'Manila, Philippines (UTC+8) · Available for EU mornings',
       short: 'UTC+8 · Available for EU mornings',
     })
+    // The hero chapter index's Contact row
+    expect(contactProof(content)).toBe('Available for EU mornings · hello@example.com')
     // About facts that pull location and availability
     expect(content.about.facts.slice(0, 2)).toEqual([
       { label: 'Location', value: 'Manila, Philippines (UTC+8)', hideOnMobile: false },
@@ -259,6 +264,7 @@ describe('contact details on the page', () => {
     expect(content.site.email).toBe('')
     expect(content.site.linkedin).toBeNull()
     expect(rows(docs).map(([kind]) => kind)).toEqual(['location', 'availability'])
+    expect(contactProof(content)).toBe('Available for US business hours')
 
     expect(
       toSiteContent(docsWith({ linkedinUrl: 'http://www.linkedin.com/in/deoco' })).site.linkedin,
@@ -267,6 +273,7 @@ describe('contact details on the page', () => {
 
   it('hides a location or availability that looks like a phone number or address', () => {
     const docs = docsWith({
+      email: 'hello@example.com',
       location: '12 Main Street, 2000 Sydney',
       availability: 'Call +63 912 345 6789',
     })
@@ -274,6 +281,7 @@ describe('contact details on the page', () => {
 
     expect(rows(docs).map(([kind]) => kind)).toEqual(['email', 'linkedin'])
     expect(content.site.badge).toEqual({ long: '', short: 'UTC+8' })
+    expect(contactProof(content)).toBe('hello@example.com')
     expect(content.site.footer.tagline).toBe('Senior Frontend Engineer')
     expect(content.about.facts.map((fact) => fact.label)).not.toContain('Location')
     expect(content.about.facts.map((fact) => fact.label)).not.toContain('Availability')
@@ -301,5 +309,6 @@ describe('contact details on the page', () => {
     expect(content.contact.methods).toEqual([])
     expect(content.site.email).toBe('')
     expect(content.site.badge).toEqual({ long: '', short: '' })
+    expect(contactProof(content)).toBeNull()
   })
 })

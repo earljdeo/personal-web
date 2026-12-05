@@ -5,9 +5,10 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { bioToLexical, bioToPlainText, getParagraphs } from '@/lib/bio'
-import { toSiteContent } from '@/lib/content-mapper'
+import { toSiteContent, type ContentDocs } from '@/lib/content-mapper'
 import { buildFallbackDocs } from '@/lib/dev-fallback'
 import { isDevContentFallback } from '@/lib/runtime-mode'
+import type { Home } from '@/payload-types'
 import { APPROVED_BIO } from '@/seed/content'
 import { SEED_MEDIA } from '@/seed/media'
 
@@ -147,6 +148,152 @@ describe('development content fallback', () => {
         url: '/dev-assets/resume',
         label: 'Download Resume (PDF)',
         shortLabel: 'Resume (PDF)',
+      })
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('hero chapter index', () => {
+  function fallbackDocs(): ContentDocs {
+    vi.stubEnv('SEED_ASSETS_DIR', '')
+    const docs = buildFallbackDocs()
+    docs.contactSection = { ...docs.contactSection, email: 'hello@example.com' }
+    return docs
+  }
+
+  function withChapterIndex(values: Partial<NonNullable<Home['chapterIndex']>>): ContentDocs {
+    const docs = fallbackDocs()
+    docs.home = { ...docs.home, chapterIndex: { ...docs.home.chapterIndex!, ...values } }
+    return docs
+  }
+
+  it('lists the four chapters with their numbers, names and approved proof lines', () => {
+    const { hero, doors } = toSiteContent(fallbackDocs())
+
+    expect(hero.chapters).toEqual([
+      {
+        id: 'about',
+        number: '01',
+        name: 'About Me',
+        href: '#about',
+        proof:
+          '9+ years for US & European clients · insurance, healthcare, renewable energy, real estate',
+      },
+      {
+        id: 'resume',
+        number: '02',
+        name: 'Resume',
+        href: '#resume',
+        proof: '6 skill groups · React, Next.js, TypeScript · AI engineering · CMS & delivery',
+      },
+      {
+        id: 'experiences',
+        number: '03',
+        name: 'Experiences',
+        href: '#experiences',
+        proof: '20+ production apps · 10+ enterprise platforms · 90% faster new-site builds',
+      },
+      {
+        id: 'contact',
+        number: '04',
+        name: 'Contact',
+        href: '#contact',
+        proof: 'Available for US business hours · hello@example.com',
+      },
+    ])
+    expect(hero.readMoreLabel).toBe('Read more')
+    expect(doors.work).toEqual({ href: '#experiences', label: 'See the work' })
+    expect(doors.message).toEqual({ href: '#contact-form', label: 'Send a message' })
+    // No résumé PDF in the fallback without SEED_ASSETS_DIR, so row 02 has no button.
+    expect(doors.resume).toBeNull()
+  })
+
+  it('takes the chapter names and numbers from the menu labels and the section order', () => {
+    const docs = fallbackDocs()
+    docs.siteSettings = {
+      ...docs.siteSettings,
+      navLabels: { ...docs.siteSettings.navLabels!, about: 'Who I am', contact: '' },
+    }
+    const names = toSiteContent(docs).hero.chapters.map((row) => `${row.number} ${row.name}`)
+    expect(names).toEqual(['01 Who I am', '02 Resume', '03 Experiences', '04 Contact'])
+  })
+
+  it('trims the proof lines and hides empty ones', () => {
+    const { hero } = toSiteContent(
+      withChapterIndex({ aboutProof: '  Nine years  ', resumeProof: '   ', experiencesProof: null }),
+    )
+    expect(hero.chapters.map((row) => row.proof)).toEqual([
+      'Nine years',
+      null,
+      null,
+      'Available for US business hours · hello@example.com',
+    ])
+  })
+
+  it('falls back to the default labels when a label is empty', () => {
+    const content = toSiteContent(
+      withChapterIndex({
+        aboutLinkLabel: ' ',
+        resumeShortButtonLabel: '',
+        experiencesButtonLabel: '',
+        contactButtonLabel: '  ',
+      }),
+    )
+    expect(content.hero.readMoreLabel).toBe('Read more')
+    expect(content.doors.work.label).toBe('See the work')
+    expect(content.doors.message.label).toBe('Send a message')
+
+    // A database row from before the chapter index existed.
+    const docs = fallbackDocs()
+    docs.home = { ...docs.home, chapterIndex: undefined }
+    const old = toSiteContent(docs)
+    expect(old.hero.chapters.map((row) => row.proof)).toEqual([
+      null,
+      null,
+      null,
+      'Available for US business hours · hello@example.com',
+    ])
+    expect(old.hero.readMoreLabel).toBe('Read more')
+  })
+
+  it('uses the edited labels', () => {
+    const content = toSiteContent(
+      withChapterIndex({
+        aboutLinkLabel: 'More about me',
+        experiencesButtonLabel: 'Selected work',
+        contactButtonLabel: 'Write to me',
+      }),
+    )
+    expect(content.hero.readMoreLabel).toBe('More about me')
+    expect(content.doors.work.label).toBe('Selected work')
+    expect(content.doors.message.label).toBe('Write to me')
+  })
+
+  it('offers the résumé door only with a PDF, with the full and the compact label', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'seed-assets-'))
+    try {
+      for (const entry of Object.values(SEED_MEDIA)) {
+        mkdirSync(path.dirname(path.join(dir, entry.file)), { recursive: true })
+        writeFileSync(path.join(dir, entry.file), 'x')
+      }
+      vi.stubEnv('SEED_ASSETS_DIR', dir)
+      const docs = buildFallbackDocs()
+      expect(toSiteContent(docs).doors.resume).toEqual({
+        href: '/dev-assets/resume',
+        label: 'Download Resume (PDF)',
+        compactLabel: 'Download PDF',
+      })
+
+      docs.home = {
+        ...docs.home,
+        chapterIndex: { ...docs.home.chapterIndex!, resumeShortButtonLabel: 'Get the PDF' },
+      }
+      docs.resume = { ...docs.resume, downloadLabel: 'Résumé (PDF)' }
+      expect(toSiteContent(docs).doors.resume).toMatchObject({
+        label: 'Résumé (PDF)',
+        compactLabel: 'Get the PDF',
       })
     } finally {
       rmSync(dir, { recursive: true, force: true })

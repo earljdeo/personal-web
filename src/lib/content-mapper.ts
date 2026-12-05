@@ -9,6 +9,7 @@ import type {
   Resume,
   SiteSetting,
 } from '../payload-types'
+import { CONTACT_FORM_ID } from './anchors'
 import type { LexicalRoot } from './bio'
 import {
   CONTACT_DETAIL_LIMITS,
@@ -17,6 +18,8 @@ import {
   toSafeLinkedinUrl,
 } from './contact-details'
 import type {
+  ChapterId,
+  ChapterRow,
   ContactMethod,
   ContactMethodKind,
   CtaLink,
@@ -48,6 +51,7 @@ export type ContentDocs = {
 }
 
 const SECTION_ORDER: SectionId[] = ['home', 'about', 'resume', 'experiences', 'contact']
+const CHAPTER_IDS: ChapterId[] = ['about', 'resume', 'experiences', 'contact']
 const WORK_TYPE_LABELS: Record<NonNullable<Experience['workType']>, string> = {
   'full-time': 'Full-time',
   'part-time': 'Part-time',
@@ -136,6 +140,23 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
 
   const resumeFile = toImageAsset(resume.resumeFile as number | Media | null | undefined)
   const nowCard = home.nowCard
+  const chapterIndex = home.chapterIndex
+
+  // The hero's chapter index. Contact's proof line is built from the contact details, so the
+  // email and availability are edited in one place only.
+  const proofs: Record<ChapterId, string | null> = {
+    about: optionalText(chapterIndex?.aboutProof),
+    resume: optionalText(chapterIndex?.resumeProof),
+    experiences: optionalText(chapterIndex?.experiencesProof),
+    contact: optionalText(joinWithDots(availableFor, email)),
+  }
+  const chapters: ChapterRow[] = CHAPTER_IDS.map((id) => ({
+    id,
+    number: formatIndex(SECTION_ORDER.indexOf(id)),
+    name: navLabel(id),
+    href: `#${id}`,
+    proof: proofs[id],
+  }))
 
   const methodValue: Record<ContactMethodKind, Omit<ContactMethod, 'kind' | 'label'> | null> = {
     email: email ? { value: email, href: `mailto:${email}`, isExternal: false } : null,
@@ -181,9 +202,29 @@ export function toSiteContent(docs: ContentDocs): SiteContent {
         }
       : null,
 
+    doors: {
+      resume: resumeFile
+        ? {
+            href: resumeFile.url,
+            label: text(resume.downloadLabel, 'Download Resume (PDF)'),
+            compactLabel: text(chapterIndex?.resumeShortButtonLabel, 'Download PDF'),
+          }
+        : null,
+      work: {
+        href: '#experiences',
+        label: text(chapterIndex?.experiencesButtonLabel, 'See the work'),
+      },
+      message: {
+        href: `#${CONTACT_FORM_ID}`,
+        label: text(chapterIndex?.contactButtonLabel, 'Send a message'),
+      },
+    },
+
     hero: {
       greeting: text(home.greeting, 'Hello, I’m'),
       bio: isLexicalRoot(home.bio) ? (home.bio as unknown as LexicalRoot) : null,
+      chapters,
+      readMoreLabel: text(chapterIndex?.aboutLinkLabel, 'Read more'),
       primaryCta: toCta(home.primaryButton, { label: 'View Experience', target: 'experiences' }),
       secondaryCta: toCta(home.secondaryButton, { label: 'Contact Me', target: 'contact' }),
       portrait: toImageAsset(home.portrait),
