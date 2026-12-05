@@ -31,7 +31,8 @@ function useIsDesktop(): boolean {
 /**
  * Skill group card (design handoff §3.13). Phones and tablets: an accordion header button.
  * Desktop: always expanded and not interactive. CSS shows desktop groups expanded even before
- * this script runs, so nothing jumps on load.
+ * this script runs, so nothing jumps on load. `is-open` marks an expanded card, so an open card
+ * can match its open neighbour's height while a collapsed one stays compact.
  */
 export function SkillGroup({ title, skills, isInitiallyOpen }: Props) {
   const isDesktop = useIsDesktop()
@@ -47,7 +48,7 @@ export function SkillGroup({ title, skills, isInitiallyOpen }: Props) {
   )
 
   return (
-    <li className="resume-group">
+    <li className={isDesktop || isOpen ? 'resume-group is-open' : 'resume-group'}>
       {isDesktop ? (
         <h3 className="resume-group-header">{heading}</h3>
       ) : (

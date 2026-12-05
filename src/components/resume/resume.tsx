@@ -32,7 +32,6 @@ export function Resume({ resume, download }: Props) {
       {download ? (
         <div className="resume-banner">
           <div className="resume-banner-text">
-            <p className="resume-banner-eyebrow">{banner.eyebrow}</p>
             <h3 className="resume-banner-title">{banner.title}</h3>
             {banner.description ? (
               <p className="resume-banner-description">
