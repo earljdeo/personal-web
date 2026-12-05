@@ -230,6 +230,7 @@
   }
 }
 
+// The logo row.
 .experience-card-top {
   display: flex;
   flex-wrap: wrap;
@@ -246,9 +247,11 @@
   object-fit: contain;
 }
 
-.experience-card-kicker {
-  color: var(--color-text-muted);
-  @include type(label-mono);
+// The title with its mono meta line directly below.
+.experience-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .experience-card-title {
@@ -257,6 +260,11 @@
   @include respond-above(md) {
     @include type(h3);
   }
+}
+
+.experience-card-meta {
+  color: var(--color-text-muted);
+  @include type(label-mono);
 }
 
 .experience-card-description {
