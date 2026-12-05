@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { getPayload } from 'payload'
 
+import type { User } from '../../src/payload-types'
 import config from '../../src/payload.config.js'
 import { buildSeedContent } from '../../src/seed/content'
 
@@ -11,6 +12,11 @@ const BASE_URL = 'http://localhost:3000'
 const TEST_PORTRAIT_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAMCAIAAADUCbv3AAAAE0lEQVR4nGPQ0rfAgxhGpakvDQBf80P53n5GmQAAAABJRU5ErkJggg=='
 const TEST_PORTRAIT_ALT = 'Placeholder portrait for the homepage test'
+
+// Payload 3.94 checks a global's upload fields with the public media rules unless a user is
+// passed, and those hide a file until published content uses it (see src/seed/save-content.ts).
+// Saving as a system user passes that check; the user is never saved anywhere.
+const SYSTEM_USER = { id: 0, collection: 'users', email: 'e2e@localhost' } as unknown as User
 
 async function openHome(page: Page) {
   // Never let a test reach the contact form's server action: no message is ever sent.
@@ -57,11 +63,12 @@ test.beforeAll(async () => {
     }))
 
   const seed = buildSeedContent(() => portrait.id)
-  await payload.updateGlobal({ slug: 'home', data: seed.home, context })
+  const asSystem = { context, user: SYSTEM_USER, overrideAccess: true }
+  await payload.updateGlobal({ slug: 'home', data: seed.home, ...asSystem })
   await payload.updateGlobal({
     slug: 'resume',
     data: { ...seed.resume, resumeFile: null },
-    context,
+    ...asSystem,
   })
 })
 
