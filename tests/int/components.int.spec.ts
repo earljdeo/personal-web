@@ -7,6 +7,7 @@ import { ChapterIndex } from '@/components/hero/chapter-index'
 import { Hero } from '@/components/hero/hero'
 import { MobileMenu } from '@/components/site-header/mobile-menu'
 import { scrollToTarget } from '@/components/site-header/scroll-to-target'
+import { useActiveSection } from '@/components/site-header/use-active-section'
 import { useAnchorJumps } from '@/components/site-header/use-anchor-jumps'
 import { FigureText } from '@/components/ui/figure-text'
 import { SectionHeading } from '@/components/ui/section-heading'
@@ -391,5 +392,70 @@ describe('anchor jumps', () => {
   it('focuses the sent message when the form has been replaced by it', () => {
     scrollToTarget('sent')
     expect(document.activeElement?.className).toBe('contact-success')
+  })
+})
+
+describe('scroll-spy address', () => {
+  let root: Root
+  let report: (target: Element) => void
+
+  function Spy() {
+    useActiveSection(['home', 'about', 'contact'])
+    return null
+  }
+
+  beforeEach(async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    // The observer reports whichever section the test says crossed the middle band.
+    class FakeObserver {
+      constructor(
+        callback: (entries: Array<{ isIntersecting: boolean; target: Element }>) => void,
+      ) {
+        report = (target) => callback([{ isIntersecting: true, target }])
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    document.body.innerHTML = `
+      <section id="home"></section>
+      <section id="about"></section>
+      <section id="contact"><div id="contact-form"></div></section>
+      <div id="react-host"></div>`
+    root = createRoot(document.getElementById('react-host')!)
+    await act(async () => root.render(h(Spy)))
+    // A tall page, so the scroll below is not at the bottom (which activates the last section).
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      value: 5000,
+      configurable: true,
+    })
+    window.dispatchEvent(new Event('scroll'))
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight')
+    history.replaceState(null, '', location.pathname)
+    document.body.innerHTML = ''
+  })
+
+  const activate = (id: string) => act(async () => report(document.getElementById(id)!))
+
+  it('follows the active section', async () => {
+    await activate('about')
+    expect(location.hash).toBe('#about')
+  })
+
+  it('keeps #contact-form when its section becomes active', async () => {
+    history.replaceState(null, '', '#contact-form')
+    await activate('contact')
+    expect(location.hash).toBe('#contact-form')
+  })
+
+  it('replaces #contact-form once another section is active', async () => {
+    history.replaceState(null, '', '#contact-form')
+    await activate('about')
+    expect(location.hash).toBe('#about')
   })
 })
