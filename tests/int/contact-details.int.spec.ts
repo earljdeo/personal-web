@@ -199,11 +199,6 @@ describe('contact details on the page', () => {
       }),
     )
 
-    // Hero badge
-    expect(content.site.badge).toEqual({
-      long: 'Manila, Philippines (UTC+8) · Available for EU mornings',
-      short: 'UTC+8 · Available for EU mornings',
-    })
     // The hero chapter index's Contact row
     expect(contactProof(content)).toBe('Available for EU mornings · hello@example.com')
     // About facts that pull location and availability
@@ -280,7 +275,6 @@ describe('contact details on the page', () => {
     const content = toSiteContent(docs)
 
     expect(rows(docs).map(([kind]) => kind)).toEqual(['email', 'linkedin'])
-    expect(content.site.badge).toEqual({ long: '', short: 'UTC+8' })
     expect(contactProof(content)).toBe('hello@example.com')
     expect(content.site.footer.tagline).toBe('Senior Frontend Engineer')
     expect(content.about.facts.map((fact) => fact.label)).not.toContain('Location')
@@ -288,12 +282,18 @@ describe('contact details on the page', () => {
   })
 
   it('hides values over the length limit and drops the time zone without a location', () => {
-    const docs = docsWith({ location: '', availability: 'a'.repeat(61), timezone: 'UTC+8' })
+    const docs = docsWith({
+      email: 'hello@example.com',
+      location: '',
+      availability: 'a'.repeat(61),
+      timezone: 'UTC+8',
+    })
     const content = toSiteContent(docs)
 
     expect(rows(docs).map(([kind]) => kind)).toEqual(['email', 'linkedin'])
-    expect(content.site.badge.long).toBe('')
-    expect(content.site.badge.short).toBe('UTC+8')
+    expect(contactProof(content)).toBe('hello@example.com')
+    expect(content.site.locationLine).toBe('')
+    expect(content.site.footer.tagline).toBe('Senior Frontend Engineer')
   })
 
   it('shows nothing before the details are filled in', () => {
@@ -308,7 +308,6 @@ describe('contact details on the page', () => {
 
     expect(content.contact.methods).toEqual([])
     expect(content.site.email).toBe('')
-    expect(content.site.badge).toEqual({ long: '', short: '' })
     expect(contactProof(content)).toBeNull()
   })
 })
