@@ -6,7 +6,8 @@ import type { SectionId } from '@/lib/content-types'
 
 /**
  * Scroll-spy (design handoff §8): the section crossing the middle band of the viewport is
- * active. The URL hash follows along with replaceState, so the history isn't spammed.
+ * active. The URL hash follows along with replaceState, so the history isn't spammed. A hash
+ * that points inside the newly active section, such as #contact-form, is kept.
  */
 export function useActiveSection(ids: SectionId[]): SectionId {
   const [activeId, setActiveId] = useState<SectionId>(ids[0] ?? 'home')
@@ -27,6 +28,9 @@ export function useActiveSection(ids: SectionId[]): SectionId {
       if (activeIdRef.current === id) return
       activeIdRef.current = id
       setActiveId(id)
+      // A jump to a target inside the section (#contact-form) keeps its more specific hash.
+      const target = location.hash ? document.getElementById(location.hash.slice(1)) : null
+      if (target && target.id !== id && target.closest(`#${id}`)) return
       if (hasScrolled) {
         const url = id === ids[0] ? `${location.pathname}${location.search}` : `#${id}`
         history.replaceState(history.state, '', url)
