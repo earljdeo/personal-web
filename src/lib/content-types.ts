@@ -20,9 +20,8 @@ export type SectionHeading = {
   mobileLede: string | null
 }
 
-export type NavItem = { id: SectionId; label: string; index: string }
-
-export type CtaLink = { label: string; href: `#${SectionId}` }
+/** `index` is the chapter number ("01" for About Me); Home has none. */
+export type NavItem = { id: SectionId; label: string; index: string | null }
 
 /** The four sections after the hero, listed by the hero's chapter index. */
 export type ChapterId = Exclude<SectionId, 'home'>
@@ -110,7 +109,6 @@ export type SiteContent = {
     availability: string
     email: string
     linkedin: { url: string; label: string } | null
-    badge: { long: string; short: string }
     footer: { copyright: string; tagline: string }
     seo: { title: string; description: string }
   }
@@ -123,11 +121,8 @@ export type SiteContent = {
     chapters: ChapterRow[]
     /** Row 01's quiet text link ("Read more"). */
     readMoreLabel: string
-    primaryCta: CtaLink
-    secondaryCta: CtaLink
     portrait: ImageAsset | null
     nowCard: { label: string; title: string; details: string } | null
-    stats: Array<{ value: string; label: string; shortLabel: string }>
   }
   about: {
     heading: SectionHeading
@@ -142,7 +137,6 @@ export type SiteContent = {
     industries: string[]
     infoCards: Array<{ icon: ContentIconName; title: string; body: string; tags: string[] }>
     funFacts: {
-      eyebrow: string
       title: string
       items: Array<{ icon: ContentIconName; label: string }>
     }
@@ -150,7 +144,7 @@ export type SiteContent = {
   resume: {
     heading: SectionHeading
     skillGroups: Array<{ title: string; skills: string[]; openOnMobile: boolean }>
-    banner: { eyebrow: string; title: string; description: string; shortDescription: string }
+    banner: { title: string; description: string; shortDescription: string }
   }
   experience: {
     heading: SectionHeading
