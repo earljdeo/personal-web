@@ -46,7 +46,7 @@
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "4.5.2",
+    "@vitejs/plugin-react": "6.3.0",
     "bootstrap": "5.3.9",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
