@@ -67,15 +67,17 @@ export const Projects: CollectionConfig = {
           name: 'logo',
           label: 'Logo',
           description:
-            'PNG with a transparent background, about 64px tall. Shown 32px tall on the card.',
+            'PNG with a transparent background (about 64px tall), or a plain SVG up to 256 KB. Shown 32px tall on the card.',
           width: '50%',
+          allowSvg: true,
         }),
         imageField({
           name: 'logoOnDark',
           label: 'Logo for dark backgrounds (optional)',
           description:
-            'A light or white version for the dark site. When set, it is used instead of the logo.',
+            'A light or white version for the dark site, as PNG or plain SVG. When set, it is used instead of the logo.',
           width: '50%',
+          allowSvg: true,
         }),
       ],
     },

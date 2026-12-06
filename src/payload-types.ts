@@ -214,11 +214,11 @@ export interface Project {
    */
   stack?: string[] | null;
   /**
-   * PNG with a transparent background, about 64px tall. Shown 32px tall on the card.
+   * PNG with a transparent background (about 64px tall), or a plain SVG up to 256 KB. Shown 32px tall on the card.
    */
   logo?: (number | null) | Media;
   /**
-   * A light or white version for the dark site. When set, it is used instead of the logo.
+   * A light or white version for the dark site, as PNG or plain SVG. When set, it is used instead of the logo.
    */
   logoOnDark?: (number | null) | Media;
   /**
@@ -545,7 +545,7 @@ export interface Home {
     contactButtonLabel: string;
   };
   /**
-   * Portrait-shaped photo (about 5:6, at least 880 × 1056 px). JPEG or WebP. Your face should be fully visible.
+   * Portrait-shaped photo (about 5:6, at least 880 × 1056 px). JPEG or WebP. Your face should be fully visible. SVG isn’t allowed here.
    */
   portrait: number | Media;
   /**
@@ -600,7 +600,7 @@ export interface About {
    */
   lede?: string | null;
   /**
-   * Square photo shown as a 96px circle, at least 192 × 192 px.
+   * Square photo shown as a 96px circle, at least 192 × 192 px. SVG isn’t allowed here.
    */
   avatar?: (number | null) | Media;
   /**

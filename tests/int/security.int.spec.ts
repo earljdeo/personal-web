@@ -34,8 +34,15 @@ describe('access control', () => {
 })
 
 describe('uploads', () => {
-  it('never allows SVG (scripts) or other file types', () => {
-    expect(MEDIA_MIME_TYPES).toEqual(['image/png', 'image/jpeg', 'image/webp', 'application/pdf'])
+  it('allows SVG (which can carry scripts) only alongside its upload checks, and no other types', () => {
+    // SVG is checked on upload and served locked down: see tests/int/svg-logos.int.spec.ts.
+    expect(MEDIA_MIME_TYPES).toEqual([
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/svg+xml',
+      'application/pdf',
+    ])
   })
 })
 

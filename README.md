@@ -102,8 +102,8 @@ Open `/admin`. The sidebar is grouped:
   "10" are shown in bold white wherever they appear in the chapter proof lines, the About
   summary, the Experience section's intro and the experience highlights. Type plain text; a
   number joined to letters or symbols ("UTC+8", "B2B") stays plain.
-- **Icons** for chips, fun facts and highlight cards are picked from a list. SVG uploads are
-  not allowed.
+- **Icons** for chips, fun facts and highlight cards are picked from a list; they can't be
+  uploaded. SVG files are accepted only as project logos (see Security notes).
 - **Contact details** (email, LinkedIn, location, time zone, availability) live once in
   Contact section → Contact details. The hero chapter index, the mobile menu, the Contact rows
   and the footer use them, and the About facts can pull location and availability from there. Below
@@ -337,8 +337,20 @@ vercel.json       Vercel build settings: migrations then build, Singapore region
   per-visitor rate limiting, each message is sent from the server to Resend's API (never from
   the browser, so the Content Security Policy needs no extra host) and emailed to you. Header
   values have line breaks removed and the HTML version escapes everything the visitor wrote.
-- Uploads accept PNG, JPEG, WebP and PDF up to 5 MB (no SVG). Visitors can only open media that
+- Uploads accept PNG, JPEG, WebP and PDF up to 5 MB. Visitors can only open media that
   published content uses.
+- SVG (a format that can carry scripts) is accepted only for the two project logo fields, up to
+  256 KB, with these protections:
+  - On upload, `src/lib/svg-logo-check.ts` reads the file and accepts only plain drawings: no
+    scripts or event handlers, no links outside the file, no embedded pictures or web content, no
+    DOCTYPE or processing instructions. A refused file is never stored. SVGs must go through the
+    server (never straight from the browser to Blob), and a file is checked by its content, not
+    just its name.
+  - When served, SVG files get a locked-down Content Security Policy (`sandbox`, nothing but
+    inline styles), `nosniff` and `Content-Disposition: attachment`, from both Payload and
+    `next.config.ts`, so opening one directly can't run anything.
+  - The site shows logos only in `<img>`, where SVG can't run scripts, and never inlines their
+    markup. `next/image` keeps SVG turned off.
 - With Vercel Blob, files are still served by Payload at `/api/media/file/...`, which checks
   that rule first. Visitors never get the Blob address, and each stored file gets a random,
   unguessable name.

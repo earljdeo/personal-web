@@ -50,6 +50,31 @@ export function buildContentSecurityPolicy(
   ].join('; ')
 }
 
+/**
+ * SVG files from the Media library (project logos). Shown in an <img>, an SVG can never run
+ * anything; these headers cover someone opening the file's URL directly:
+ * - the CSP allows nothing but inline styles, and `sandbox` gives the file an empty, separate
+ *   origin with no scripts, forms or pop-ups, and no access to the site's cookies or storage;
+ * - `attachment` downloads the file instead of displaying it (an <img> ignores this header).
+ * Upload checks (src/lib/svg-logo-check.ts) already refuse SVGs with code or outside links.
+ */
+export const SVG_FILE_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox"
+
+/**
+ * Media file URLs ending in .svg (any letter case). The upload checks make sure every SVG is
+ * stored under a .svg name, so this covers every SVG the site serves.
+ */
+export const MEDIA_SVG_FILE_SOURCE = '/api/media/file/:file([^/]+\\.[sS][vV][gG])'
+
+export function buildSvgFileHeaders(): Array<{ key: string; value: string }> {
+  return [
+    { key: 'Content-Security-Policy', value: SVG_FILE_CONTENT_SECURITY_POLICY },
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Content-Disposition', value: 'attachment' },
+  ]
+}
+
 export function buildSecurityHeaders(
   isDevelopment: boolean,
   options: SecurityHeaderOptions = {},
