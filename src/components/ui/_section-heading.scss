@@ -1,7 +1,7 @@
 @use '../../styles/mixins' as *;
 
-// Eyebrow, h2 title and optional intro (design handoff §3.7). The mobile-only intro is switched
-// with Bootstrap's display utilities in section-heading.tsx.
+// The h2 with its chapter number beside the title, then the optional intro. The mobile-only
+// intro is switched with Bootstrap's display utilities in section-heading.tsx.
 
 .section-heading {
   display: flex;
@@ -14,30 +14,11 @@
   }
 }
 
-.section-heading-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  @include type(label-mono);
-}
-
-.section-heading-index {
-  color: var(--color-text-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.section-heading-rule {
-  width: 32px;
-  height: 1px;
-  background-color: var(--color-border-strong);
-}
-
-.section-heading-name {
-  color: var(--color-text-muted);
-}
-
+// One row: the number, then the title.
 .section-heading-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
   @include type(h2-mobile);
   color: var(--color-text-primary);
 
@@ -46,13 +27,40 @@
   }
 
   @include respond-above(md) {
+    gap: var(--space-5);
     font-size: 40px;
     line-height: 48px;
   }
 
   @include respond-above(lg) {
+    gap: var(--space-6);
     @include type(h2);
   }
+}
+
+// Ember mono number, nudged down onto the title's cap height.
+.section-heading-number {
+  flex: none;
+  margin-top: 6px;
+  color: var(--color-text-accent);
+  @include type(label-chapter);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+
+  @include respond-above(md) {
+    margin-top: var(--space-2);
+    font-size: 18px;
+  }
+
+  @include respond-above(lg) {
+    margin-top: 10px;
+  }
+}
+
+// Wraps balanced, so the last line never holds a single word.
+.section-heading-text {
+  min-width: 0;
+  text-wrap: balance;
 }
 
 .section-heading-lede {

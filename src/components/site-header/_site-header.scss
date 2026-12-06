@@ -198,7 +198,10 @@
   }
 }
 
+// A fixed width, so the names stay aligned when Home has no number.
 .site-header-menu-index {
+  flex: none;
+  width: 20px;
   color: var(--color-text-muted);
   @include type(label-mono);
   font-variant-numeric: tabular-nums;
@@ -242,8 +245,15 @@
   overflow-wrap: anywhere;
 }
 
+// Also has `text-link` (the quiet text link).
 .site-header-menu-linkedin {
-  @include type(body-m);
-  color: var(--color-text-secondary);
-  text-decoration: none;
+  align-self: flex-start;
+}
+
+// Three equal outlined pills, full width; nothing in the menu is filled.
+.site-header-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }

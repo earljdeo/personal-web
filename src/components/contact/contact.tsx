@@ -1,6 +1,8 @@
 import { Icon, type IconName } from '@/components/icons/icon'
 import { PageSection } from '@/components/ui/page-section'
+import { CONTACT_FORM_ID } from '@/lib/anchors'
 import type { ContactMethod, ContactMethodKind, SiteContent } from '@/lib/content-types'
+import { splitProfilePath } from '@/lib/format'
 
 import { ContactForm } from './contact-form'
 
@@ -13,7 +15,7 @@ const METHOD_ICONS: Record<ContactMethodKind, IconName> = {
   availability: 'clock',
 }
 
-/** Contact section (design handoff §4.6): contact rows (§3.10) and the form. */
+/** Contact section (design handoff §4.6): contact rows (§3.10) and the form, the target of "Send a message". */
 export function Contact({ contact }: Props) {
   return (
     <PageSection id="contact" heading={contact.heading}>
@@ -27,11 +29,23 @@ export function Contact({ contact }: Props) {
             ))}
           </ul>
         ) : null}
-        <div className="contact-form-column col-12 col-lg">
+        <div id={CONTACT_FORM_ID} className="contact-form-column col-12 col-lg">
           <ContactForm copy={contact.form} />
         </div>
       </div>
     </PageSection>
+  )
+}
+
+/** "linkedin.com/in/", then a break opportunity, then the handle, which never breaks. */
+function ProfilePath({ value }: { value: string }) {
+  const { prefix, handle } = splitProfilePath(value)
+  return (
+    <>
+      {prefix}
+      <wbr />
+      <span className="contact-method-handle">{handle}</span>
+    </>
   )
 }
 
@@ -43,7 +57,9 @@ function ContactRow({ method }: { method: ContactMethod }) {
       </span>
       <span className="contact-method-text">
         <span className="contact-method-label">{method.label}</span>
-        <span className="contact-method-value">{method.value}</span>
+        <span className="contact-method-value">
+          {method.kind === 'linkedin' ? <ProfilePath value={method.value} /> : method.value}
+        </span>
       </span>
     </>
   )

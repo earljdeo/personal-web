@@ -1,6 +1,6 @@
 'use client'
 
-import { scrollToSection } from '@/components/site-header/scroll-to-section'
+import { scrollToTarget } from '@/components/site-header/scroll-to-target'
 import { Button } from '@/components/ui/button'
 
 type Props = {
@@ -20,10 +20,8 @@ export function SiteFooter({ copyright, tagline }: Props) {
         <Button
           variant="ghost"
           icon="arrow-up"
-          onClick={() => {
-            history.replaceState(history.state, '', `${location.pathname}${location.search}`)
-            scrollToSection('home')
-          }}
+          className="site-footer-top-button"
+          onClick={() => scrollToTarget('home')}
         >
           Back to top
         </Button>

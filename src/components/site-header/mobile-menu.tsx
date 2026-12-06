@@ -3,12 +3,13 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 
 import { Icon } from '@/components/icons/icon'
-import { AvailabilityBadge } from '@/components/ui/availability-badge'
 import { Brand } from '@/components/ui/brand'
 import { ButtonLink } from '@/components/ui/button'
+import { TextLink } from '@/components/ui/text-link'
+import { CONTACT_FORM_ID } from '@/lib/anchors'
 import type { SectionId } from '@/lib/content-types'
 
-import { scrollToSection } from './scroll-to-section'
+import { scrollToTarget } from './scroll-to-target'
 import type { SiteHeaderProps } from './site-header'
 
 type Props = SiteHeaderProps & {
@@ -20,16 +21,18 @@ type Props = SiteHeaderProps & {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Full-screen menu dialog for phones and tablets (design handoff §3.4 and §8). */
+/**
+ * Full-screen menu dialog for phones and tablets: the numbered section links, then the email,
+ * LinkedIn and three equal outlined pills (the résumé, "See the work", "Send a message").
+ */
 export function MobileMenu({
   id,
   nav,
   monogram,
   displayName,
-  resume,
   email,
   linkedin,
-  badgeShort,
+  doors,
   activeId,
   onClose,
 }: Props) {
@@ -80,14 +83,12 @@ export function MobileMenu({
     }
   }, [onClose])
 
-  const onLinkClick = (event: MouseEvent<HTMLAnchorElement>, sectionId: SectionId) => {
+  /** Closes the menu, then scrolls to the target and focuses its heading. */
+  const jumpTo = (event: MouseEvent<HTMLAnchorElement>, targetId: string) => {
     event.preventDefault()
     onClose(false)
     // Wait for the menu to unmount (and scrolling to unlock) before moving.
-    requestAnimationFrame(() => {
-      history.replaceState(history.state, '', `#${sectionId}`)
-      scrollToSection(sectionId)
-    })
+    requestAnimationFrame(() => scrollToTarget(targetId))
   }
 
   return (
@@ -123,8 +124,9 @@ export function MobileMenu({
                   href={`#${item.id}`}
                   className={isActive ? 'site-header-menu-link is-active' : 'site-header-menu-link'}
                   aria-current={isActive ? 'true' : undefined}
-                  onClick={(event) => onLinkClick(event, item.id)}
+                  onClick={(event) => jumpTo(event, item.id)}
                 >
+                  {/* Home has no number; the empty column keeps the names aligned. */}
                   <span className="site-header-menu-index">{item.index}</span>
                   <span className="site-header-menu-text">{item.label}</span>
                   <span className="site-header-menu-dot" aria-hidden="true" />
@@ -143,21 +145,49 @@ export function MobileMenu({
           </a>
         ) : null}
         {linkedin ? (
-          <a
+          <TextLink
             href={linkedin.url}
+            icon="arrow-up-right"
             className="site-header-menu-linkedin"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {linkedin.label}
-          </a>
+            LinkedIn<span className="visually-hidden"> (opens in a new tab)</span>
+          </TextLink>
         ) : null}
-        <AvailabilityBadge long={badgeShort} short={badgeShort} mode="short" />
-        {resume ? (
-          <ButtonLink href={resume.url} download icon="download" isFullWidth>
-            {resume.label}
+
+        {/* Three equal actions, none filled. */}
+        <div className="site-header-menu-actions">
+          {doors.resume ? (
+            <ButtonLink
+              href={doors.resume.href}
+              download
+              variant="secondary"
+              icon="download"
+              isFullWidth
+            >
+              {doors.resume.label}
+            </ButtonLink>
+          ) : null}
+          <ButtonLink
+            href={doors.work.href}
+            variant="secondary"
+            icon="arrow-right"
+            isFullWidth
+            onClick={(event) => jumpTo(event, 'experiences')}
+          >
+            {doors.work.label}
           </ButtonLink>
-        ) : null}
+          <ButtonLink
+            href={doors.message.href}
+            variant="secondary"
+            icon="mail"
+            isFullWidth
+            onClick={(event) => jumpTo(event, CONTACT_FORM_ID)}
+          >
+            {doors.message.label}
+          </ButtonLink>
+        </div>
       </div>
     </div>
   )

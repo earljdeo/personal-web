@@ -80,19 +80,13 @@ $type-styles: (
     28px,
     -0.005em,
   ),
-  stat: (
+  // The chapter names in the hero chapter index (28/36 from 1200px; smaller sizes set there).
+  chapter-name: (
     display,
     500,
-    48px,
-    52px,
-    -0.02em,
-  ),
-  stat-mobile: (
-    display,
-    500,
+    28px,
     36px,
-    40px,
-    -0.015em,
+    -0.01em,
   ),
   body-l: (
     body,
@@ -129,6 +123,14 @@ $type-styles: (
     24px,
     0,
   ),
+  // The compact outlined pill (hero chapter index on phones).
+  label-button-compact: (
+    body,
+    600,
+    14px,
+    20px,
+    0,
+  ),
   label-nav: (
     body,
     500,
@@ -149,6 +151,14 @@ $type-styles: (
     12px,
     16px,
     0.08em,
+  ),
+  // Chapter numbers beside section headings (18px from 768px; 16px on phones).
+  label-chapter: (
+    mono,
+    500,
+    18px,
+    20px,
+    0.06em,
   ),
   label-tag: (
     mono,
@@ -195,7 +205,7 @@ $type-styles: (
   }
 }
 
-/// Card surface shared by stats, info cards, skill groups and so on.
+/// Card surface shared by info cards, skill groups, project cards and so on.
 @mixin surface-card($radius: var(--radius-lg)) {
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border-subtle);

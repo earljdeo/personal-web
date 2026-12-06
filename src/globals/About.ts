@@ -203,19 +203,21 @@ export const About = contentGlobal({
             {
               type: 'row',
               fields: [
+                // RETIRED: the small heading above the title is no longer shown (no heading has
+                // an eyebrow any more). Kept hidden so an instant rollback still finds its
+                // column; a later release drops it.
                 {
                   name: 'funFactsEyebrow',
                   type: 'text',
-                  label: 'Small heading',
+                  label: 'Small heading (retired)',
                   defaultValue: 'Passions & fun facts',
-                  admin: { width: '50%' },
+                  admin: { hidden: true },
                 },
                 {
                   name: 'funFactsTitle',
                   type: 'text',
                   label: 'Title',
                   defaultValue: 'When I’m not shipping code',
-                  admin: { width: '50%' },
                 },
               ],
             },
@@ -227,7 +229,7 @@ export const About = contentGlobal({
               maxRows: 12,
               admin: {
                 description:
-                  'Small tiles with an icon and a word or two. Six fit in one row on desktop.',
+                  'Small tiles with an icon and a word or two. Up to seven fit in one row on desktop, four on tablets.',
                 ...rowLabelAdmin,
               },
               fields: [

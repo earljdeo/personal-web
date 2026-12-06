@@ -61,3 +61,20 @@ export function toSafeExternalUrl(value: string | null | undefined): string | nu
     return null
   }
 }
+
+/**
+ * "Senior Frontend Engineer · Gravstein Norge" → the same text with a non-breaking space before
+ * each " · ", so a wrapped line never starts with the dot.
+ */
+export function keepDotsOnLine(text: string): string {
+  return text.replace(/ · /g, ' · ')
+}
+
+/**
+ * "linkedin.com/in/deoco" → { prefix: "linkedin.com/in/", handle: "deoco" }. The page lets the
+ * line break only between the two, so the handle stays whole. Text without a "/" is all handle.
+ */
+export function splitProfilePath(value: string): { prefix: string; handle: string } {
+  const cut = value.replace(/\/+$/, '').lastIndexOf('/') + 1
+  return { prefix: value.slice(0, cut), handle: value.slice(cut) }
+}

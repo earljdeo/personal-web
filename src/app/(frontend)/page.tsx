@@ -24,10 +24,10 @@ export default async function HomePage() {
         resume={content.resumeDownload}
         email={site.email}
         linkedin={site.linkedin}
-        badgeShort={site.badge.short}
+        doors={content.doors}
       />
       <main id="main" tabIndex={-1}>
-        <Hero hero={content.hero} site={site} />
+        <Hero hero={content.hero} site={site} doors={content.doors} />
         <About about={content.about} />
         <Resume resume={content.resume} download={content.resumeDownload} />
         <Experience experience={content.experience} />

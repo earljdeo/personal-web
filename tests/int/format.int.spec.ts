@@ -5,7 +5,9 @@ import {
   formatIndex,
   formatMonthYear,
   joinWithDots,
+  keepDotsOnLine,
   pluralize,
+  splitProfilePath,
   toDisplayUrl,
   toSafeExternalUrl,
 } from '@/lib/format'
@@ -44,6 +46,28 @@ describe('format helpers', () => {
   it('joins only the non-empty parts', () => {
     expect(joinWithDots('Remote', null, ' Part-time ')).toBe('Remote · Part-time')
     expect(joinWithDots(undefined, '')).toBe('')
+  })
+
+  it('keeps each " · " on the line before it, so no wrapped line starts with the dot', () => {
+    expect(keepDotsOnLine('Senior Frontend Engineer · Gravstein Norge')).toBe(
+      'Senior Frontend Engineer · Gravstein Norge',
+    )
+    expect(keepDotsOnLine('Remote · Full-time · EU')).toBe('Remote · Full-time · EU')
+    expect(keepDotsOnLine('No separator')).toBe('No separator')
+    expect(keepDotsOnLine('')).toBe('')
+  })
+
+  it('splits a profile address before its handle, so only that point can break', () => {
+    expect(splitProfilePath('linkedin.com/in/your-name')).toEqual({
+      prefix: 'linkedin.com/in/',
+      handle: 'your-name',
+    })
+    expect(splitProfilePath('linkedin.com/in/your-name/')).toEqual({
+      prefix: 'linkedin.com/in/',
+      handle: 'your-name/',
+    })
+    expect(splitProfilePath('your-name')).toEqual({ prefix: '', handle: 'your-name' })
+    expect(splitProfilePath('')).toEqual({ prefix: '', handle: '' })
   })
 
   it('accepts only http(s) links from the CMS', () => {
