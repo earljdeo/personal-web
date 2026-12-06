@@ -73,7 +73,8 @@ function ProjectCard({ project }: { project: ProjectCardData }) {
     <>
       {project.logo ? (
         <div className="experience-card-top">
-          {/* Logos are small pre-sized PNGs (64px tall); a plain img keeps their natural width. */}
+          {/* Logos are small pre-sized PNGs (64px tall) or SVGs; a plain img keeps their natural */}
+          {/* width. An SVG inside an img can never run scripts: never inline a logo's markup. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={project.logo.url}

@@ -4,7 +4,11 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { getBlobToken } from './src/lib/env'
-import { buildSecurityHeaders } from './src/lib/security-headers'
+import {
+  MEDIA_SVG_FILE_SOURCE,
+  buildSecurityHeaders,
+  buildSvgFileHeaders,
+} from './src/lib/security-headers'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -27,6 +31,10 @@ const nextConfig: NextConfig = {
     // PC. Images are served as uploaded (the provided files are already sized and compressed).
     // Revisit on the hosting platform: enable optimization there if sharp is available.
     unoptimized: true,
+    // Project logos may be SVG. They render in a plain <img>, never through next/image, so
+    // `dangerouslyAllowSVG` stays off (tests/int/svg-logos.int.spec.ts checks it). If it is ever
+    // needed, also set contentDispositionType: 'attachment' and a contentSecurityPolicy with
+    // "script-src 'none'; sandbox".
   },
   async headers() {
     return [
@@ -36,6 +44,14 @@ const nextConfig: NextConfig = {
           // Headers are fixed at build time; Vercel provides the Blob token during the build.
           allowBlobUploads: Boolean(getBlobToken()),
         }),
+      },
+      {
+        // SVG logos get a locked-down CSP instead of the site's (which allows inline scripts).
+        // Keep this entry AFTER the one above: for the same header, Next.js uses the later
+        // entry, and it drops a route's own header (such as Payload's SVG CSP) when this config
+        // already set it. The Media collection sets the same headers as a second layer.
+        source: MEDIA_SVG_FILE_SOURCE,
+        headers: buildSvgFileHeaders(),
       },
     ]
   },

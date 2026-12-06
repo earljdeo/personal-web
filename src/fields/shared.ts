@@ -1,6 +1,7 @@
 import type { Field, SelectField, TextField, UploadField } from 'payload'
 
 import { CONTENT_ICON_OPTIONS } from '../lib/icons'
+import { RASTER_IMAGE_MIME_TYPES, SVG_MIME_TYPE } from '../lib/media-types'
 
 const ROW_LABEL = '/components/admin/row-label#RowLabel'
 
@@ -31,6 +32,11 @@ type ImageFieldOptions = {
   description: string
   required?: boolean
   width?: string
+  /**
+   * Also accept SVG drawings. Only for project logos, which are always shown in an <img>, where
+   * an SVG can't run anything. Every other image field stays PNG, JPEG or WebP.
+   */
+  allowSvg?: boolean
 }
 
 /** Upload field limited to images from the Media library. */
@@ -40,15 +46,21 @@ export function imageField({
   description,
   required = false,
   width,
+  allowSvg = false,
 }: ImageFieldOptions): UploadField {
+  // Payload applies this filter in the file picker and checks it again on the server when saving.
+  const mimeTypes = allowSvg ? [...RASTER_IMAGE_MIME_TYPES, SVG_MIME_TYPE] : RASTER_IMAGE_MIME_TYPES
   return {
     name,
     type: 'upload',
     relationTo: 'media',
     label,
     required,
-    filterOptions: { mimeType: { in: ['image/png', 'image/jpeg', 'image/webp'] } },
-    admin: { description, width },
+    filterOptions: { mimeType: { in: mimeTypes } },
+    admin: {
+      description: allowSvg ? description : `${description} SVG isn’t allowed here.`,
+      width,
+    },
   }
 }
 
