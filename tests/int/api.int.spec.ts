@@ -1,3 +1,7 @@
+// @vitest-environment node
+// These tests call Payload directly and need no DOM. Uploads also need Node's own Uint8Array:
+// jsdom replaces it, and Payload then rejects every uploaded Buffer ("Could not read uploaded
+// file for type detection").
 import {
   createLocalReq,
   getPayload,
