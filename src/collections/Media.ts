@@ -97,14 +97,75 @@ export async function findSvgUploadProblem(file: UploadedFile): Promise<string |
   return result.ok ? null : result.reason
 }
 
-function refuse(req: PayloadRequest, file: UploadedFile | undefined, reason: string): never {
+/** Which check refused the file. Logged only, so a refusal can be traced to its cause. */
+type RefusalStage = 'upload check' | 'final check' | 'final check: SVG without a file'
+
+function refuse(
+  req: PayloadRequest,
+  file: UploadedFile | undefined,
+  reason: string,
+  stage: RefusalStage,
+): never {
   req.payload.logger.warn({
     msg: 'Refused an SVG upload.',
     reason,
+    stage,
     file: file?.name?.slice(0, 100),
     user: req.user?.id,
   })
   throw new APIError(reason, 400, null, true)
+}
+
+/** Vercel Blob's random suffix: with addRandomSuffix, "logo.svg" is stored as "logo-AbC123.svg". */
+const BLOB_RANDOM_SUFFIX = /^[A-Za-z0-9]{1,64}$/
+
+/** File details a storage rename must leave as they were. */
+const FILE_IDENTITY_FIELDS = ['mimeType', 'filesize', 'width', 'height'] as const
+
+type DocData = Record<string, unknown> | undefined
+
+/**
+ * True for the storage plugin's own save right after it put a new file in Vercel Blob.
+ *
+ * Blob adds a random suffix to the file name, and the plugin then saves that name in a second,
+ * internal update. That update has no file attached and runs with `req.context.skipCloudStorage`
+ * set, which only server code can do. It may only add the suffix: the same name, type, size and
+ * dimensions. requireCheckedSvg also checks the uploaded bytes again before allowing it.
+ */
+export function isBlobSuffixRename({
+  data,
+  originalDoc,
+  req,
+}: {
+  data: DocData
+  originalDoc: DocData
+  req: Pick<PayloadRequest, 'context'>
+}): boolean {
+  if (req.context?.skipCloudStorage !== true) return false
+
+  const before = originalDoc?.filename
+  const after = data?.filename
+  if (typeof before !== 'string' || typeof after !== 'string') return false
+  const dot = before.lastIndexOf('.')
+  if (dot <= 0) return false
+  const base = before.slice(0, dot)
+  const extension = before.slice(dot)
+  if (!after.startsWith(`${base}-`) || !after.endsWith(extension)) return false
+  const suffix = after.slice(base.length + 1, after.length - extension.length)
+  if (!BLOB_RANDOM_SUFFIX.test(suffix)) return false
+
+  return FILE_IDENTITY_FIELDS.every(
+    (field) => data?.[field] === undefined || data[field] === originalDoc?.[field],
+  )
+}
+
+/**
+ * The file of this request's upload, which the storage plugin keeps in req.context
+ * (`_payloadCloudStorage`) before it clears req.file for its own follow-up save.
+ */
+function getPreservedUpload(req: PayloadRequest): UploadedFile | undefined {
+  const context = req.context as { _payloadCloudStorage?: { file?: UploadedFile } } | undefined
+  return context?._payloadCloudStorage?.file
 }
 
 /**
@@ -114,14 +175,18 @@ function refuse(req: PayloadRequest, file: UploadedFile | undefined, reason: str
 export const rejectUnsafeSvg: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
   if ((operation !== 'create' && operation !== 'update') || !req.file) return args
   const problem = await findSvgUploadProblem(req.file)
-  if (problem) refuse(req, req.file, problem)
+  if (problem) refuse(req, req.file, problem, 'upload check')
   return args
 }
 
 /**
  * Final SVG gate, just before the save. It checks the file bytes again instead of trusting an
- * earlier result (no flags in req.context), and refuses a new SVG that has no file to check,
- * such as one fetched from a web address after the first check ran.
+ * earlier result (no "already checked" flags in req.context), and refuses a new SVG that has no
+ * file to check, such as one fetched from a web address after the first check ran.
+ *
+ * The one save of a new SVG name without a file that it allows is the Blob storage rename (see
+ * isBlobSuffixRename), and only after checking the uploaded bytes again. With Vercel Blob on,
+ * every upload ends with that save; refusing it broke SVG uploads in production on 2026-12-07.
  */
 export const requireCheckedSvg: CollectionBeforeChangeHook = async ({
   data,
@@ -131,7 +196,7 @@ export const requireCheckedSvg: CollectionBeforeChangeHook = async ({
 }) => {
   if (req.file) {
     const problem = await findSvgUploadProblem(req.file)
-    if (problem) refuse(req, req.file, problem)
+    if (problem) refuse(req, req.file, problem, 'final check')
     return data
   }
 
@@ -141,8 +206,16 @@ export const requireCheckedSvg: CollectionBeforeChangeHook = async ({
   const isSvg =
     isSvgOrXmlMimeType(data?.mimeType) ||
     (typeof data?.filename === 'string' && /\.svg$/i.test(data.filename))
-  if (isNewFile && isSvg) refuse(req, undefined, SVG_UPLOAD_FROM_COMPUTER_MESSAGE)
-  return data
+  if (!isNewFile || !isSvg) return data
+
+  const uploaded = getPreservedUpload(req)
+  if (operation === 'update' && uploaded && isBlobSuffixRename({ data, originalDoc, req })) {
+    const problem = await findSvgUploadProblem(uploaded)
+    if (problem) refuse(req, uploaded, problem, 'final check')
+    return data
+  }
+
+  refuse(req, undefined, SVG_UPLOAD_FROM_COMPUTER_MESSAGE, 'final check: SVG without a file')
 }
 
 /**
