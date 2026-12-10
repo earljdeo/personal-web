@@ -235,9 +235,12 @@ describe('API', () => {
     }
 
     afterAll(async () => {
-      for (const id of created) {
-        await payload.delete({ collection: 'testimonials', id, context: context() })
-      }
+      // By query, so entries a test has already deleted are simply skipped.
+      await payload.delete({
+        collection: 'testimonials',
+        where: { id: { in: created } },
+        context: context(),
+      })
     })
 
     it('shows visitors published testimonials only, never drafts or unpublished edits', async () => {
@@ -497,7 +500,11 @@ describe('API', () => {
         isCurrent: true,
         highlights: [{ text: 'An invented highlight.' }],
       }
-      const PDF = Buffer.from('%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n', 'utf8')
+      // The smallest PDF Payload accepts: a header, an xref table and the end marker.
+      const PDF = Buffer.from(
+        '%PDF-1.4\n1 0 obj <</Type /Catalog>> endobj\nxref\n0 2\ntrailer <</Root 1 0 R>>\n%%EOF\n',
+        'utf8',
+      )
 
       /** Saves a published job inside a transaction that is always rolled back; returns the logo errors. */
       const logoErrors = (data: { logo?: number; logoOnDark?: number }) =>
@@ -534,7 +541,11 @@ describe('API', () => {
         // refuses outright (Forbidden), which also means "can't open".
         const visitorCanOpen = () =>
           payload
-            .find({ collection: 'media', where: { id: { equals: logo.id } }, overrideAccess: false })
+            .find({
+              collection: 'media',
+              where: { id: { equals: logo.id } },
+              overrideAccess: false,
+            })
             .then(
               (found) => found.totalDocs === 1,
               (error: unknown) => {

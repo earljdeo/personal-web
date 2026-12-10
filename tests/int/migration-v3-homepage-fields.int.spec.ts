@@ -8,7 +8,7 @@ import * as contactDetails from '@/migrations/20261202_054022_contact_details'
 import * as retireFields from '@/migrations/20261202_163544_retire_site_settings_contact_fields'
 import * as dropColumns from '@/migrations/20261202_164247_drop_retired_site_settings_columns'
 import * as chapterIndex from '@/migrations/20261205_060303_home_chapter_index'
-import * as v3Fields from '@/migrations/pending/20261210_193335_v3_homepage_fields'
+import * as v3Fields from '@/migrations/20261210_193335_v3_homepage_fields'
 import configPromise from '@/payload.config'
 import { MARQUEE_SKILLS } from '@/seed/content'
 import {
