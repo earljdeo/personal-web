@@ -1,5 +1,6 @@
 import type { Field, SelectField, TextField, UploadField } from 'payload'
 
+import { toSafeExternalUrl } from '../lib/format'
 import { CONTENT_ICON_OPTIONS } from '../lib/icons'
 import { RASTER_IMAGE_MIME_TYPES, SVG_MIME_TYPE } from '../lib/media-types'
 
@@ -33,10 +34,18 @@ type ImageFieldOptions = {
   required?: boolean
   width?: string
   /**
-   * Also accept SVG drawings. Only for project logos, which are always shown in an <img>, where
-   * an SVG can't run anything. Every other image field stays PNG, JPEG or WebP.
+   * Also accept SVG drawings. Only for project and job logos, which are always shown in an <img>,
+   * where an SVG can't run anything. Every other image field stays PNG, JPEG or WebP.
    */
   allowSvg?: boolean
+}
+
+/** Optional https:// link check, shared by project and testimonial links. */
+export function validateHttpsUrl(value: string | null | undefined): true | string {
+  if (!value) return true
+  return toSafeExternalUrl(value)?.startsWith('https://')
+    ? true
+    : 'Enter a full https:// address, e.g. https://example.com.'
 }
 
 /** Upload field limited to images from the Media library. */

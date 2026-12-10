@@ -1,7 +1,7 @@
 /** Photo formats every image field accepts. */
 export const RASTER_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
-/** SVG drawings: accepted only for project logos, and only after src/lib/svg-logo-check.ts. */
+/** SVG drawings: accepted only for project and job logos, and only after src/lib/svg-logo-check.ts. */
 export const SVG_MIME_TYPE = 'image/svg+xml'
 
 /** Largest accepted SVG, in bytes. Logos are usually 2 to 60 KB. */

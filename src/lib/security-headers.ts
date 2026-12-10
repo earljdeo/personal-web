@@ -51,7 +51,7 @@ export function buildContentSecurityPolicy(
 }
 
 /**
- * SVG files from the Media library (project logos). Shown in an <img>, an SVG can never run
+ * SVG files from the Media library (project and job logos). Shown in an <img>, an SVG can never run
  * anything; these headers cover someone opening the file's URL directly:
  * - the CSP allows nothing but inline styles, and `sandbox` gives the file an empty, separate
  *   origin with no scripts, forms or pop-ups, and no access to the site's cookies or storage;

@@ -118,6 +118,26 @@ export const SiteSettings = contentGlobal({
                     },
                   ],
                 },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'projects',
+                      type: 'text',
+                      label: 'Projects link',
+                      required: true,
+                      defaultValue: 'Projects',
+                    },
+                    {
+                      name: 'testimonials',
+                      type: 'text',
+                      label: 'Testimonials link',
+                      required: true,
+                      defaultValue: 'Testimonials',
+                      admin: { description: 'Hidden while no testimonial is published.' },
+                    },
+                  ],
+                },
               ],
             },
           ],

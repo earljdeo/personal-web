@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     experiences: Experience;
     projects: Project;
+    testimonials: Testimonial;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -80,6 +81,7 @@ export interface Config {
   collectionsSelect: {
     experiences: ExperiencesSelect<false> | ExperiencesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -96,6 +98,7 @@ export interface Config {
     about: About;
     resume: Resume;
     'experience-section': ExperienceSection;
+    'testimonials-section': TestimonialsSection;
     'contact-section': ContactSection;
     'site-settings': SiteSetting;
   };
@@ -104,6 +107,7 @@ export interface Config {
     about: AboutSelect<false> | AboutSelect<true>;
     resume: ResumeSelect<false> | ResumeSelect<true>;
     'experience-section': ExperienceSectionSelect<false> | ExperienceSectionSelect<true>;
+    'testimonials-section': TestimonialsSectionSelect<false> | TestimonialsSectionSelect<true>;
     'contact-section': ContactSectionSelect<false> | ContactSectionSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
@@ -156,6 +160,18 @@ export interface Experience {
    */
   companyContext?: string | null;
   /**
+   * The company logo for this job, as a PNG with a transparent background or a plain SVG up to 256 KB, trimmed to the artwork. Leave empty to show no logo.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * A light version for the black job slides, as PNG or plain SVG. When set, it is used instead of the logo.
+   */
+  logoOnDark?: (number | null) | Media;
+  /**
+   * Tick when the company name is written in the logo, so it is shown larger and stays readable.
+   */
+  logoIncludesName?: boolean | null;
+  /**
    * e.g. Remote
    */
   location?: string | null;
@@ -187,6 +203,30 @@ export interface Experience {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Photos, logos and your résumé PDF. Allowed: PNG, JPEG, WebP and PDF up to 5 MB, and SVG up to 256 KB for project and job logos only. Each SVG is checked on upload: files with code, links to other websites, embedded pictures or a DOCTYPE line are refused. Visitors can only open files that published content uses.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for people using screen readers, e.g. "Portrait of Deo Co". For a PDF, describe the document.
+   */
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * Cards under "Selected projects". Drag the rows in this list to change the order on the site.
@@ -230,28 +270,31 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Photos, logos and your résumé PDF. Allowed: PNG, JPEG, WebP and PDF, up to 5 MB. Visitors can only open files that published content uses.
+ * Quotes in the testimonials section. Drag the rows in this list to change the order on the site. Only published testimonials are shown; the section hides while none is published.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "testimonials".
  */
-export interface Media {
+export interface Testimonial {
   id: number;
+  _order?: string | null;
   /**
-   * Describe the image for people using screen readers, e.g. "Portrait of Deo Co". For a PDF, describe the document.
+   * Word for word, without quotation marks: the site adds them.
    */
-  alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
+  quote: string;
+  name: string;
+  /**
+   * e.g. Engineering Manager
+   */
+  role: string;
+  company: string;
+  /**
+   * The recommendation on LinkedIn, as a full https:// address. When set, the name links to it.
+   */
+  sourceUrl?: string | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * People who can sign in to this admin panel. Every user here is a full admin.
@@ -314,6 +357,10 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -371,6 +418,9 @@ export interface ExperiencesSelect<T extends boolean = true> {
   role?: T;
   company?: T;
   companyContext?: T;
+  logo?: T;
+  logoOnDark?: T;
+  logoIncludesName?: T;
   location?: T;
   workType?: T;
   startDate?: T;
@@ -399,6 +449,21 @@ export interface ProjectsSelect<T extends boolean = true> {
   logo?: T;
   logoOnDark?: T;
   url?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  _order?: T;
+  quote?: T;
+  name?: T;
+  role?: T;
+  company?: T;
+  sourceUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -737,6 +802,10 @@ export interface Resume {
    */
   mobileLede?: string | null;
   /**
+   * The big moving strip above the skill groups. Type a skill and press Enter to add it; drag tags to reorder. Up to 12. Leave empty to hide the strip.
+   */
+  marqueeSkills?: string[] | null;
+  /**
    * Cards of skills, three per row on desktop. The skill count ("10 skills") is worked out automatically.
    */
   skillGroups?:
@@ -807,6 +876,26 @@ export interface ExperienceSection {
   createdAt?: string | null;
 }
 /**
+ * The heading of the testimonials section. The quotes are edited in "Testimonials". The LinkedIn pill links to Contact section → Contact details → LinkedIn profile URL.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials-section".
+ */
+export interface TestimonialsSection {
+  id: number;
+  /**
+   * The large heading, e.g. "In their words".
+   */
+  title: string;
+  /**
+   * Hidden while Contact details has no LinkedIn profile URL.
+   */
+  linkLabel: string;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero chapter index, the About facts, the mobile menu and the footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -839,9 +928,46 @@ export interface ContactSection {
    */
   timezone?: string | null;
   /**
+   * A time-zone name such as Asia/Manila. The hero and the time-zone line in About me show your local time with it. Leave empty to hide the clock.
+   */
+  clockTimeZone?: string | null;
+  /**
    * e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".
    */
   availability: string;
+  /**
+   * The two stops before yours on the time-zone line, each with a live clock. Your own stop uses the location, time zone, availability and clock time zone above.
+   */
+  clientTimeZones?: {
+    first?: {
+      /**
+       * e.g. US clients
+       */
+      label?: string | null;
+      /**
+       * e.g. America/New_York
+       */
+      timeZone?: string | null;
+      /**
+       * Shown under the clock, e.g. Eastern Time
+       */
+      zoneName?: string | null;
+    };
+    second?: {
+      /**
+       * e.g. US clients
+       */
+      label?: string | null;
+      /**
+       * e.g. America/New_York
+       */
+      timeZone?: string | null;
+      /**
+       * Shown under the clock, e.g. Eastern Time
+       */
+      zoneName?: string | null;
+    };
+  };
   /**
    * Pick which details to show in the Contact section, and in which order. The values come from the fields above.
    */
@@ -907,6 +1033,11 @@ export interface SiteSetting {
     resume: string;
     experiences: string;
     contact: string;
+    projects: string;
+    /**
+     * Hidden while no testimonial is published.
+     */
+    testimonials: string;
   };
   seo?: {
     /**
@@ -1028,6 +1159,7 @@ export interface ResumeSelect<T extends boolean = true> {
   title?: T;
   lede?: T;
   mobileLede?: T;
+  marqueeSkills?: T;
   skillGroups?:
     | T
     | {
@@ -1068,6 +1200,18 @@ export interface ExperienceSectionSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials-section_select".
+ */
+export interface TestimonialsSectionSelect<T extends boolean = true> {
+  title?: T;
+  linkLabel?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-section_select".
  */
 export interface ContactSectionSelect<T extends boolean = true> {
@@ -1077,7 +1221,26 @@ export interface ContactSectionSelect<T extends boolean = true> {
   linkedinUrl?: T;
   location?: T;
   timezone?: T;
+  clockTimeZone?: T;
   availability?: T;
+  clientTimeZones?:
+    | T
+    | {
+        first?:
+          | T
+          | {
+              label?: T;
+              timeZone?: T;
+              zoneName?: T;
+            };
+        second?:
+          | T
+          | {
+              label?: T;
+              timeZone?: T;
+              zoneName?: T;
+            };
+      };
   methods?:
     | T
     | {
@@ -1124,6 +1287,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         resume?: T;
         experiences?: T;
         contact?: T;
+        projects?: T;
+        testimonials?: T;
       };
   seo?:
     | T

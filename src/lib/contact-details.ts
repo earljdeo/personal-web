@@ -15,6 +15,8 @@ export const CONTACT_DETAIL_LIMITS = {
   timezone: 20,
   availability: 60,
   label: 30,
+  /** A client stop's zone name on the time-zone line, e.g. "Central European Time". */
+  zoneName: 40,
 } as const
 
 export const EMAIL_MESSAGE = 'Enter a plain email address, such as name@example.com.'

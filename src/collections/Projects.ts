@@ -1,12 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../access'
-import { imageField } from '../fields/shared'
+import { imageField, validateHttpsUrl } from '../fields/shared'
 import {
   revalidateAfterCollectionChange,
   revalidateAfterCollectionDelete,
 } from '../hooks/revalidate-site'
-import { toSafeExternalUrl } from '../lib/format'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -89,12 +88,7 @@ export const Projects: CollectionConfig = {
         description:
           'A public page about the project (https://…). When set, the whole card becomes a link.',
       },
-      validate: (value: string | null | undefined) => {
-        if (!value) return true
-        return toSafeExternalUrl(value)?.startsWith('https://')
-          ? true
-          : 'Enter a full https:// address, e.g. https://example.com.'
-      },
+      validate: validateHttpsUrl,
     },
   ],
 }

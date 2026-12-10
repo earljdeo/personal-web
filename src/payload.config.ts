@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url'
 import { Experiences } from './collections/Experiences'
 import { MEDIA_MAX_FILE_SIZE, Media } from './collections/Media'
 import { Projects } from './collections/Projects'
+import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { About } from './globals/About'
 import { ContactSection } from './globals/ContactSection'
@@ -14,6 +15,7 @@ import { ExperienceSection } from './globals/ExperienceSection'
 import { Home } from './globals/Home'
 import { Resume } from './globals/Resume'
 import { SiteSettings } from './globals/SiteSettings'
+import { TestimonialsSection } from './globals/TestimonialsSection'
 import { emailAdapter } from './lib/email'
 import { requireEnv, resolveDatabaseUrl } from './lib/env'
 import { mediaStoragePlugin } from './lib/media-storage'
@@ -31,8 +33,16 @@ export default buildConfig({
       titleSuffix: ' · Website admin',
     },
   },
-  collections: [Experiences, Projects, Media, Users],
-  globals: [Home, About, Resume, ExperienceSection, ContactSection, SiteSettings],
+  collections: [Experiences, Projects, Testimonials, Media, Users],
+  globals: [
+    Home,
+    About,
+    Resume,
+    ExperienceSection,
+    TestimonialsSection,
+    ContactSection,
+    SiteSettings,
+  ],
   editor: lexicalEditor(),
   // Fail fast with a clear message instead of starting Payload with an empty secret or
   // connection string. Only the CMS routes (/admin, /api) and the CLI load this config.

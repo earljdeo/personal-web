@@ -59,6 +59,7 @@ export function buildFallbackDocs(): ContentDocs {
     resume: content.resume,
     experienceSection: content.experienceSection,
     contactSection: content.contactSection,
+    testimonialsSection: content.testimonialsSection,
     experiences: content.experiences.map((doc, i) => ({
       ...doc,
       id: i + 1,
@@ -71,5 +72,7 @@ export function buildFallbackDocs(): ContentDocs {
       createdAt: now,
       updatedAt: now,
     })),
+    // The seed has no testimonials (they are other people's words), so the section stays hidden.
+    testimonials: [],
   }
 }
