@@ -1,15 +1,13 @@
-// Figures inside running text (figure-text.tsx): Inter 600 in the primary text colour, with
-// tabular numerals. They inherit the size and line height of the sentence around them.
+// Figures inside running text (figure-text.tsx): a heavier weight in the band's text colour,
+// with tabular numerals. They inherit the size and line height of the sentence around them.
 
 .figure-text-value {
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--color-text-primary);
+  font-weight: 650;
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
-// Inside a display-type line: same face and weight as the line, only the colour and numerals.
+// Inside a display-type line: same face and weight as the line, only the numerals.
 .figure-text-value--keep-weight {
-  font-family: inherit;
   font-weight: inherit;
 }

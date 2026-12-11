@@ -121,7 +121,7 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
             {copy.successBody ? <p className="contact-success-body">{copy.successBody}</p> : null}
           </div>
         </div>
-        <Button variant="secondary" isFullWidth onClick={onReset}>
+        <Button size="lg" isFullWidthOnMobile onClick={onReset}>
           {copy.sendAnotherLabel}
         </Button>
       </div>
@@ -145,37 +145,35 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
         </div>
       ) : null}
 
-      <div className="contact-field-row row row-cols-1 row-cols-md-2 g-5 g-md-4">
-        <Field
-          label={copy.nameLabel}
-          htmlFor={`${idPrefix}-name`}
-          error={errors.name}
-          errorId={`${idPrefix}-name-error`}
-        >
-          <input
-            {...fieldProps('name')}
-            type="text"
-            autoComplete="name"
-            placeholder={copy.namePlaceholder}
-            maxLength={100}
-          />
-        </Field>
-        <Field
-          label={copy.emailLabel}
-          htmlFor={`${idPrefix}-email`}
-          error={errors.email}
-          errorId={`${idPrefix}-email-error`}
-        >
-          <input
-            {...fieldProps('email')}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder={copy.emailPlaceholder}
-            maxLength={254}
-          />
-        </Field>
-      </div>
+      <Field
+        label={copy.nameLabel}
+        htmlFor={`${idPrefix}-name`}
+        error={errors.name}
+        errorId={`${idPrefix}-name-error`}
+      >
+        <input
+          {...fieldProps('name')}
+          type="text"
+          autoComplete="name"
+          placeholder={copy.namePlaceholder}
+          maxLength={100}
+        />
+      </Field>
+      <Field
+        label={copy.emailLabel}
+        htmlFor={`${idPrefix}-email`}
+        error={errors.email}
+        errorId={`${idPrefix}-email-error`}
+      >
+        <input
+          {...fieldProps('email')}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder={copy.emailPlaceholder}
+          maxLength={254}
+        />
+      </Field>
 
       <Field
         label={copy.messageLabel}
@@ -207,7 +205,9 @@ function ContactFormInner({ copy, onReset }: Props & { onReset: () => void }) {
         {copy.privacyNote ? <p className="contact-privacy">{copy.privacyNote}</p> : null}
         <Button
           type="submit"
-          icon="send"
+          variant="sun"
+          size="lg"
+          icon="arrow-up-right"
           disabled={isPending}
           isFullWidthOnMobile
           className="contact-submit"

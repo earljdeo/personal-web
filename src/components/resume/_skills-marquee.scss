@@ -1,0 +1,94 @@
+// The moving strip of featured skills (skills-marquee.tsx). Native CSS motion: it loops while
+// motion is allowed, pauses on hover or with the Pause button, and becomes a still, wrapped list
+// with reduced motion.
+@use '../../styles/mixins' as *;
+
+.skills-marquee {
+  position: relative;
+  margin-block: clamp(56px, 7vw, 104px);
+  padding-block: clamp(14px, 1.6vw, 24px);
+  border-block: 1px solid var(--rule-dark);
+}
+
+.skills-marquee-rail {
+  display: flex;
+  overflow: clip;
+}
+
+.skills-marquee-track {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding-inline: var(--gutter);
+}
+
+.skills-marquee-track--copy,
+.skills-marquee-toggle {
+  display: none;
+}
+
+.skills-marquee-item {
+  @include display-type(clamp(44px, 6.4vw, 96px), 0.9);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  // The separator: a middle dot, larger than the font's own and sized with the strip text.
+  &::after {
+    content: '';
+    flex: none;
+    width: 0.15em;
+    height: 0.15em;
+    margin-inline: 0.32em;
+    border-radius: 50%;
+    background-color: var(--sun);
+  }
+
+  // In the still list the last skill has no dot; in the loop it separates the two copies.
+  &:last-child::after {
+    display: none;
+  }
+}
+
+@include motion-ok {
+  .skills-marquee-track {
+    flex: none;
+    flex-wrap: nowrap;
+    padding-inline: 0;
+    animation: skills-marquee-scroll 70s linear infinite;
+  }
+
+  .skills-marquee-track--copy {
+    display: flex;
+  }
+
+  .skills-marquee-item {
+    font-size: clamp(76px, 12.6vw, 200px);
+
+    &:last-child::after {
+      display: block;
+    }
+  }
+
+  .skills-marquee:hover .skills-marquee-track,
+  .skills-marquee.is-paused .skills-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .skills-marquee-toggle {
+    --bs-btn-bg: var(--bg);
+
+    position: absolute;
+    right: var(--gutter);
+    bottom: -17px;
+    display: inline-flex;
+  }
+}
+
+@keyframes skills-marquee-scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}

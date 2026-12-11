@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent } from 'react'
 
-import { Icon } from '@/components/icons/icon'
-import { Brand } from '@/components/ui/brand'
 import { ButtonLink } from '@/components/ui/button'
-import { TextLink } from '@/components/ui/text-link'
-import { CONTACT_FORM_ID } from '@/lib/anchors'
 import type { SectionId } from '@/lib/content-types'
 
 import { scrollToTarget } from './scroll-to-target'
@@ -15,27 +11,18 @@ import type { SiteHeaderProps } from './site-header'
 type Props = SiteHeaderProps & {
   id: string
   activeId: SectionId
-  /** returnFocus: true when closed with Esc or X (focus goes back to the menu button). */
+  /** returnFocus: true when closed with Esc or Close (focus goes back to the Menu pill). */
   onClose: (returnFocus: boolean) => void
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
- * Full-screen menu dialog for phones and tablets: the numbered section links, then the email,
- * LinkedIn and three equal outlined pills (the résumé, "See the work", "Send a message").
+ * The full-screen menu dialog for phones and tablets, on the ink band: the sections in large
+ * display type, then the résumé. Focus stays inside it; Esc and Close return focus to the Menu
+ * pill.
  */
-export function MobileMenu({
-  id,
-  nav,
-  monogram,
-  displayName,
-  email,
-  linkedin,
-  doors,
-  activeId,
-  onClose,
-}: Props) {
+export function MobileMenu({ id, nav, resume, activeId, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
 
@@ -101,19 +88,17 @@ export function MobileMenu({
       aria-label="Menu"
     >
       <div className="site-header-menu-top">
-        <Brand monogram={monogram} name={displayName} onClick={() => onClose(false)} />
         <button
           type="button"
-          className="site-header-icon-button"
+          className="btn btn-pill"
           aria-label="Close menu"
           onClick={() => onClose(true)}
         >
-          <Icon name="x" size={22} />
+          Close
         </button>
       </div>
 
-      <nav aria-label="Menu" className="site-header-menu-nav">
-        <p className="site-header-menu-label">Menu</p>
+      <nav aria-label="Menu">
         <ul className="site-header-menu-links list-unstyled">
           {nav.map((item, index) => {
             const isActive = item.id === activeId
@@ -126,10 +111,7 @@ export function MobileMenu({
                   aria-current={isActive ? 'true' : undefined}
                   onClick={(event) => jumpTo(event, item.id)}
                 >
-                  {/* Home has no number; the empty column keeps the names aligned. */}
-                  <span className="site-header-menu-index">{item.index}</span>
-                  <span className="site-header-menu-text">{item.label}</span>
-                  <span className="site-header-menu-dot" aria-hidden="true" />
+                  {item.label}
                 </a>
               </li>
             )
@@ -137,58 +119,17 @@ export function MobileMenu({
         </ul>
       </nav>
 
-      <div className="site-header-menu-contact">
-        <p className="site-header-menu-label">Get in touch</p>
-        {email ? (
-          <a href={`mailto:${email}`} className="site-header-menu-email">
-            {email}
-          </a>
-        ) : null}
-        {linkedin ? (
-          <TextLink
-            href={linkedin.url}
-            icon="arrow-up-right"
-            className="site-header-menu-linkedin"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn<span className="visually-hidden"> (opens in a new tab)</span>
-          </TextLink>
-        ) : null}
-
-        {/* Three equal actions, none filled. */}
-        <div className="site-header-menu-actions">
-          {doors.resume ? (
-            <ButtonLink
-              href={doors.resume.href}
-              download
-              variant="secondary"
-              icon="download"
-              isFullWidth
-            >
-              {doors.resume.label}
-            </ButtonLink>
-          ) : null}
-          <ButtonLink
-            href={doors.work.href}
-            variant="secondary"
-            icon="arrow-right"
-            isFullWidth
-            onClick={(event) => jumpTo(event, 'experiences')}
-          >
-            {doors.work.label}
-          </ButtonLink>
-          <ButtonLink
-            href={doors.message.href}
-            variant="secondary"
-            icon="mail"
-            isFullWidth
-            onClick={(event) => jumpTo(event, CONTACT_FORM_ID)}
-          >
-            {doors.message.label}
-          </ButtonLink>
-        </div>
-      </div>
+      {resume ? (
+        <ButtonLink
+          href={resume.url}
+          download
+          size="lg"
+          icon="arrow-down"
+          className="site-header-menu-resume"
+        >
+          {resume.label}
+        </ButtonLink>
+      ) : null}
     </div>
   )
 }

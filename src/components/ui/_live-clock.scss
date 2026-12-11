@@ -1,0 +1,9 @@
+// A live clock (live-clock.tsx): tabular figures, so the width never changes as it ticks.
+.live-clock {
+  font-variant-numeric: tabular-nums;
+
+  // Before the browser knows the time: the placeholder holds the space, unseen.
+  &.is-pending {
+    visibility: hidden;
+  }
+}

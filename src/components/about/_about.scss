@@ -1,272 +1,285 @@
+// About me (about.tsx and about-statement.tsx), on the paper band. The time-zone line has its own
+// partial (_time-zone-line.scss).
 @use '../../styles/mixins' as *;
 
-// About Me: the profile card beside the summary (the intro), then the info cards and the
-// fun-fact tiles full width below. Used by about.tsx.
+// ---------- The statement ----------
 
-.about-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
+.about-intro {
+  @include page-grid(32px);
+}
 
-  @include respond-above(lg) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--space-20);
+.about-label {
+  @include caps-label(13px);
+  grid-column: 1 / 4;
+  padding-top: 0.9em;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+    padding-top: 0;
   }
 }
 
-// ---------- Profile card ----------
-
-.about-profile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  @include surface-card(var(--radius-xl));
-
-  @include respond-above(lg) {
-    flex: none;
-    width: 400px;
-    gap: var(--space-6);
-    padding: var(--space-8);
-  }
+.about-statements {
+  display: contents;
 }
 
-.about-identity {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+.about-statement {
+  grid-column: 4 / 13;
+  max-width: 25em;
+  font-size: clamp(26px, 3.1vw, 46px);
+  line-height: 1.32;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
 
-  @include respond-above(lg) {
-    gap: var(--space-5);
-  }
-}
-
-.about-avatar {
-  position: relative;
-  flex: none;
-  width: 96px;
-  height: 96px;
-  overflow: hidden;
-  border-radius: 50%;
-  background-color: var(--color-bg-surface-raised);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  & + & {
+    grid-column: 6 / 13;
   }
 
-  // 2px border drawn inside the circle (§3.8).
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 2px var(--color-border-default);
-  }
-}
-
-.about-identity-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.about-profile-name {
-  @include type(h4);
-}
-
-.about-profile-subtitle {
-  @include type(body-s);
-  color: var(--color-text-secondary);
-}
-
-.about-facts {
-  margin: 0;
-}
-
-// Facts marked "hide on mobile" also have Bootstrap's `d-none d-lg-flex`.
-.about-fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border-subtle);
-
-  @include respond-above(lg) {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-}
-
-.about-fact-key {
-  flex: none;
-  color: var(--color-text-muted);
-  @include type(label-mono);
-}
-
-.about-fact-value {
-  margin: 0;
-  @include type(body-s);
-  color: var(--color-text-primary);
-
-  @include respond-above(lg) {
-    text-align: right;
-  }
-}
-
-// ---------- Content column: summary and industries ----------
-
-.about-content {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-10);
-  min-width: 0;
-}
-
-.about-summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.about-lead {
-  @include type(h4);
-  color: var(--color-text-primary);
-}
-
-.about-summary-body {
-  @include type(body-m);
-  color: var(--color-text-secondary);
-
-  @include respond-above(lg) {
-    @include type(body-l);
-  }
-}
-
-.about-industries {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.about-industries-label {
-  color: var(--color-text-muted);
-  @include type(label-mono);
-}
-
-// ---------- Info cards (full width below the intro) ----------
-
-// Also has Bootstrap's `list-unstyled`.
-.about-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-
-  @include respond-above(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.about-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
-  @include surface-card;
-}
-
-// The icon tile beside the title.
-.about-card-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.about-card-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  color: var(--color-text-accent);
-  background-color: var(--color-bg-accent-subtle);
-}
-
-.about-card-title {
-  @include type(h4);
-}
-
-.about-card-body {
-  @include type(body-s);
-  color: var(--color-text-secondary);
-  white-space: pre-line;
-}
-
-// ---------- Fun facts ----------
-
-.about-fun-facts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.about-fun-facts-title {
-  @include type(h3);
-}
-
-// Also has Bootstrap's `list-unstyled`.
-.about-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-
-  // As many 150px-or-wider tiles per line as fit (four across with four tiles).
-  @include respond-above(md) {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--space-4);
-  }
-}
-
-.about-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-3);
-  @include surface-card;
-  text-align: center;
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
-
-  &:hover {
-    border-color: var(--color-accent-default);
-
-    @include motion-ok {
-      transform: translateY(-2px);
+  @include respond-below(lg) {
+    &,
+    & + & {
+      grid-column: 1 / -1;
     }
   }
 }
 
-.about-tile-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-lg);
-  color: var(--color-accent-default);
-  background-color: var(--color-bg-accent-subtle);
+.about-chip {
+  display: inline-block;
+  padding: 0.04em 0.42em 0.08em;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
-.about-tile-label {
-  @include type(label-nav);
-  color: var(--color-text-primary);
+.about-chip--accent {
+  border-color: var(--sun);
+  background-color: var(--sun);
+}
+
+// A chip and the punctuation right after it stay on one line.
+.about-chip-group {
+  white-space: nowrap;
+}
+
+// ---------- The full name ----------
+
+.about-name {
+  @include page-grid;
+  align-items: end;
+}
+
+.about-name-title {
+  @include display-type(clamp(64px, 12.4vw, 200px));
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+
+.about-name-lede {
+  grid-row: 1;
+  grid-column: 9 / 13;
+  align-self: end;
+  padding-bottom: 0.3em;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.45;
+  color: var(--ink-soft);
+
+  @include respond-below(lg) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+
+// ---------- Profile and summary ----------
+
+.about-grid {
+  @include page-grid(48px);
+  margin-top: clamp(56px, 7vw, 104px);
+  padding-top: 32px;
+  border-top: 1px solid var(--ink);
+}
+
+.about-profile {
+  grid-column: 1 / 5;
+
+  @include respond-below(lg) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  @include respond-below(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.about-avatar {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+
+  @include respond-below(lg) {
+    margin-bottom: 0;
+  }
+}
+
+.about-fact {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--rule-light);
+
+  @include respond-below(md) {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}
+
+.about-fact-key {
+  @include caps-label(12px, 1.6);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.about-fact-value {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about-summary {
+  grid-column: 6 / 13;
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+  }
+}
+
+.about-summary-lead {
+  max-width: 30em;
+  margin-bottom: 20px;
+  font-size: clamp(21px, 1.9vw, 28px);
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+}
+
+.about-summary-body {
+  max-width: 40em;
+  color: var(--ink-soft);
+}
+
+.about-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px var(--grid-gap);
+  margin-top: 56px;
+
+  @include respond-below(md) {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+}
+
+.about-column {
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about-column-title {
+  @include caps-label(13px);
+  margin-bottom: 14px;
+}
+
+.about-industries {
+  @include display-type(clamp(24px, 2vw, 30px), 1.05, 800, 0.01em);
+}
+
+.about-industries-slash {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.about-awards {
+  margin-top: 14px;
+
+  li {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+}
+
+// ---------- Offline interests ----------
+
+.about-offline {
+  @include page-grid;
+  align-items: center;
+  margin-top: clamp(80px, 10vw, 150px);
+}
+
+.about-offline-title {
+  @include display-type(clamp(30px, 2.8vw, 42px), 0.95, 800, 0);
+  grid-column: 1 / 5;
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+  }
+}
+
+.about-offline-list {
+  display: grid;
+  grid-column: 5 / 13;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  column-gap: var(--grid-gap);
+  border-block: 1px solid var(--ink);
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+  }
+
+  @include respond-below(md) {
+    grid-template-columns: 1fr 1fr;
+    justify-content: stretch;
+  }
+}
+
+.about-offline-item {
+  @include display-type(clamp(26px, 2.6vw, 40px), 1, 800, 0);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 22px;
+
+  svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  // Every row after the first gets a rule above it.
+  @include respond-above(md) {
+    &:nth-child(n + 5) {
+      border-top: 1px solid var(--rule-light);
+    }
+  }
+
+  @include respond-below(md) {
+    padding-block: 18px;
+    font-size: 26px;
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--rule-light);
+    }
+  }
 }

@@ -1,27 +1,26 @@
 import type { ReactNode } from 'react'
 
-import type { SectionHeading as SectionHeadingData, SectionId } from '@/lib/content-types'
-
-import { SectionHeading } from './section-heading'
+import type { SectionId } from '@/lib/content-types'
 
 type Props = {
   id: Exclude<SectionId, 'home'>
-  heading: SectionHeadingData
-  /** Emphasizes the figures in the heading's intro. */
-  emphasizeFigures?: boolean
+  /** The band colour: ink or paper. Pills, rules and focus rings inside follow it. */
+  band: 'dark' | 'light'
+  /** id of the section's heading. */
+  labelledBy: string
+  className?: string
   children: ReactNode
 }
 
-/** A page section after the hero: top divider, padding, heading and body (design handoff §1.4). */
-export function PageSection({ id, heading, emphasizeFigures, children }: Props) {
-  const titleId = `${id}-title`
-
+/** A full-width band of the page after the hero. Each section lays out its own content. */
+export function PageSection({ id, band, labelledBy, className, children }: Props) {
   return (
-    <section id={id} className="page-section" aria-labelledby={titleId}>
-      <div className="page-section-inner">
-        <SectionHeading heading={heading} titleId={titleId} emphasizeFigures={emphasizeFigures} />
-        {children}
-      </div>
+    <section
+      id={id}
+      className={['page-section', `page-section--${band}`, className].filter(Boolean).join(' ')}
+      aria-labelledby={labelledBy}
+    >
+      {children}
     </section>
   )
 }

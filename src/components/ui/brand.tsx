@@ -1,17 +1,16 @@
 type Props = {
   monogram: string
   name: string
+  /** The menu's Home label, spoken after the name: "Deo Co, Home". */
+  homeLabel: string
   onClick?: () => void
 }
 
-/** "DC" mark plus the display name; links back to the top (design handoff §3.3, §7.5). */
-export function Brand({ monogram, name, onClick }: Props) {
+/** The "DC" pill: links back to the top. Its letters are decorative; the link says whose site. */
+export function Brand({ monogram, name, homeLabel, onClick }: Props) {
   return (
-    <a href="#home" className="brand" onClick={onClick}>
-      <span className="brand-mark" aria-hidden="true">
-        {monogram}
-      </span>
-      <span className="brand-name">{name}</span>
+    <a href="#home" className="btn btn-pill brand" aria-label={`${name}, ${homeLabel}`} onClick={onClick}>
+      <span aria-hidden="true">{monogram}</span>
     </a>
   )
 }

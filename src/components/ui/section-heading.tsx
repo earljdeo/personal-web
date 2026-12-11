@@ -1,42 +1,68 @@
-import type { SectionHeading as SectionHeadingData } from '@/lib/content-types'
+import { Fragment, type CSSProperties } from 'react'
 
 import { FigureText } from './figure-text'
 
 type Props = {
-  heading: SectionHeadingData
-  /** id of the h2, used by the section's aria-labelledby. */
-  titleId: string
-  /** Emphasizes the figures in the intro ("9+ years"). */
+  text: string
+  id?: string
+  level?: 'h2' | 'h3'
+  /** Sets the size: each section's display style. */
+  className?: string
+}
+
+/**
+ * A display heading whose words rise into view one after another as it scrolls in (CSS only,
+ * see _section-heading.scss). Each word is its own clipped span; the text still reads as one
+ * heading, and nothing is hidden when motion is off or scroll timelines are missing.
+ *
+ * Focusable without a ring, so a same-page jump can move focus here (scrollToTarget).
+ */
+export function SectionHeading({ text, id, level: Tag = 'h2', className }: Props) {
+  const words = text.split(/\s+/).filter(Boolean)
+
+  return (
+    <Tag
+      id={id}
+      className={['section-heading', className].filter(Boolean).join(' ')}
+      tabIndex={-1}
+    >
+      {words.map((word, index) => (
+        <Fragment key={index}>
+          {index > 0 ? ' ' : null}
+          <span className="section-heading-word">
+            <span style={{ '--i': index } as CSSProperties}>{word}</span>
+          </span>
+        </Fragment>
+      ))}
+    </Tag>
+  )
+}
+
+type LedeProps = {
+  heading: { lede: string | null; mobileLede: string | null }
+  className: string
+  /** Emphasizes the figures ("9+ years"). */
   emphasizeFigures?: boolean
 }
 
 /**
- * The h2 with its chapter number beside the title, then the optional intro. Nothing sits above
- * the heading. The number is spoken with the section name: "Chapter 02, Resume: Skills & toolkit".
+ * A section's intro under its heading. With a separate phone intro (the CMS's "Intro on phones"),
+ * the main one shows from desktop width only.
  */
-export function SectionHeading({ heading, titleId, emphasizeFigures = false }: Props) {
+export function SectionLede({ heading, className, emphasizeFigures = false }: LedeProps) {
   const hasMobileLede = Boolean(heading.mobileLede && heading.mobileLede !== heading.lede)
-  const lede = (text: string) => (emphasizeFigures ? <FigureText text={text} /> : text)
+  const text = (value: string) => (emphasizeFigures ? <FigureText text={value} /> : value)
 
   return (
-    <header className="section-heading">
-      <h2 id={titleId} className="section-heading-title" tabIndex={-1}>
-        <span className="section-heading-number">
-          <span className="visually-hidden">Chapter </span>
-          {heading.index}
-          <span className="visually-hidden">, {heading.name}: </span>
-        </span>
-        <span className="section-heading-text">{heading.title}</span>
-      </h2>
+    <>
       {heading.lede ? (
-        // With a separate phone intro, this one shows from desktop width only.
-        <p className={`section-heading-lede${hasMobileLede ? ' d-none d-lg-block' : ''}`}>
-          {lede(heading.lede)}
+        <p className={hasMobileLede ? `${className} d-none d-lg-block` : className}>
+          {text(heading.lede)}
         </p>
       ) : null}
       {hasMobileLede && heading.mobileLede ? (
-        <p className="section-heading-lede d-lg-none">{lede(heading.mobileLede)}</p>
+        <p className={`${className} d-lg-none`}>{text(heading.mobileLede)}</p>
       ) : null}
-    </header>
+    </>
   )
 }

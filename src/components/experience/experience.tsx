@@ -1,119 +1,100 @@
 import { FigureText } from '@/components/ui/figure-text'
+import { LogoImage } from '@/components/ui/logo-image'
 import { PageSection } from '@/components/ui/page-section'
-import { TagList } from '@/components/ui/tag-list'
-import type { ProjectCardData, SiteContent, TimelineEntry } from '@/lib/content-types'
+import { SectionHeading, SectionLede } from '@/components/ui/section-heading'
+import type { ExperienceSlideData, SiteContent } from '@/lib/content-types'
+
+/** Highlights shown before "N more". */
+const VISIBLE_HIGHLIGHTS = 3
 
 type Props = { experience: SiteContent['experience'] }
 
-/** Experiences: the timeline and the selected projects. Figures in the intro and highlights are emphasized. */
+/**
+ * Experiences, on the ink band: the heading, then one full-screen slide per job. Where a whole
+ * slide fits on screen, each slide pins and the next one slides over it (CSS only).
+ */
 export function Experience({ experience }: Props) {
-  return (
-    <PageSection id="experiences" heading={experience.heading} emphasizeFigures>
-      {experience.entries.length > 0 ? (
-        <ol className="experience-timeline list-unstyled">
-          {experience.entries.map((entry) => (
-            <TimelineItem key={entry.id} entry={entry} />
-          ))}
-        </ol>
-      ) : null}
+  const { heading } = experience
 
-      {experience.projects.length > 0 ? (
-        <div className="experience-projects">
-          <div className="experience-projects-header">
-            <h3 className="experience-projects-title">{experience.projectsTitle}</h3>
-            {experience.projectsNote ? (
-              <p className="experience-projects-note">{experience.projectsNote}</p>
-            ) : null}
-          </div>
-          <ul className="experience-project-grid list-unstyled">
-            {experience.projects.map((project) => (
-              <li key={project.id} className="experience-project-item">
-                <ProjectCard project={project} />
-              </li>
-            ))}
-          </ul>
+  return (
+    <PageSection id="experiences" band="dark" labelledBy="experiences-title" className="experience">
+      <div className="page-section-wrap experience-head">
+        <SectionHeading id="experiences-title" text={heading.title} className="experience-title" />
+        <SectionLede heading={heading} className="experience-lede" emphasizeFigures />
+      </div>
+
+      {experience.entries.length > 0 ? (
+        <div className="experience-slides">
+          {experience.entries.map((entry) => (
+            <ExperienceSlide key={entry.id} entry={entry} />
+          ))}
         </div>
       ) : null}
     </PageSection>
   )
 }
 
-function TimelineItem({ entry }: { entry: TimelineEntry }) {
+function Highlights({ items, className }: { items: string[]; className?: string }) {
   return (
-    <li className={entry.isCurrent ? 'experience-item is-current' : 'experience-item'}>
-      <div className="experience-meta">
-        <p className="experience-date">{entry.dateRange}</p>
-        {entry.meta ? <p className="experience-meta-line">{entry.meta}</p> : null}
-      </div>
-      <div className="experience-rail" aria-hidden="true">
-        <span className="experience-rail-dot" />
-        <span className="experience-rail-line" />
-      </div>
-      <div className="experience-item-content">
-        <p className="experience-date d-md-none">{entry.dateRange}</p>
-        <h3 className="experience-role">{entry.role}</h3>
-        {entry.companyLine ? <p className="experience-company">{entry.companyLine}</p> : null}
-        {entry.meta ? <p className="experience-meta-mobile d-md-none">{entry.meta}</p> : null}
-        {entry.highlights.length > 0 ? (
-          <ul className="experience-highlights">
-            {entry.highlights.map((highlight, index) => (
-              <li key={index}>
-                <FigureText text={highlight} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </li>
+    <ul className={['experience-highlights list-unstyled', className].filter(Boolean).join(' ')}>
+      {items.map((highlight, index) => (
+        <li key={index}>
+          <FigureText text={highlight} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
-function ProjectCard({ project }: { project: ProjectCardData }) {
-  const content = (
-    <>
-      {project.logo ? (
-        <div className="experience-card-top">
-          {/* Logos are small pre-sized PNGs (64px tall) or SVGs; a plain img keeps their natural */}
-          {/* width. An SVG inside an img can never run scripts: never inline a logo's markup. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={project.logo.url}
-            alt={project.logo.alt}
-            width={project.logo.width ?? undefined}
-            height={project.logo.height ?? undefined}
-            className="experience-card-logo"
-            loading="lazy"
-            decoding="async"
-          />
+function ExperienceSlide({ entry }: { entry: ExperienceSlideData }) {
+  const titleId = `job-${entry.id}`
+  const visible = entry.highlights.slice(0, VISIBLE_HIGHLIGHTS)
+  const more = entry.highlights.slice(VISIBLE_HIGHLIGHTS)
+
+  return (
+    <article className="experience-slide" aria-labelledby={titleId}>
+      <div className="experience-slide-top">
+        <p className="experience-slide-when">
+          <span className="experience-slide-years">{entry.dateRange}</span>
+          {entry.meta ? <span className="experience-slide-mode">{entry.meta}</span> : null}
+        </p>
+        <div className="experience-slide-org">
+          <p className="experience-slide-company">{entry.company}</p>
+          {entry.companyContext ? (
+            <p className="experience-slide-context">{entry.companyContext}</p>
+          ) : null}
         </div>
-      ) : null}
-      {/* The meta line sits under the title; nothing sits above a heading. */}
-      <div className="experience-card-heading">
-        <h4 className="experience-card-title">{project.title}</h4>
-        {project.kicker ? <p className="experience-card-meta">{project.kicker}</p> : null}
       </div>
-      <p className="experience-card-description">{project.description}</p>
-      {project.stack.length > 0 ? (
-        <>
-          <hr className="experience-card-divider" />
-          <TagList tags={project.stack} label={`${project.title} tech stack`} />
-        </>
-      ) : null}
-    </>
+
+      <div className="experience-slide-middle">
+        {/* The same slot on every slide; the company is named above, so the logo is not read. */}
+        <div className="experience-slide-logo">
+          {entry.logo ? (
+            <LogoImage
+              logo={entry.logo}
+              alt=""
+              className={
+                entry.logoIncludesName
+                  ? 'experience-slide-logo-image experience-slide-logo-image--with-name'
+                  : 'experience-slide-logo-image'
+              }
+            />
+          ) : null}
+        </div>
+        {visible.length > 0 ? <Highlights items={visible} /> : null}
+        {more.length > 0 ? (
+          <details className="experience-more">
+            {/* A summary is the details' own toggle: styled as a pill, it stays a summary. */}
+            <summary className="btn btn-pill btn-sm experience-more-toggle">
+              <span className="experience-more-open">{more.length} more</span>
+              <span className="experience-more-close">Show less</span>
+            </summary>
+            <Highlights items={more} className="experience-highlights--more" />
+          </details>
+        ) : null}
+      </div>
+
+      <SectionHeading id={titleId} text={entry.role} level="h3" className="experience-slide-title" />
+    </article>
   )
-
-  if (project.url) {
-    return (
-      <a
-        href={project.url}
-        className="experience-card experience-card--link"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {content}
-      </a>
-    )
-  }
-
-  return <article className="experience-card">{content}</article>
 }

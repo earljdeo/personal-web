@@ -1,259 +1,154 @@
+// The fixed pill bar (site-header.tsx) and the phone menu (mobile-menu.tsx). The pills take the
+// colours of the band under them (`is-on-light`, `is-on-hero`, set by use-header-band.ts).
 @use '../../styles/mixins' as *;
 
-// Design handoff §3.2–3.4 and §1.2. Desktop bar from 1024px; hamburger below (tablet included).
-// The full-screen menu (mobile-menu.tsx) is part of the header: `site-header-menu-*`.
-
 .site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  --fg: var(--paper);
+  --bg: var(--ink);
+  --fg-soft: var(--paper-soft);
+  --focus: var(--sun);
 
-  @include respond-above(lg) {
-    // The transparent wrapper (24px above the bar) must not block clicks on the page below it.
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  padding: 20px var(--gutter);
+  pointer-events: none;
+
+  // A band-coloured fade behind the pill row, so text scrolling underneath never runs between the
+  // pills. Off on the hero, whose black belongs to the photo.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -24px;
+    z-index: -1;
+    background: linear-gradient(var(--bg) 58%, transparent);
     pointer-events: none;
+
+    @include motion-ok {
+      transition: opacity 0.3s;
+    }
+  }
+
+  @include respond-below(md) {
+    padding-block: 14px;
   }
 }
 
-// ---------- Desktop ----------
+.site-header.is-on-hero {
+  --bg: var(--hero-black);
 
-.site-header-desktop {
-  display: none;
-
-  @include respond-above(lg) {
-    @include container;
-    display: block;
-    padding-top: var(--space-6);
+  &::before {
+    opacity: 0;
   }
+}
+
+.site-header.is-on-light {
+  --fg: var(--ink);
+  --bg: var(--paper);
+  --fg-soft: var(--ink-soft);
+  --focus: var(--ink);
 }
 
 .site-header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  height: 64px;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-full);
-  background-color: var(--surface-nav-desktop);
-  backdrop-filter: blur(var(--blur-nav));
+  gap: 8px;
   pointer-events: auto;
-
-  @supports not (backdrop-filter: blur(1px)) {
-    background-color: var(--color-bg-surface);
-  }
 }
 
-// Also has Bootstrap's `list-unstyled`.
-.site-header-links {
+.site-header-links,
+.site-header-end {
   display: flex;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 6px;
+  margin: 0;
 }
 
-.site-header-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  @include type(label-nav);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+// Every pill in the bar sits on the band's colour, so the fade never shows through it.
+.site-header-bar :is(a, button) {
+  --bs-btn-bg: var(--bg);
+}
 
-  &:hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-hover);
+// Contact: filled with the band's text colour. Scoped like the rule above, which it must beat.
+.site-header-bar .site-header-link--contact {
+  --bs-btn-color: var(--bg);
+  --bs-btn-bg: var(--fg);
+}
+
+// The section on screen: sun, with a dot. Beats both rules above (same weight, later).
+.site-header-bar .site-header-link.is-active {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--sun);
+  --bs-btn-border-color: var(--ink);
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--ink);
   }
 }
 
-.site-header-link-dot {
+.site-header-menu-button {
   display: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-accent-default);
 }
 
-// The section in view; it keeps these colours when hovered.
-.site-header-link.is-active {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-surface-raised);
-  border-color: var(--color-border-subtle);
-
-  .site-header-link-dot {
-    display: block;
-  }
-}
-
-.site-header-cta {
-  flex: none;
-}
-
-// ---------- Mobile and tablet ----------
-
-.site-header-mobile-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 68px;
-  padding: var(--space-3) var(--page-gutter);
-  border-bottom: 1px solid var(--color-border-subtle);
-  background-color: var(--surface-nav-mobile);
-  backdrop-filter: blur(var(--blur-nav));
-
-  @supports not (backdrop-filter: blur(1px)) {
-    background-color: var(--color-bg-surface);
-  }
-
-  @include respond-above(lg) {
+// Phones and tablets: Menu and Contact only.
+@include respond-below(lg) {
+  .site-header-links,
+  .site-header-resume {
     display: none;
   }
-}
 
-// The round menu and close buttons.
-.site-header-icon-button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-border-default);
-  border-radius: 50%;
-  color: var(--color-text-primary);
-  background: transparent;
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--color-bg-hover);
+  .site-header-menu-button {
+    display: inline-flex;
   }
 }
 
-// ---------- Menu overlay ----------
+// ---------- The phone menu ----------
 
 .site-header-menu {
+  --fg: var(--paper);
+  --bg: var(--ink);
+  --focus: var(--sun);
+
   position: fixed;
   inset: 0;
-  z-index: 60;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  height: 100dvh;
-  padding: var(--space-3) var(--page-gutter) var(--space-8);
+  gap: 32px;
+  padding: 20px var(--gutter) 32px;
   overflow-y: auto;
-  background-color: var(--color-bg-canvas);
+  color: var(--paper);
+  background-color: var(--ink);
+  pointer-events: auto;
 
-  @include motion-ok {
-    animation: site-header-menu-fade 200ms ease both;
+  @include respond-below(md) {
+    padding-top: 14px;
   }
 }
 
-@keyframes site-header-menu-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-.site-header-menu-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.site-header-menu-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.site-header-menu-label {
-  margin: 0;
-  color: var(--color-text-muted);
-  @include type(label-mono);
-}
-
-// Also has Bootstrap's `list-unstyled`.
 .site-header-menu-links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  margin: 0;
+  padding-top: 24px;
 }
 
 .site-header-menu-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
+  @include display-type(clamp(52px, 15vw, 104px), 0.92, 800, 0);
+  display: block;
+  padding-block: 2px;
   text-decoration: none;
 
-  &:hover {
-    background-color: var(--color-bg-hover);
+  &:hover,
+  &.is-active {
+    color: var(--sun);
   }
 }
 
-// A fixed width, so the names stay aligned when Home has no number.
-.site-header-menu-index {
-  flex: none;
-  width: 20px;
-  color: var(--color-text-muted);
-  @include type(label-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.site-header-menu-text {
-  flex: 1;
-  @include type(h3);
-}
-
-.site-header-menu-dot {
-  display: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-accent-default);
-}
-
-.site-header-menu-link.is-active {
-  .site-header-menu-index,
-  .site-header-menu-text {
-    color: var(--color-text-accent);
-  }
-
-  .site-header-menu-dot {
-    display: block;
-  }
-}
-
-.site-header-menu-contact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: auto;
-}
-
-.site-header-menu-email {
-  @include type(body-l);
-  color: var(--color-text-primary);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-// Also has `text-link` (the quiet text link).
-.site-header-menu-linkedin {
+.site-header-menu-resume {
   align-self: flex-start;
-}
-
-// Three equal outlined pills, full width; nothing in the menu is filled.
-.site-header-menu-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  margin-top: auto;
 }
