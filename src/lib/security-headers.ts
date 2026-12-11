@@ -2,8 +2,8 @@
  * HTTP security headers for every response (site, admin and API).
  *
  * CSP notes:
- * - 'unsafe-inline' scripts: Next.js injects inline bootstrap scripts, and the hero motion script
- *   is inline. Removing it needs nonce-based CSP, which forces every page to render dynamically.
+ * - 'unsafe-inline' scripts: Next.js injects inline bootstrap scripts. Removing it needs
+ *   nonce-based CSP, which forces every page to render dynamically.
  * - 'unsafe-inline' styles: React style attributes and the Payload admin use inline styles.
  * - Development only: 'unsafe-eval' (React dev tooling) and ws: (hot reload).
  * - Fonts are self-hosted by next/font, so no Google Fonts hosts are allowed.

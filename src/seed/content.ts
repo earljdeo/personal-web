@@ -209,7 +209,7 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
     resume: {
       title: 'Skills & toolkit',
       lede: 'The stack I use to ship fast, accessible, CMS-driven web platforms, grouped by discipline.',
-      mobileLede: 'Grouped by discipline. Tap a group to expand it.',
+      mobileLede: 'Grouped by discipline.',
       // Owner-approved. Migration 20261210_193335_v3_homepage_fields fills the same list into the
       // databases that existed then.
       marqueeSkills: MARQUEE_SKILLS,
@@ -302,7 +302,7 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
       location: 'Central Luzon, Philippines',
       timezone: 'UTC+8',
       clockTimeZone: 'Asia/Manila',
-      availability: 'US business hours',
+      availability: 'Working with teams worldwide, across time zones',
       clientTimeZones: {
         first: { label: 'US clients', timeZone: 'America/New_York', zoneName: 'Eastern Time' },
         second: {

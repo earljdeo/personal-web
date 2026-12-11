@@ -24,11 +24,6 @@ export function formatDateRange(
   return [from, to].filter(Boolean).join(' — ')
 }
 
-/** 1 → "01". Used for section and menu indexes. */
-export function formatIndex(position: number): string {
-  return String(position).padStart(2, '0')
-}
-
 /** (10, "skill") → "10 skills". */
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`
