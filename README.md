@@ -278,8 +278,11 @@ Styles are written in SCSS.
 - **Motion is native CSS**, with no animation library. The load intro and the skills strip are
   CSS keyframes; the scroll effects use scroll-driven animations, only where the browser supports
   `animation-timeline: view()` and the visitor allows motion. Everywhere else the page shows its
-  final, still state. The job slides pin only where a whole slide fits (1024 × 760 px and up),
-  and un-pin while "more" is open or keyboard focus is inside them.
+  final, still state.
+- **Job slides** pin on screens of 1024 × 760 px and up, and un-pin while "more" is open or
+  keyboard focus is inside them. A small script (`experience-slides.tsx`) measures each slide, so
+  one taller than the screen pins with its bottom (the title) on screen, and lets the titles rise
+  once, by time, as they come into view: a scroll timeline stops while a slide is pinned.
 - `next.config.ts` silences the Sass deprecation warnings Bootstrap 5.3 causes;
   `tests/int/styles.int.spec.ts` checks the site's own Sass has none.
 
