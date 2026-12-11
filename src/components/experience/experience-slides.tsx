@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
  * A title starts rising just before it scrolls into view, so it has fully risen by the time its
  * slide pins and the next one starts to slide over it, even when scrolling briskly.
  */
-const REVEAL_AHEAD = '0px 0px 20% 0px'
+const REVEAL_AHEAD = '0px 0px 35% 0px'
 
 /**
  * The job slides' two small scripts (styles in _experience.scss and _section-heading.scss):
