@@ -20,6 +20,17 @@ export const Resume = contentGlobal({
           label: 'Skill groups',
           fields: [
             {
+              name: 'marqueeSkills',
+              type: 'text',
+              hasMany: true,
+              label: 'Skills in the moving strip',
+              maxRows: 12,
+              admin: {
+                description:
+                  'The big moving strip above the skill groups. Type a skill and press Enter to add it; drag tags to reorder. Up to 12. Leave empty to hide the strip.',
+              },
+            },
+            {
               name: 'skillGroups',
               type: 'array',
               label: 'Skill groups',

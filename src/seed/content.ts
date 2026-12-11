@@ -8,6 +8,7 @@ import type {
   Project,
   Resume,
   SiteSetting,
+  TestimonialsSection,
 } from '../payload-types'
 import { bioToLexical } from '../lib/bio'
 import type { SeedMediaKey } from './media'
@@ -32,6 +33,7 @@ export type SeedContent = {
   resume: GlobalData<Resume>
   experienceSection: GlobalData<ExperienceSection>
   contactSection: GlobalData<ContactSection>
+  testimonialsSection: GlobalData<TestimonialsSection>
   experiences: DocData<Experience>[]
   projects: DocData<Project>[]
 }
@@ -74,6 +76,19 @@ export const CHAPTER_INDEX = {
   contactButtonLabel: 'Send a message',
 } satisfies NonNullable<Home['chapterIndex']>
 
+/** The skills in the moving strip (owner-approved, decision 5 of the v3 plan). */
+export const MARQUEE_SKILLS = [
+  'React',
+  'Next.js',
+  'TypeScript',
+  'AI Agent Engineering & Orchestration',
+  'MCP Integration',
+  'Core Web Vitals',
+  'Contentful',
+  'PayloadCMS',
+  'Node.js',
+]
+
 const published = 'published' as const
 
 /** `media` turns a seed media key into whatever the target needs (an id, or a file object). */
@@ -92,6 +107,8 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
         resume: 'Resume',
         experiences: 'Experiences',
         contact: 'Contact',
+        projects: 'Projects',
+        testimonials: 'Testimonials',
       },
       seo: {
         title: 'Deo Co · Senior Frontend Engineer',
@@ -193,6 +210,9 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
       title: 'Skills & toolkit',
       lede: 'The stack I use to ship fast, accessible, CMS-driven web platforms, grouped by discipline.',
       mobileLede: 'Grouped by discipline. Tap a group to expand it.',
+      // Owner-approved. Migration 20261210_193335_v3_homepage_fields fills the same list into the
+      // databases that existed then.
+      marqueeSkills: MARQUEE_SKILLS,
       skillGroups: [
         {
           title: 'Frontend',
@@ -281,7 +301,16 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
       linkedinUrl: 'https://www.linkedin.com/in/deoco',
       location: 'Central Luzon, Philippines',
       timezone: 'UTC+8',
+      clockTimeZone: 'Asia/Manila',
       availability: 'US business hours',
+      clientTimeZones: {
+        first: { label: 'US clients', timeZone: 'America/New_York', zoneName: 'Eastern Time' },
+        second: {
+          label: 'European clients',
+          timeZone: 'Europe/Oslo',
+          zoneName: 'Central European Time',
+        },
+      },
       methods: [
         { type: 'email', label: 'Email' },
         { type: 'linkedin', label: 'LinkedIn' },
@@ -303,6 +332,13 @@ export function buildSeedContent(media: (key: SeedMediaKey) => MediaValue): Seed
         successBody: 'Thanks for reaching out. I’ll reply to the email address you provided.',
         sendAnotherLabel: 'Send another message',
       },
+      _status: published,
+    },
+
+    // Only the heading: the testimonials themselves are entered in the admin, never seeded.
+    testimonialsSection: {
+      title: 'In their words',
+      linkLabel: 'View on LinkedIn',
       _status: published,
     },
 

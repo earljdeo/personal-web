@@ -8,6 +8,8 @@ import type {
   Project,
   Resume,
   SiteSetting,
+  Testimonial,
+  TestimonialsSection,
 } from '../payload-types'
 import { CONTACT_FORM_ID } from './anchors'
 import type { LexicalRoot } from './bio'
@@ -45,8 +47,11 @@ export type ContentDocs = {
   resume: Partial<Resume>
   experienceSection: Partial<ExperienceSection>
   contactSection: Partial<ContactSection>
+  testimonialsSection: Partial<TestimonialsSection>
   experiences: Experience[]
   projects: Project[]
+  /** Published only, in their drag-and-drop order. */
+  testimonials: Testimonial[]
 }
 
 const SECTION_ORDER: SectionId[] = ['home', 'about', 'resume', 'experiences', 'contact']

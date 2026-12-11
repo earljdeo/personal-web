@@ -161,7 +161,9 @@ describe('contact detail checks', () => {
         expect(toSafeDetailText('a'.repeat(limit + 1), limit)).toBe('')
       }
 
-      const label = namedFields(ContactSection.fields).find((field) => field.name === 'label')
+      // The contact rows' label (the client time-zone stops have a "label" too).
+      const methods = namedFields(ContactSection.fields).find((field) => field.name === 'methods')
+      const label = namedFields([methods!]).find((field) => field.name === 'label')
       expect(label).toMatchObject({ type: 'text', required: true, maxLength: 30 })
     })
 

@@ -26,7 +26,7 @@ import { SVG_MESSAGES, checkSvgLogo, looksLikeXml } from '../lib/svg-logo-check'
 
 /**
  * Allowed upload types. SVG files can carry scripts (XSS), so they are accepted only for project
- * logos (see imageField's allowSvg), only after the checks below, and are served with locked-down
+ * and job logos (see imageField's allowSvg), only after the checks below, and are served with locked-down
  * headers (buildSvgFileHeaders).
  */
 export const MEDIA_MIME_TYPES = [...RASTER_IMAGE_MIME_TYPES, SVG_MIME_TYPE, 'application/pdf']
@@ -255,7 +255,7 @@ export const Media: CollectionConfig = {
     group: 'Website content',
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
     description:
-      'Photos, logos and your résumé PDF. Allowed: PNG, JPEG, WebP and PDF up to 5 MB, and SVG up to 256 KB for project logos only. Each SVG is checked on upload: files with code, links to other websites, embedded pictures or a DOCTYPE line are refused. Visitors can only open files that published content uses.',
+      'Photos, logos and your résumé PDF. Allowed: PNG, JPEG, WebP and PDF up to 5 MB, and SVG up to 256 KB for project and job logos only. Each SVG is checked on upload: files with code, links to other websites, embedded pictures or a DOCTYPE line are refused. Visitors can only open files that published content uses.',
   },
   access: {
     read: mediaRead,

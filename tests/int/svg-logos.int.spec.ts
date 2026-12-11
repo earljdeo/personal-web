@@ -29,6 +29,7 @@ import {
 } from '@/collections/Media'
 import { Experiences } from '@/collections/Experiences'
 import { Projects } from '@/collections/Projects'
+import { Testimonials } from '@/collections/Testimonials'
 import { Users } from '@/collections/Users'
 import { Experience } from '@/components/experience/experience'
 import { About } from '@/globals/About'
@@ -37,6 +38,7 @@ import { ExperienceSection } from '@/globals/ExperienceSection'
 import { Home } from '@/globals/Home'
 import { Resume } from '@/globals/Resume'
 import { SiteSettings } from '@/globals/SiteSettings'
+import { TestimonialsSection } from '@/globals/TestimonialsSection'
 import type { ProjectCardData, SiteContent } from '@/lib/content-types'
 import { mediaStoragePlugin } from '@/lib/media-storage'
 import { SVG_MAX_FILE_SIZE, SVG_MIME_TYPE } from '@/lib/media-types'
@@ -373,12 +375,14 @@ describe('which fields may use an SVG', () => {
   const entities: Array<CollectionConfig | GlobalConfig> = [
     Experiences,
     Projects,
+    Testimonials,
     Media,
     Users,
     Home,
     About,
     Resume,
     ExperienceSection,
+    TestimonialsSection,
     ContactSection,
     SiteSettings,
   ]
@@ -389,8 +393,19 @@ describe('which fields may use an SVG', () => {
     })),
   )
 
-  it('lets only the two project logo fields pick an SVG', () => {
+  it('covers every collection and global in the config', async () => {
+    const { default: config } = await import('@/payload.config')
+    const { collections, globals } = await config
+    const configured = [...collections, ...globals].map((entity) => entity.slug)
+    // Payload adds its own collections (preferences, migrations, locked documents, KV).
+    const own = configured.filter((slug) => !slug.startsWith('payload-'))
+    expect(own.sort()).toEqual(entities.map((entity) => entity.slug).sort())
+  })
+
+  it('lets only the project and job logo fields pick an SVG', () => {
     expect(fields.filter(allowsSvg).map(({ path }) => path)).toEqual([
+      'experiences.logo',
+      'experiences.logoOnDark',
       'projects.logo',
       'projects.logoOnDark',
     ])

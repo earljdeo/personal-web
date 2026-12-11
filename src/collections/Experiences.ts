@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../access'
-import { rowLabelAdmin } from '../fields/shared'
+import { imageField, rowLabelAdmin } from '../fields/shared'
 import {
   revalidateAfterCollectionChange,
   revalidateAfterCollectionDelete,
@@ -58,6 +58,38 @@ export const Experiences: CollectionConfig = {
         description:
           'Shown after the company name, e.g. "Sweden – Norway" or "US digital agency serving enterprise clients".',
       },
+    },
+    {
+      type: 'row',
+      fields: [
+        imageField({
+          name: 'logo',
+          label: 'Logo (optional)',
+          description:
+            'The company logo for this job, as a PNG with a transparent background or a plain SVG up to 256 KB, trimmed to the artwork. Leave empty to show no logo.',
+          width: '35%',
+          allowSvg: true,
+        }),
+        imageField({
+          name: 'logoOnDark',
+          label: 'Logo for dark backgrounds (optional)',
+          description:
+            'A light version for the black job slides, as PNG or plain SVG. When set, it is used instead of the logo.',
+          width: '35%',
+          allowSvg: true,
+        }),
+        {
+          name: 'logoIncludesName',
+          type: 'checkbox',
+          label: 'Logo includes the company name (show it larger)',
+          defaultValue: false,
+          admin: {
+            width: '30%',
+            description:
+              'Tick when the company name is written in the logo, so it is shown larger and stays readable.',
+          },
+        },
+      ],
     },
     {
       type: 'row',

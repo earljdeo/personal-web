@@ -6,8 +6,10 @@ import type { PayloadRequest } from 'payload'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { GET as getDevAsset } from '@/app/(frontend)/dev-assets/[key]/route'
-import { isDraftRequest, publicGlobalRead, publishedOrAdmin } from '@/access'
+import { isAdmin, isDraftRequest, publicGlobalRead, publishedOrAdmin } from '@/access'
 import { MEDIA_MIME_TYPES } from '@/collections/Media'
+import { Testimonials } from '@/collections/Testimonials'
+import { TestimonialsSection } from '@/globals/TestimonialsSection'
 import { buildContentSecurityPolicy, buildSecurityHeaders } from '@/lib/security-headers'
 import { resolveSeedFiles } from '@/seed/files'
 import { SEED_MEDIA } from '@/seed/media'
@@ -30,6 +32,17 @@ describe('access control', () => {
     expect(publicGlobalRead(request({ draft: 'true' }))).toBe(false)
     expect(publicGlobalRead(request({ draft: 'true' }, { id: 1 }))).toBe(true)
     expect(isDraftRequest({ query: { draft: 'false' } } as unknown as PayloadRequest)).toBe(false)
+  })
+
+  it('gives the testimonials the same rules as the other content', () => {
+    expect(Testimonials.access).toEqual({
+      read: publishedOrAdmin,
+      create: isAdmin,
+      update: isAdmin,
+      delete: isAdmin,
+    })
+    expect(Testimonials.versions).toMatchObject({ drafts: true })
+    expect(TestimonialsSection.access).toEqual({ read: publicGlobalRead, update: isAdmin })
   })
 })
 

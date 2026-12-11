@@ -31,8 +31,10 @@ async function loadFromPayload(): Promise<ContentDocs> {
     resume,
     experienceSection,
     contactSection,
+    testimonialsSection,
     experiences,
     projects,
+    testimonials,
   ] = await Promise.all([
     payload.findGlobal({ slug: 'site-settings', depth: 0 }),
     payload.findGlobal({ slug: 'home', depth: 1 }),
@@ -40,11 +42,13 @@ async function loadFromPayload(): Promise<ContentDocs> {
     payload.findGlobal({ slug: 'resume', depth: 1 }),
     payload.findGlobal({ slug: 'experience-section', depth: 0 }),
     payload.findGlobal({ slug: 'contact-section', depth: 0 }),
+    payload.findGlobal({ slug: 'testimonials-section', depth: 0 }),
+    // Depth 1, so each job's logo comes with its URL and size.
     payload.find({
       collection: 'experiences',
       where: published,
       sort: '-startDate',
-      depth: 0,
+      depth: 1,
       limit: 50,
       pagination: false,
     }),
@@ -53,6 +57,14 @@ async function loadFromPayload(): Promise<ContentDocs> {
       where: published,
       sort: '_order',
       depth: 1,
+      limit: 50,
+      pagination: false,
+    }),
+    payload.find({
+      collection: 'testimonials',
+      where: published,
+      sort: '_order',
+      depth: 0,
       limit: 50,
       pagination: false,
     }),
@@ -65,8 +77,10 @@ async function loadFromPayload(): Promise<ContentDocs> {
     resume,
     experienceSection,
     contactSection,
+    testimonialsSection,
     experiences: experiences.docs,
     projects: projects.docs,
+    testimonials: testimonials.docs,
   }
 }
 

@@ -10,6 +10,7 @@ import {
   PRIVATE_DETAILS_MESSAGE,
   toSafeLinkedinUrl,
 } from '../lib/contact-details'
+import { TIME_ZONE_MAX_LENGTH, TIME_ZONE_MESSAGE, toSafeTimeZone } from '../lib/time-zones'
 
 /*
  * Server-side checks for the contact details. Each one runs Payload's own check first (required,
@@ -34,6 +35,57 @@ export const validateDetailText: TextFieldSingleValidation = (value, options) =>
   const result = text(value, options)
   if (result !== true) return result
   return value && hasTooManyDigits(value) ? PRIVATE_DETAILS_MESSAGE : true
+}
+
+/** A time-zone name the live clocks can use, such as Asia/Manila. Empty hides that clock. */
+export const validateTimeZone: TextFieldSingleValidation = (value, options) => {
+  const result = text(value, options)
+  if (result !== true) return result
+  return !value?.trim() || toSafeTimeZone(value) ? true : TIME_ZONE_MESSAGE
+}
+
+/** One client stop on the About me time-zone line: label, clock zone and zone name. */
+function clientStop(name: string, label: string, defaults: [string, string, string]): Field {
+  const [stopLabel, timeZone, zoneName] = defaults
+  return {
+    name,
+    type: 'group',
+    label,
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'label',
+            type: 'text',
+            label: 'Label',
+            defaultValue: stopLabel,
+            maxLength: CONTACT_DETAIL_LIMITS.label,
+            validate: validateDetailText,
+            admin: { width: '33%', description: 'e.g. US clients' },
+          },
+          {
+            name: 'timeZone',
+            type: 'text',
+            label: 'Time zone for the clock',
+            defaultValue: timeZone,
+            maxLength: TIME_ZONE_MAX_LENGTH,
+            validate: validateTimeZone,
+            admin: { width: '33%', description: 'e.g. America/New_York' },
+          },
+          {
+            name: 'zoneName',
+            type: 'text',
+            label: 'Zone name',
+            defaultValue: zoneName,
+            maxLength: CONTACT_DETAIL_LIMITS.zoneName,
+            validate: validateDetailText,
+            admin: { width: '33%', description: 'Shown under the clock, e.g. Eastern Time' },
+          },
+        ],
+      },
+    ],
+  }
 }
 
 /**
@@ -97,6 +149,18 @@ export const contactDetailFields: Field[] = [
     ],
   },
   {
+    name: 'clockTimeZone',
+    type: 'text',
+    label: 'Time zone for the live clock',
+    defaultValue: 'Asia/Manila',
+    maxLength: TIME_ZONE_MAX_LENGTH,
+    validate: validateTimeZone,
+    admin: {
+      description:
+        'A time-zone name such as Asia/Manila. The hero and the time-zone line in About me show your local time with it. Leave empty to hide the clock.',
+    },
+  },
+  {
     name: 'availability',
     type: 'text',
     label: 'Availability',
@@ -107,5 +171,22 @@ export const contactDetailFields: Field[] = [
       description:
         'e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".',
     },
+  },
+  {
+    name: 'clientTimeZones',
+    type: 'group',
+    label: 'Client time zones (the drawn line in About me)',
+    admin: {
+      description:
+        'The two stops before yours on the time-zone line, each with a live clock. Your own stop uses the location, time zone, availability and clock time zone above.',
+    },
+    fields: [
+      clientStop('first', 'First stop', ['US clients', 'America/New_York', 'Eastern Time']),
+      clientStop('second', 'Second stop', [
+        'European clients',
+        'Europe/Oslo',
+        'Central European Time',
+      ]),
+    ],
   },
 ]

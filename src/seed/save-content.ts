@@ -37,6 +37,11 @@ export async function saveSeedContent(
     data: content.contactSection,
     ...globalArgs(),
   })
+  await payload.updateGlobal({
+    slug: 'testimonials-section',
+    data: content.testimonialsSection,
+    ...globalArgs(),
+  })
   console.log('[seed] Saved the site settings and section content')
 
   for (const experience of content.experiences) {

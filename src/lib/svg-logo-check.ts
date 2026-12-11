@@ -3,7 +3,7 @@ import sax, { type QualifiedAttribute, type QualifiedTag } from 'sax'
 import { SVG_MAX_FILE_SIZE } from './media-types'
 
 /**
- * Upload check for SVG project logos.
+ * Upload check for SVG project and job logos.
  *
  * SVG is a text format that can carry scripts, links and embedded web pages. Only plain vector
  * drawings are accepted: anything else is refused with a message saying how to fix the file.
