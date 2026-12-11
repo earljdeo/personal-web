@@ -4,14 +4,16 @@ import { PageSection } from '@/components/ui/page-section'
 import { SectionHeading, SectionLede } from '@/components/ui/section-heading'
 import type { ExperienceSlideData, SiteContent } from '@/lib/content-types'
 
+import { ExperienceSlides } from './experience-slides'
+
 /** Highlights shown before "N more". */
 const VISIBLE_HIGHLIGHTS = 3
 
 type Props = { experience: SiteContent['experience'] }
 
 /**
- * Experiences, on the ink band: the heading, then one full-screen slide per job. Where a whole
- * slide fits on screen, each slide pins and the next one slides over it (CSS only).
+ * Experiences, on the ink band: the heading, then one full-screen slide per job. On large
+ * screens each slide pins once it is fully on screen, and the next one slides over it.
  */
 export function Experience({ experience }: Props) {
   const { heading } = experience
@@ -24,11 +26,11 @@ export function Experience({ experience }: Props) {
       </div>
 
       {experience.entries.length > 0 ? (
-        <div className="experience-slides">
+        <ExperienceSlides>
           {experience.entries.map((entry) => (
             <ExperienceSlide key={entry.id} entry={entry} />
           ))}
-        </div>
+        </ExperienceSlides>
       ) : null}
     </PageSection>
   )
@@ -66,10 +68,17 @@ function ExperienceSlide({ entry }: { entry: ExperienceSlideData }) {
         </div>
       </div>
 
-      <div className="experience-slide-middle">
-        {/* The same slot on every slide; the company is named above, so the logo is not read. */}
-        <div className="experience-slide-logo">
-          {entry.logo ? (
+      {/* Without a logo the slot is left out, and the highlights move up under the company. */}
+      <div
+        className={
+          entry.logo
+            ? 'experience-slide-middle'
+            : 'experience-slide-middle experience-slide-middle--no-logo'
+        }
+      >
+        {entry.logo ? (
+          // The same slot on every slide; the company is named above, so the logo is not read.
+          <div className="experience-slide-logo">
             <LogoImage
               logo={entry.logo}
               alt=""
@@ -79,8 +88,8 @@ function ExperienceSlide({ entry }: { entry: ExperienceSlideData }) {
                   : 'experience-slide-logo-image'
               }
             />
-          ) : null}
-        </div>
+          </div>
+        ) : null}
         {visible.length > 0 ? <Highlights items={visible} /> : null}
         {more.length > 0 ? (
           <details className="experience-more">
@@ -94,7 +103,13 @@ function ExperienceSlide({ entry }: { entry: ExperienceSlideData }) {
         ) : null}
       </div>
 
-      <SectionHeading id={titleId} text={entry.role} level="h3" className="experience-slide-title" />
+      <SectionHeading
+        id={titleId}
+        text={entry.role}
+        level="h3"
+        reveal="once"
+        className="experience-slide-title"
+      />
     </article>
   )
 }

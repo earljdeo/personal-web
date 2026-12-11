@@ -18,20 +18,30 @@
 }
 
 @include scroll-motion-ok {
-  .section-heading {
+  .section-heading:not(.section-heading--once) {
     view-timeline: --section-heading block;
+
+    .section-heading-word > span {
+      animation: site-rise linear both;
+      // Some engines skip an animation on a scroll timeline when its duration is zero; any time
+      // value is rescaled to the scroll range.
+      animation-duration: 1ms;
+      // After the shorthand, which resets it.
+      animation-timeline: --section-heading;
+      animation-range: entry calc(var(--i, 0) * 14%) entry calc(80% + var(--i, 0) * 14%);
+    }
+  }
+}
+
+// Rise once, by time (reveal="once"): a script hides the words (is-waiting) and lets them rise
+// when the heading comes into view (is-shown). Until then, and without it, they simply show.
+@include motion-ok {
+  .section-heading--once.is-waiting .section-heading-word > span {
+    transform: translateY(104%);
   }
 
-  .section-heading-word > span {
-    animation: site-rise linear both;
-    // Some engines skip an animation on a scroll timeline when its duration is zero; any time
-    // value is rescaled to the scroll range.
-    animation-duration: 1ms;
-    // After the shorthand, which resets it. A section can time its headings to another
-    // timeline (the pinned job slides) by setting these custom properties.
-    animation-timeline: var(--section-heading-timeline, --section-heading);
-    animation-range:
-      entry calc(var(--section-heading-start, 0%) + var(--i, 0) * var(--section-heading-step, 14%))
-      entry calc(var(--section-heading-end, 80%) + var(--i, 0) * var(--section-heading-step, 14%));
+  .section-heading--once.is-shown .section-heading-word > span {
+    animation: site-rise 0.8s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
   }
 }

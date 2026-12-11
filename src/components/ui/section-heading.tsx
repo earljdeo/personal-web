@@ -8,6 +8,11 @@ type Props = {
   level?: 'h2' | 'h3'
   /** Sets the size: each section's display style. */
   className?: string
+  /**
+   * `scroll` (default): the words rise with the scroll. `once`: they rise once, by time, when a
+   * script marks the heading (`is-waiting`, then `is-shown`), for headings in pinned slides.
+   */
+  reveal?: 'scroll' | 'once'
 }
 
 /**
@@ -17,13 +22,21 @@ type Props = {
  *
  * Focusable without a ring, so a same-page jump can move focus here (scrollToTarget).
  */
-export function SectionHeading({ text, id, level: Tag = 'h2', className }: Props) {
+export function SectionHeading({
+  text,
+  id,
+  level: Tag = 'h2',
+  className,
+  reveal = 'scroll',
+}: Props) {
   const words = text.split(/\s+/).filter(Boolean)
 
   return (
     <Tag
       id={id}
-      className={['section-heading', className].filter(Boolean).join(' ')}
+      className={['section-heading', reveal === 'once' ? 'section-heading--once' : null, className]
+        .filter(Boolean)
+        .join(' ')}
       tabIndex={-1}
     >
       {words.map((word, index) => (

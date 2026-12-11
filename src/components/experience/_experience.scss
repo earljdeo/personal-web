@@ -1,5 +1,5 @@
 // Experiences (experience.tsx), on the ink band: the heading, then one full-screen slide per job.
-// Where a whole slide fits on screen, each slide pins and the next one slides over it.
+// On large screens each slide pins once it is fully on screen and the next one slides over it.
 @use '../../styles/mixins' as *;
 
 .experience {
@@ -106,6 +106,16 @@
 
   @include respond-below(md) {
     display: block;
+  }
+}
+
+// No logo yet: no empty slot, and the highlights sit under the company instead of mid-slide.
+.experience-slide-middle--no-logo {
+  align-content: start;
+  padding-top: clamp(16px, 3svh, 40px);
+
+  @include respond-below(md) {
+    padding-top: 0;
   }
 }
 
@@ -222,9 +232,11 @@
 
 @include motion-ok {
   @include pinnable {
+    // A slide taller than the screen pins with its bottom on screen, so the title is never
+    // covered unseen. The height comes from experience-slides.tsx; without it, top: 0.
     .experience-slide {
       position: sticky;
-      top: 0;
+      top: min(0px, calc(100svh - var(--experience-slide-height, 100svh)));
       box-shadow: 0 -10px 28px rgb(0 0 0 / 30%);
     }
 
@@ -237,20 +249,6 @@
     // control (WCAG 2.4.11). Un-pinning keeps the page height, so nothing jumps.
     .experience-slides:has(:focus-visible) .experience-slide {
       position: relative;
-    }
-  }
-}
-
-// A pinned slide's title has fully risen by the moment the slide pins.
-@include scroll-motion-ok {
-  @include pinnable {
-    .experience-slide {
-      --section-heading-timeline: --experience-slide;
-      --section-heading-start: 70%;
-      --section-heading-end: 90%;
-      --section-heading-step: 10%;
-
-      view-timeline: --experience-slide block;
     }
   }
 }

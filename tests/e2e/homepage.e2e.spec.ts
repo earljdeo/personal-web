@@ -295,6 +295,71 @@ test.describe('Homepage: motion', () => {
     expect(await position(slides)).not.toContain('sticky')
   })
 
+  // Short and zoomed-out laptop screens, the usual desktop sizes, and a phone.
+  for (const [width, height] of [
+    [1280, 650],
+    [1600, 810],
+    [1440, 900],
+    [1920, 1080],
+    [390, 844],
+  ]) {
+    test(`at ${width} × ${height} each job title is whole and risen before the next slide covers it`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await openHome(page)
+      const slides = page.locator('.experience-slide')
+      const count = await slides.count()
+      test.skip(count === 0, 'There are no jobs.')
+      // Jump straight to each position; the page's smooth scrolling would only slow this down.
+      await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' })
+
+      for (let index = 0; index < count; index++) {
+        // The last scroll position before the next slide starts to cover this one: the slide's
+        // top at the top of the screen, or for a taller slide its bottom at the bottom. Phones
+        // don't pin and show the title first, so there the slide's top is enough.
+        await page.evaluate(
+          ({ index, isPhone }) => {
+            const list = Array.from(document.querySelectorAll<HTMLElement>('.experience-slide'))
+            const container = document.querySelector<HTMLElement>('.experience-slides')!
+            let top = container.getBoundingClientRect().top + window.scrollY
+            for (const slide of list.slice(0, index)) top += slide.offsetHeight
+            const extra = isPhone ? 0 : Math.max(0, list[index].offsetHeight - window.innerHeight)
+            window.scrollTo(0, top + extra)
+          },
+          { index, isPhone: width < 768 },
+        )
+        const title = slides.nth(index).locator('h3')
+        const words = title.locator('.section-heading-word > span')
+        // Risen: every word at rest (the rise runs once, by time, as the title comes into view).
+        await expect
+          .poll(() =>
+            words.evaluateAll((items) =>
+              items.every((item) =>
+                ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(item).transform),
+              ),
+            ),
+          )
+          .toBe(true)
+
+        // Whole: inside the screen, below the fixed header, and nothing on top of any word.
+        const header = await box(page.locator('.site-header-bar'))
+        const rect = await box(title)
+        expect(rect.y).toBeGreaterThanOrEqual(header.y + header.height - 1)
+        expect(rect.y + rect.height).toBeLessThanOrEqual(height + 1)
+        const covered = await words.evaluateAll(
+          (items) =>
+            items.filter((item) => {
+              const { left, top, width: w, height: h } = item.getBoundingClientRect()
+              const hit = document.elementFromPoint(left + w / 2, top + h / 2)
+              return !(hit && item.closest('h3')!.contains(hit))
+            }).length,
+        )
+        expect(covered).toBe(0)
+      }
+    })
+  }
+
   test('keyboard focus is never hidden under a pinned slide', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openHome(page)

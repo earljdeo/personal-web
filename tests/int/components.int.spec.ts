@@ -314,6 +314,24 @@ describe('Experiences', () => {
     expect(first.querySelector('summary')?.textContent).toBe('1 moreShow less')
     expect(second.querySelector('summary .experience-more-open')?.textContent).toBe('4 more')
     expect(slides[2].querySelector('details')).toBeNull()
+    // The titles rise once, by time (a scroll timeline stops while a slide is pinned).
+    expect(first.querySelector('h3')?.className).toContain('section-heading--once')
+  })
+
+  it('leaves out the logo slot when a job has no logo, so the highlights move up', () => {
+    const { experience } = siteContent()
+    const logo = { url: '/api/media/file/logo.svg', alt: 'Example logo', width: 100, height: 56 }
+    experience.entries = [
+      { ...experience.entries[0], logo },
+      { ...experience.entries[1], logo: null },
+    ]
+    const [withLogo, withoutLogo] = render(h(Experience, { experience })).querySelectorAll(
+      'article.experience-slide',
+    )
+    expect(withLogo.querySelector('.experience-slide-logo img')).not.toBeNull()
+    expect(withLogo.querySelector('.experience-slide-middle--no-logo')).toBeNull()
+    expect(withoutLogo.querySelector('.experience-slide-logo')).toBeNull()
+    expect(withoutLogo.querySelector('.experience-slide-middle--no-logo')).not.toBeNull()
   })
 
   it('shows the logo without alt text (the company is named above it), larger with its name', () => {
