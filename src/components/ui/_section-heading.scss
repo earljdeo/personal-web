@@ -41,7 +41,7 @@
   }
 
   .section-heading--once.is-shown .section-heading-word > span {
-    animation: site-rise 0.8s var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
+    animation: site-rise 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
   }
 }

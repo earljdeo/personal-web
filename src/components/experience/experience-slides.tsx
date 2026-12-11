@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, type ReactNode } from 'react'
 
-/** How much of a title must be on screen before it rises. */
-const REVEAL_THRESHOLD = 0.4
+/**
+ * A title starts rising just before it scrolls into view, so it has fully risen by the time its
+ * slide pins and the next one starts to slide over it, even when scrolling briskly.
+ */
+const REVEAL_AHEAD = '0px 0px 20% 0px'
 
 /**
  * The job slides' two small scripts (styles in _experience.scss and _section-heading.scss):
@@ -43,7 +46,7 @@ export function ExperienceSlides({ children }: { children: ReactNode }) {
           reveal.unobserve(entry.target)
         }
       },
-      { threshold: REVEAL_THRESHOLD },
+      { rootMargin: REVEAL_AHEAD },
     )
     for (const title of titles) {
       title.classList.add('is-waiting')
