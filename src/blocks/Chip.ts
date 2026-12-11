@@ -26,7 +26,8 @@ export const ChipBlock: Block = {
     {
       type: 'row',
       fields: [
-        iconField({ defaultValue: 'code' }),
+        // Chips are plain pills in the v3 design; the icon keeps its default, so new chips save.
+        { ...iconField({ defaultValue: 'code' }), admin: { hidden: true } },
         {
           name: 'variant',
           type: 'select',
@@ -39,7 +40,7 @@ export const ChipBlock: Block = {
           ],
           admin: {
             description:
-              'Use the orange accent sparingly, for the one thing you want to stand out.',
+              'The accent fills the chip with the site’s accent colour. Use it sparingly, for the one thing you want to stand out.',
           },
         },
       ],

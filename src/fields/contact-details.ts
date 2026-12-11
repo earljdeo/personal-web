@@ -169,7 +169,7 @@ export const contactDetailFields: Field[] = [
     validate: validateDetailText,
     admin: {
       description:
-        'e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".',
+        'Shown as written, e.g. "Working with teams worldwide, across time zones": in the hero, beside your home time on the time-zone line, in About me and in the contact rows.',
     },
   },
   {

@@ -6,7 +6,7 @@ export const ExperienceSection = contentGlobal({
   label: 'Experience section',
   admin: {
     description:
-      'Headings for the Experience section. The jobs and project cards themselves are edited in "Experiences" and "Projects".',
+      'Headings for the Experience section and the Selected projects section. The jobs and projects themselves are edited in "Experiences" and "Projects".',
   },
   fields: [
     ...sectionHeaderFields({ titleExample: 'Experience' }),

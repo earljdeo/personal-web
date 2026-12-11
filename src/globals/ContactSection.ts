@@ -33,7 +33,7 @@ export const ContactSection = contentGlobal({
   label: 'Contact section',
   admin: {
     description:
-      'The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero chapter index, the About facts, the mobile menu and the footer.',
+      'The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero, the time-zone line and facts in About me, the LinkedIn pill by the testimonials and the footer.',
   },
   fields: [
     {
@@ -46,7 +46,7 @@ export const ContactSection = contentGlobal({
         {
           label: 'Contact details',
           description:
-            'Your public contact details, used across the whole site: the hero chapter index, the About facts, the mobile menu, the contact rows below and the footer. Never add a phone number or street address.',
+            'Your public contact details, used across the whole site: the hero, the time-zone line and facts in About me, the LinkedIn pill by the testimonials, the contact rows below and the footer. Never add a phone number or street address.',
           fields: [
             ...contactDetailFields,
             {

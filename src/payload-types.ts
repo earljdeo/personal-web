@@ -140,7 +140,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Jobs on the Experience timeline. They are sorted by start date automatically, newest first.
+ * Jobs, one full-screen slide each in the Experience section. They are sorted by start date automatically, newest first.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experiences".
@@ -258,7 +258,7 @@ export interface Project {
    */
   logo?: (number | null) | Media;
   /**
-   * A light or white version for the dark site, as PNG or plain SVG. When set, it is used instead of the logo.
+   * A light or white version for dark backgrounds, as PNG or plain SVG. The projects sit on the cream band, so the main logo is used; this one only when there is no main logo.
    */
   logoOnDark?: (number | null) | Media;
   /**
@@ -550,7 +550,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The first screen: greeting, bio, the chapter index, portrait and "Now" card. Your name and job title come from Site settings.
+ * The first screen: greeting, portrait and "Now" line. The bio is the large statement at the top of About me. Your name and job title come from Site settings.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
@@ -558,11 +558,11 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: number;
   /**
-   * Small line above your name, typed out letter by letter, e.g. "Hello, I’m".
+   * Small line above your giant name, e.g. "Hello, I’m".
    */
   greeting: string;
   /**
-   * Two short paragraphs. To add a highlighted chip, type "/" and choose Chip (or use + in the toolbar). Click a chip to change its words, icon or style.
+   * Shown as the large statement at the top of About me. Two short paragraphs. To add a highlighted chip, type "/" and choose Chip (or use + in the toolbar). Click a chip to change its words or style.
    */
   bio: {
     root: {
@@ -614,7 +614,7 @@ export interface Home {
    */
   portrait: number | Media;
   /**
-   * The small card on the portrait, shown on every screen size. On phones it sits just under the photo.
+   * The line under your job title in the hero, after a yellow dot: "Now: title · details".
    */
   nowCard?: {
     show?: boolean | null;
@@ -649,7 +649,7 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
- * The About Me section: profile card, summary, industries, highlight cards and fun facts.
+ * The About Me section: your full name, profile facts, summary, industries, highlight cards and fun facts. The large statement at the top is the bio in Home; the time-zone line comes from Contact section → Contact details.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
@@ -708,7 +708,7 @@ export interface About {
    */
   industries?: string[] | null;
   /**
-   * Cards such as Leadership and Education. Shown side by side on desktop.
+   * Cards such as Leadership and Education, shown as columns beside Industries. The card icon is not shown in the current design.
    */
   infoCards?:
     | {
@@ -735,11 +735,11 @@ export interface About {
          */
         title: string;
         /**
-         * Line breaks are kept.
+         * Line breaks are kept. With several lines, the first is bold.
          */
         body: string;
         /**
-         * e.g. awards. Type and press Enter to add each one.
+         * e.g. awards, listed under the text. Type and press Enter to add each one.
          */
         tags?: string[] | null;
         id?: string | null;
@@ -782,7 +782,7 @@ export interface About {
   createdAt?: string | null;
 }
 /**
- * Skill groups and your résumé PDF. The PDF is used by the nav button, the mobile menu and the download banner.
+ * The Skills section and your résumé PDF. The PDF is used by the menu pill, the phone menu and the résumé band under the skills.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resume".
@@ -806,7 +806,7 @@ export interface Resume {
    */
   marqueeSkills?: string[] | null;
   /**
-   * Cards of skills, three per row on desktop. The skill count ("10 skills") is worked out automatically.
+   * Groups of skills, shown as ruled columns: three per row on desktop. The skill count ("10 skills") is worked out automatically.
    */
   skillGroups?:
     | {
@@ -830,7 +830,7 @@ export interface Resume {
    */
   resumeFile?: (number | null) | Media;
   /**
-   * Used in the banner and the mobile menu.
+   * Used in the résumé band and the phone menu.
    */
   downloadLabel: string;
   shortDownloadLabel: string;
@@ -851,7 +851,7 @@ export interface Resume {
   createdAt?: string | null;
 }
 /**
- * Headings for the Experience section. The jobs and project cards themselves are edited in "Experiences" and "Projects".
+ * Headings for the Experience section and the Selected projects section. The jobs and projects themselves are edited in "Experiences" and "Projects".
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience-section".
@@ -896,7 +896,7 @@ export interface TestimonialsSection {
   createdAt?: string | null;
 }
 /**
- * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero chapter index, the About facts, the mobile menu and the footer.
+ * The Contact section: heading, your contact details, the contact rows and the form text. Your contact details also appear in the hero, the time-zone line and facts in About me, the LinkedIn pill by the testimonials and the footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-section".
@@ -932,7 +932,7 @@ export interface ContactSection {
    */
   clockTimeZone?: string | null;
   /**
-   * e.g. "US business hours". The Contact row of the hero chapter index reads "Available for US business hours".
+   * Shown as written, e.g. "Working with teams worldwide, across time zones": in the hero, beside your home time on the time-zone line, in About me and in the contact rows.
    */
   availability: string;
   /**
@@ -1024,7 +1024,7 @@ export interface SiteSetting {
    */
   jobTitle: string;
   /**
-   * Letters in the orange logo square, e.g. "DC".
+   * Letters in the round pill at the start of the menu, e.g. "DC".
    */
   monogram: string;
   navLabels: {
@@ -1320,9 +1320,6 @@ export interface BioChip {
    * The highlighted words, e.g. "senior frontend". Keep it short; chips never wrap.
    */
   label: string;
-  /**
-   * Pick from the built-in icons. They match the site style automatically.
-   */
   icon:
     | 'code'
     | 'monitor'
@@ -1339,7 +1336,7 @@ export interface BioChip {
     | 'briefcase'
     | 'graduation-cap';
   /**
-   * Use the orange accent sparingly, for the one thing you want to stand out.
+   * The accent fills the chip with the site’s accent colour. Use it sparingly, for the one thing you want to stand out.
    */
   variant: 'default' | 'accent';
   id?: string | null;

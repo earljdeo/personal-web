@@ -57,7 +57,7 @@ export const SiteSettings = contentGlobal({
                   maxLength: 3,
                   admin: {
                     width: '50%',
-                    description: 'Letters in the orange logo square, e.g. "DC".',
+                    description: 'Letters in the round pill at the start of the menu, e.g. "DC".',
                   },
                 },
               ],

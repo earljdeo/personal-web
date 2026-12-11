@@ -61,6 +61,7 @@ const chapterIndexGroup: GroupField = {
   type: 'group',
   label: 'Chapter index',
   admin: {
+    hidden: true,
     description:
       'The four rows under the bio. Each has a short proof line and one button. The names come from Site settings → menu labels; the Contact line is built from Contact section → Contact details.',
   },
@@ -151,7 +152,7 @@ export const Home = contentGlobal({
   label: 'Home (hero)',
   admin: {
     description:
-      'The first screen: greeting, bio, the chapter index, portrait and "Now" card. Your name and job title come from Site settings.',
+      'The first screen: greeting, portrait and "Now" line. The bio is the large statement at the top of About me. Your name and job title come from Site settings.',
   },
   fields: [
     {
@@ -168,8 +169,7 @@ export const Home = contentGlobal({
               maxLength: 24,
               defaultValue: 'Hello, I’m',
               admin: {
-                description:
-                  'Small line above your name, typed out letter by letter, e.g. "Hello, I’m".',
+                description: 'Small line above your giant name, e.g. "Hello, I’m".',
               },
             },
             {
@@ -180,14 +180,12 @@ export const Home = contentGlobal({
               editor: bioEditor,
               admin: {
                 description:
-                  'Two short paragraphs. To add a highlighted chip, type "/" and choose Chip (or use + in the toolbar). Click a chip to change its words, icon or style.',
+                  'Shown as the large statement at the top of About me. Two short paragraphs. To add a highlighted chip, type "/" and choose Chip (or use + in the toolbar). Click a chip to change its words or style.',
               },
             },
+            // Retired with v3 (the pill menu replaced it). Hidden, so its values stay for a rollback.
+            chapterIndexGroup,
           ],
-        },
-        {
-          label: 'Chapter index',
-          fields: [chapterIndexGroup],
         },
         {
           label: 'Portrait & Now card',
@@ -205,7 +203,7 @@ export const Home = contentGlobal({
               label: '"Now" card',
               admin: {
                 description:
-                  'The small card on the portrait, shown on every screen size. On phones it sits just under the photo.',
+                  'The line under your job title in the hero, after a yellow dot: "Now: title · details".',
               },
               fields: [
                 {

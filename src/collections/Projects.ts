@@ -74,7 +74,7 @@ export const Projects: CollectionConfig = {
           name: 'logoOnDark',
           label: 'Logo for dark backgrounds (optional)',
           description:
-            'A light or white version for the dark site, as PNG or plain SVG. When set, it is used instead of the logo.',
+            'A light or white version for dark backgrounds, as PNG or plain SVG. The projects sit on the cream band, so the main logo is used; this one only when there is no main logo.',
           width: '50%',
           allowSvg: true,
         }),
