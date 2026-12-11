@@ -187,8 +187,9 @@ describe('contact details on the page', () => {
   const rows = (docs: ContentDocs) =>
     toSiteContent(docs).contact.methods.map((method) => [method.kind, method.value, method.href])
 
-  const contactProof = (content: ReturnType<typeof toSiteContent>) =>
-    content.hero.chapters.find((row) => row.id === 'contact')?.proof
+  /** The home stop's line on the About me time-zone line, or null while the line is hidden. */
+  const homeZone = (content: ReturnType<typeof toSiteContent>) =>
+    content.about.timeZones.find((stop) => stop.isHome)?.zoneName ?? null
 
   it('reads every value from Contact section → Contact details', () => {
     const content = toSiteContent(
@@ -201,8 +202,9 @@ describe('contact details on the page', () => {
       }),
     )
 
-    // The hero chapter index's Contact row
-    expect(contactProof(content)).toBe('Available for EU mornings · hello@example.com')
+    // The hero and the time-zone line show the availability as written
+    expect(content.site.availability).toBe('EU mornings')
+    expect(homeZone(content)).toBe('UTC+8 · EU mornings')
     // About facts that pull location and availability
     expect(content.about.facts.slice(0, 2)).toEqual([
       { label: 'Location', value: 'Manila, Philippines (UTC+8)', hideOnMobile: false },
@@ -212,7 +214,7 @@ describe('contact details on the page', () => {
     expect(content.site.footer.tagline).toBe(
       'Senior Frontend Engineer · Manila, Philippines (UTC+8)',
     )
-    // Mobile menu
+    // The testimonials' LinkedIn pill
     expect(content.site.email).toBe('hello@example.com')
     expect(content.site.linkedin).toEqual({
       url: 'https://www.linkedin.com/in/someone/',
@@ -261,7 +263,8 @@ describe('contact details on the page', () => {
     expect(content.site.email).toBe('')
     expect(content.site.linkedin).toBeNull()
     expect(rows(docs).map(([kind]) => kind)).toEqual(['location', 'availability'])
-    expect(contactProof(content)).toBe('Available for US business hours')
+    expect(content.site.availability).toBe('Working with teams worldwide, across time zones')
+    expect(content.testimonials.link).toBeNull()
 
     expect(
       toSiteContent(docsWith({ linkedinUrl: 'http://www.linkedin.com/in/deoco' })).site.linkedin,
@@ -277,7 +280,9 @@ describe('contact details on the page', () => {
     const content = toSiteContent(docs)
 
     expect(rows(docs).map(([kind]) => kind)).toEqual(['email', 'linkedin'])
-    expect(contactProof(content)).toBe('hello@example.com')
+    expect(content.site.availability).toBe('')
+    // Without a location, the time-zone line has no home stop, so it is hidden.
+    expect(homeZone(content)).toBeNull()
     expect(content.site.footer.tagline).toBe('Senior Frontend Engineer')
     expect(content.about.facts.map((fact) => fact.label)).not.toContain('Location')
     expect(content.about.facts.map((fact) => fact.label)).not.toContain('Availability')
@@ -293,7 +298,8 @@ describe('contact details on the page', () => {
     const content = toSiteContent(docs)
 
     expect(rows(docs).map(([kind]) => kind)).toEqual(['email', 'linkedin'])
-    expect(contactProof(content)).toBe('hello@example.com')
+    expect(content.site.availability).toBe('')
+    expect(homeZone(content)).toBeNull()
     expect(content.site.locationLine).toBe('')
     expect(content.site.footer.tagline).toBe('Senior Frontend Engineer')
   })
@@ -310,6 +316,7 @@ describe('contact details on the page', () => {
 
     expect(content.contact.methods).toEqual([])
     expect(content.site.email).toBe('')
-    expect(contactProof(content)).toBeNull()
+    expect(content.site.availability).toBe('')
+    expect(homeZone(content)).toBeNull()
   })
 })

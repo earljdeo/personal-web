@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatDateRange,
-  formatIndex,
   formatMonthYear,
   joinWithDots,
   keepDotsOnLine,
@@ -32,9 +31,7 @@ describe('format helpers', () => {
     )
   })
 
-  it('pads indexes and pluralizes counts', () => {
-    expect(formatIndex(1)).toBe('01')
-    expect(formatIndex(12)).toBe('12')
+  it('pluralizes counts', () => {
     expect(pluralize(10, 'skill')).toBe('10 skills')
     expect(pluralize(1, 'skill')).toBe('1 skill')
   })

@@ -59,54 +59,48 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
 
   it('is themed with the site’s palette, fonts, breakpoints and radii', () => {
     for (const declaration of [
-      '--bs-primary: #ff7a45;',
-      '--bs-success: #3dd68c;',
-      '--bs-danger: #ff5d6c;',
-      '--bs-body-bg: #0a0c10;',
-      '--bs-body-color: #f4f5f7;',
-      '--bs-border-color: #272d36;',
+      '--bs-primary: #ffb320;',
+      '--bs-danger: #ff8f7a;',
+      '--bs-body-bg: #0f0e0c;',
+      '--bs-body-color: #efe9de;',
+      '--bs-border-color: #36322b;',
       '--bs-body-font-family: var(--font-body);',
-      '--bs-font-monospace: var(--font-mono);',
-      '--bs-body-line-height: 1.625;',
-      '--bs-border-radius: 10px;',
+      '--bs-body-line-height: 1.55;',
+      '--bs-border-radius: 0;',
       '--bs-border-radius-pill: 999px;',
-      '--bs-breakpoint-md: 768px;',
-      '--bs-breakpoint-lg: 1024px;',
-      '--bs-breakpoint-xl: 1200px;',
-      '--bs-breakpoint-xxl: 1440px;',
     ]) {
       expect(expanded.css, declaration).toContain(declaration)
     }
+    // The design's breakpoints: `lg` is 1024px, where the header shows every pill.
+    expect(expanded.css).toMatch(/@media \(min-width: 1024px\) \{[^@]*\.d-lg-none/)
+    expect(expanded.css).toMatch(/@media \(min-width: 768px\) \{[^@]*\.w-md-auto/)
+    expect(expanded.css).not.toContain('--bs-success')
     // Dark theme only, and none of Bootstrap's own palette.
     expect(expanded.css).not.toContain('[data-bs-theme=dark]')
     expect(expanded.css).not.toContain('--bs-blue:')
     expect(expanded.css).not.toContain('--bs-gray-100:')
   })
 
-  it('includes the grid, forms, buttons and utilities the site uses', () => {
+  it('includes the forms, pills and utilities the site uses', () => {
     for (const selector of [
-      '.row',
-      '.col-lg',
-      '.col-md-6',
-      '.row-cols-md-2',
-      '.g-5',
-      '.gy-10',
-      '.g-md-4',
-      '.gx-lg-20',
       '.form-label',
       '.form-control',
       '.form-control.is-invalid',
       '.btn',
-      '.btn-accent',
-      '.btn-subtle',
-      '.btn-ghost',
+      '.btn-pill',
+      '.btn-sun',
+      '.btn-sm',
+      '.btn-lg',
+      '.btn-xl',
       '.list-unstyled',
       '.visually-hidden',
       '.w-100',
       '.w-md-auto',
       '.d-none',
-      '.d-lg-flex',
-      '.flex-lg-row',
+      '.d-lg-none',
+      '.d-lg-grid',
+      '.d-lg-inline',
+      '.d-lg-block',
       '.gap-3',
       '.mb-0',
       '.px-6',
@@ -118,6 +112,14 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
   it('leaves out what the site does not use', () => {
     for (const selector of [
       '.container',
+      // No grid: layouts use CSS grid in the component styles.
+      '.row',
+      '.col-lg',
+      '.g-5',
+      // The v1 buttons.
+      '.btn-accent',
+      '.btn-subtle',
+      '.btn-ghost',
       '.navbar',
       '.dropdown',
       '.modal',
@@ -151,7 +153,7 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
   it('keeps the site’s 2px focus ring on buttons instead of Bootstrap’s glow', () => {
     expect(expanded.css).toMatch(/\.btn \{\n\s+--bs-btn-focus-box-shadow: none;/)
     expect(expanded.css).toMatch(
-      /\.btn:focus-visible \{\n\s+outline: 2px solid var\(--color-focus-ring\);\n\s+outline-offset: 2px;/,
+      /\.btn:focus-visible \{\n\s+outline: 2px solid var\(--focus\);\n\s+outline-offset: 3px;/,
     )
     // Keyboard focus keeps the button's own colours (Bootstrap would show the hover colours).
     expect(expanded.css).toMatch(
@@ -159,13 +161,26 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
     )
   })
 
-  it('keeps the site’s button size, disabled cursor and colour fades', () => {
-    expect(expanded.css).toMatch(/\.btn \{[^}]*min-height: 48px;/)
+  it('draws the pills: 36px tall, colours from the band, instant colour swaps', () => {
+    expect(expanded.css).toMatch(/\.btn \{[^}]*min-height: 36px;/)
+    expect(expanded.css).toMatch(/\.btn \{[^}]*--bs-btn-border-radius: 999px;/)
+    expect(expanded.css).toMatch(/\.btn-pill \{\n\s+--bs-btn-color: var\(--fg\);/)
+    expect(expanded.css).toMatch(
+      /\.btn-sun \{\n\s+--bs-btn-color: #0f0e0c;\n\s+--bs-btn-bg: #ffb320;/,
+    )
+    // A cross-fade from ink to paper would pass through grey on grey.
+    expect(expanded.css).toMatch(/\.btn \{[^}]*transition: none;/)
     expect(expanded.css).toMatch(
       /\.btn:disabled \{\n\s+pointer-events: auto;\n\s+cursor: not-allowed;/,
     )
-    // Colour transitions are not switched off for reduced motion, as before Bootstrap.
     expect(expanded.css).not.toContain('prefers-reduced-motion: reduce')
+  })
+
+  it('underlines the form fields, with a sun line on focus and the error colour when invalid', () => {
+    expect(expanded.css).toMatch(/\.form-control \{\n\s+border-width: 0 0 1px;/)
+    expect(expanded.css).toContain('border-color: #ffb320;')
+    expect(expanded.css).toContain('box-shadow: 0 1px 0 #ffb320;')
+    expect(expanded.css).toContain('box-shadow: 0 1px 0 #ff8f7a;')
   })
 
   it('restores the site’s base rules after Reboot', () => {
@@ -179,7 +194,7 @@ describe('Bootstrap theme (src/styles/bootstrap.scss)', () => {
     expect(expanded.css).toMatch(/label \{\n\s+display: inline;/)
   })
 
-  it('stays within the CSS size budget (about 10 KB gzipped today, at most 12 KB)', () => {
+  it('stays within the CSS size budget (about 8 KB gzipped today, at most 12 KB)', () => {
     expect(gzipSync(compressed.css, { level: 9 }).length).toBeLessThanOrEqual(12_000)
   })
 })
@@ -192,9 +207,25 @@ describe('Site styles', () => {
 
   it('the design tokens take their colours from the shared palette', () => {
     const { css } = compile(path.join(stylesDir, 'site.scss'))
-    expect(css).toContain('--ember-500: #ff7a45;')
-    expect(css).toContain('--neutral-950: #0a0c10;')
-    expect(css).toContain('--white-alpha-6: rgba(255, 255, 255, 0.06);')
+    expect(css).toContain('--ink: #0f0e0c;')
+    expect(css).toContain('--paper: #efe9de;')
+    expect(css).toContain('--sun: #ffb320;')
+    expect(css).toContain('--hero-black: #060403;')
+  })
+
+  it('every movement waits for "no reduced motion", and scroll-driven motion for support', () => {
+    const { css } = compile(path.join(stylesDir, 'site.scss'))
+    // Each animation sits inside a reduced-motion check (and, on a scroll timeline, a support check).
+    const blocks = css.split(/\n(?=\S)/)
+    for (const block of blocks.filter((text) => /animation(-name)?:/.test(text))) {
+      expect(block, block.slice(0, 120)).toMatch(/@media \(prefers-reduced-motion: no-preference\)/)
+      if (block.includes('animation-timeline')) {
+        expect(block, block.slice(0, 120)).toMatch(/@supports \(animation-timeline: view\(\)\)/)
+      }
+    }
+    // The job slides pin only where a whole slide fits, and un-pin while "more" is open.
+    expect(css).toMatch(/\(min-width: 1024px\) and \(min-height: 760px\)/)
+    expect(css).toContain('.experience-slide:has(.experience-more[open])')
   })
 
   it('the website loads Bootstrap first, then the site styles; the admin loads neither', () => {
@@ -257,8 +288,8 @@ describe('Component partials and class names', () => {
     expect(names.length).toBeGreaterThan(0)
 
     const isOwn = (name: string) => name === block || name.startsWith(`${block}-`)
-    // `is-*` states, and `js-anim`, which the inline head script sets on <html> for the intro.
-    const isShared = (name: string) => /^is-/.test(name) || name === 'js-anim'
+    // `is-*` states only.
+    const isShared = (name: string) => /^is-/.test(name)
     expect(names.filter((name) => !isOwn(name) && !isShared(name))).toEqual([])
     expect(names.filter((name) => !CLASS_NAME.test(name))).toEqual([])
 

@@ -46,7 +46,14 @@ test.describe('Readable class names', () => {
     const names = await expectReadableClassNames(page)
     // The site's own classes and Bootstrap's are both in use.
     expect(names).toEqual(
-      expect.arrayContaining(['hero', 'contact-form', 'row', 'btn', 'btn-accent', 'form-control']),
+      expect.arrayContaining([
+        'hero',
+        'contact-form',
+        'btn',
+        'btn-pill',
+        'btn-sun',
+        'form-control',
+      ]),
     )
 
     await page.locator('#contact form button[type="submit"]').click()
@@ -57,7 +64,7 @@ test.describe('Readable class names', () => {
   test('the mobile menu uses only readable class names', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openHome(page)
-    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
     expect(await expectReadableClassNames(page)).toContain('site-header-menu')
   })
