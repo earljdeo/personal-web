@@ -229,12 +229,15 @@ test.describe('Homepage: layout', () => {
   }
 
   test('the fonts come from the site itself, never from Google', async ({ page }) => {
-    const requests: string[] = []
-    page.on('request', (request) => requests.push(request.url()))
+    const requests: URL[] = []
+    page.on('request', (request) => requests.push(new URL(request.url())))
     await openHome(page)
     await page.evaluate(() => document.fonts.ready)
-    expect(requests.filter((url) => /fonts\.(googleapis|gstatic)\.com/.test(url))).toEqual([])
-    expect(requests.some((url) => url.startsWith(BASE_URL) && url.endsWith('.woff2'))).toBe(true)
+    const googleHosts = ['fonts.googleapis.com', 'fonts.gstatic.com']
+    expect(requests.filter((url) => googleHosts.includes(url.hostname))).toEqual([])
+    expect(requests.some((url) => url.origin === BASE_URL && url.pathname.endsWith('.woff2'))).toBe(
+      true,
+    )
   })
 })
 
