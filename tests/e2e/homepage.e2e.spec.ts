@@ -313,7 +313,8 @@ test.describe('Homepage: motion', () => {
     for (const toggle of [...all, ...all.slice().reverse()]) {
       await toggle.focus()
       expect(await toggle.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
-      expect(await isUncovered(toggle)).toBe(true)
+      // The page scrolls smoothly to the focused control, so wait for it to arrive.
+      await expect.poll(() => isUncovered(toggle)).toBe(true)
     }
   })
 })
