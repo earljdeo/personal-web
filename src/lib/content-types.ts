@@ -1,9 +1,14 @@
-import type { ChipVariant, LexicalRoot } from './bio'
+import type { LexicalRoot } from './bio'
 import type { ContentIconName } from './icons'
 
 /** What the page renders. Built from Payload documents (or the dev fallback) in content-mapper.ts. */
 
-export type SectionId = 'home' | 'about' | 'resume' | 'experiences' | 'contact'
+/**
+ * The page's sections, in page order. The ids are the page's addresses (`#resume` is the Skills
+ * section), kept from v1 so old links, the scroll-spy and the checks keep working.
+ */
+export type SectionId =
+  'home' | 'about' | 'experiences' | 'projects' | 'resume' | 'testimonials' | 'contact'
 
 export type ImageAsset = {
   url: string
@@ -13,43 +18,13 @@ export type ImageAsset = {
 }
 
 export type SectionHeading = {
-  index: string
-  name: string
   title: string
   lede: string | null
   mobileLede: string | null
 }
 
-/** `index` is the chapter number ("01" for About Me); Home has none. */
-export type NavItem = { id: SectionId; label: string; index: string | null }
-
-/** The four sections after the hero, listed by the hero's chapter index. */
-export type ChapterId = Exclude<SectionId, 'home'>
-
-/** One row of the hero's chapter index. Its action comes from `doors` (or `readMoreLabel`). */
-export type ChapterRow = {
-  id: ChapterId
-  /** "01" to "04", the same number as the section heading. */
-  number: string
-  /** The menu label, e.g. "About Me". */
-  name: string
-  href: `#${ChapterId}`
-  /** Shown with its figures emphasized; null hides the line. */
-  proof: string | null
-}
-
-/** A same-page or file link with its visible label. */
-export type DoorLink = { href: string; label: string }
-
-/**
- * The three ways into the page, shared by the chapter index and the phone menu: the résumé PDF
- * (null while none is uploaded), the work and the contact form.
- */
-export type Doors = {
-  resume: (DoorLink & { compactLabel: string }) | null
-  work: DoorLink
-  message: DoorLink
-}
+/** A menu pill. Home is the "DC" pill, so it is not listed. */
+export type NavItem = { id: Exclude<SectionId, 'home'>; label: string }
 
 export type ContactMethodKind = 'email' | 'linkedin' | 'location' | 'availability'
 
@@ -61,23 +36,46 @@ export type ContactMethod = {
   isExternal: boolean
 }
 
-export type TimelineEntry = {
+/** One stop on the About me time-zone line. `timeZone` is null when its clock is hidden. */
+export type TimeZoneStop = {
+  label: string
+  timeZone: string | null
+  zoneName: string
+  isHome: boolean
+}
+
+export type ExperienceSlideData = {
   id: string
   role: string
-  companyLine: string
+  company: string
+  companyContext: string
+  /** "Remote · Part-time" */
   meta: string
   dateRange: string
   isCurrent: boolean
   highlights: string[]
+  logo: ImageAsset | null
+  /** A logo with the company name in it is shown larger. */
+  logoIncludesName: boolean
 }
 
-export type ProjectCardData = {
+export type ProjectRowData = {
   id: string
   title: string
   kicker: string
   description: string
   stack: string[]
   logo: ImageAsset | null
+  url: string | null
+}
+
+export type TestimonialData = {
+  id: string
+  /** Without quotation marks at either end: the page adds them. */
+  quote: string
+  name: string
+  role: string
+  company: string
   url: string | null
 }
 
@@ -103,55 +101,70 @@ export type SiteContent = {
     fullName: string
     jobTitle: string
     monogram: string
+    location: string
+    /** "UTC+8" */
+    timezone: string
     /** "Central Luzon, Philippines (UTC+8)" */
     locationLine: string
-    timezone: string
     availability: string
+    /** A checked IANA zone for the live clock, or null to hide the clock. */
+    clockTimeZone: string | null
     email: string
     linkedin: { url: string; label: string } | null
     footer: { copyright: string; tagline: string }
     seo: { title: string; description: string }
   }
+  /** The "DC" pill's link name, after the display name ("Deo Co, Home"). */
+  homeLabel: string
+  /** The sections after the hero that have content, in page order. */
   nav: NavItem[]
   resumeDownload: { url: string; label: string; shortLabel: string } | null
-  doors: Doors
   hero: {
     greeting: string
-    bio: LexicalRoot | null
-    chapters: ChapterRow[]
-    /** Row 01's quiet text link ("Read more"). */
-    readMoreLabel: string
     portrait: ImageAsset | null
-    nowCard: { label: string; title: string; details: string } | null
+    /** "Now: Senior Frontend Engineer · Gravstein Norge" */
+    now: { label: string; text: string } | null
   }
   about: {
+    /** The section's small heading: the menu label ("About Me"). */
+    label: string
+    bio: LexicalRoot | null
+    /** Two client stops and the home stop, or empty to hide the line. */
+    timeZones: TimeZoneStop[]
     heading: SectionHeading
     avatar: ImageAsset | null
-    name: string
-    subtitle: string
-    shortSubtitle: string
     facts: Array<{ label: string; value: string; hideOnMobile: boolean }>
     summaryLead: string
     summaryBody: string
     industriesLabel: string
     industries: string[]
-    infoCards: Array<{ icon: ContentIconName; title: string; body: string; tags: string[] }>
+    infoCards: Array<{ title: string; body: string; tags: string[] }>
     funFacts: {
       title: string
       items: Array<{ icon: ContentIconName; label: string }>
     }
   }
-  resume: {
-    heading: SectionHeading
-    skillGroups: Array<{ title: string; skills: string[]; openOnMobile: boolean }>
-    banner: { title: string; description: string; shortDescription: string }
-  }
   experience: {
     heading: SectionHeading
-    entries: TimelineEntry[]
-    projectsTitle: string
-    projectsNote: string
-    projects: ProjectCardData[]
+    entries: ExperienceSlideData[]
+  }
+  projects: {
+    title: string
+    note: string
+    items: ProjectRowData[]
+  }
+  resume: {
+    heading: SectionHeading
+    /** The moving strip; empty hides it. */
+    marqueeSkills: string[]
+    skillGroups: Array<{ title: string; skills: string[] }>
+    banner: { title: string; description: string; shortDescription: string }
+  }
+  testimonials: {
+    title: string
+    /** The LinkedIn pill, or null while there is no LinkedIn profile URL. */
+    link: { url: string; label: string } | null
+    items: TestimonialData[]
   }
   contact: {
     heading: SectionHeading
@@ -159,5 +172,3 @@ export type SiteContent = {
     form: ContactFormCopy
   }
 }
-
-export type BioChipData = { icon: ContentIconName; label: string; variant: ChipVariant }

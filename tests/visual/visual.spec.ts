@@ -61,34 +61,6 @@ test.describe('Homepage', () => {
     })
   })
 
-  test('contact row hover', async ({ page }) => {
-    await openHome(page)
-    const row = page.locator('#contact ul a').first()
-    test.skip((await row.count()) === 0, 'The content has no linked contact rows.')
-    await row.hover()
-    // The rows, not the whole section: scrolling a tall section would move the row from the mouse.
-    // Their own boxes, not the list's: as a grid column, the list's box includes the gutter.
-    const edges = await page
-      .locator('#contact ul')
-      .first()
-      .locator(':scope > li')
-      .evaluateAll((items) =>
-        items.map((item) => {
-          const { left, top, right, bottom } = item.getBoundingClientRect()
-          return { left, top, right, bottom }
-        }),
-      )
-    const x = Math.floor(Math.min(...edges.map((edge) => edge.left)))
-    const y = Math.floor(Math.min(...edges.map((edge) => edge.top)))
-    const clip = {
-      x,
-      y,
-      width: Math.ceil(Math.max(...edges.map((edge) => edge.right))) - x,
-      height: Math.ceil(Math.max(...edges.map((edge) => edge.bottom))) - y,
-    }
-    await expect(page).toHaveScreenshot('contact-row-hover.png', { clip })
-  })
-
   test('input focus', async ({ page }) => {
     await openHome(page)
     await page.locator('#contact form').getByRole('textbox').first().click()
@@ -110,54 +82,58 @@ test.describe('Homepage', () => {
     await expect(page.locator('#contact form')).toHaveScreenshot('invalid-input-hover.png')
   })
 
-  test('button hover', async ({ page }) => {
+  /** A pill on each band: the hero (header), cream (testimonials), ink (contact), the footer. */
+  const pills = (page: Page) => [
+    page.locator('.site-header-link').first(),
+    page.locator('#testimonials a.btn-pill'),
+    page.locator('#contact a.btn-pill').first(),
+    page.locator('footer button'),
+  ]
+
+  test('pill hover', async ({ page }) => {
     await openHome(page)
-    // The chapter index's quiet text link and its first outlined pill, and the footer's ghost
-    // button.
-    const buttons = [
-      page.locator('#home nav a.text-link').first(),
-      page.locator('#home nav a.btn-subtle').first(),
-      page.locator('footer button'),
-    ]
-    for (const [index, button] of buttons.entries()) {
-      await button.hover()
-      await expect(page).toHaveScreenshot(`button-hover-${index + 1}.png`, {
-        clip: await around(button),
+    for (const [index, pill] of pills(page).entries()) {
+      if (!(await pill.isVisible())) continue
+      await pill.hover()
+      await expect(page).toHaveScreenshot(`pill-hover-${index + 1}.png`, {
+        clip: await around(pill),
       })
     }
   })
 
-  test('button keyboard focus', async ({ page }) => {
+  test('pill keyboard focus', async ({ page }) => {
     await openHome(page)
-    for (const [index, button] of [
-      page.locator('#home nav a.btn-subtle').first(),
-      page.locator('footer button'),
-    ].entries()) {
+    for (const [index, pill] of pills(page).entries()) {
+      if (!(await pill.isVisible())) continue
       // Focus from a script, before any mouse use, counts as keyboard focus (:focus-visible).
-      await button.focus()
-      expect(await button.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
-      await expect(page).toHaveScreenshot(`button-focus-${index + 1}.png`, {
-        clip: await around(button),
+      await pill.focus()
+      expect(await pill.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
+      await expect(page).toHaveScreenshot(`pill-focus-${index + 1}.png`, {
+        clip: await around(pill),
       })
     }
   })
 
   test('mobile menu open', async ({ page }) => {
     await openHome(page)
-    const openMenu = page.getByRole('button', { name: 'Open menu' })
+    const openMenu = page.getByRole('button', { name: 'Menu', exact: true })
     test.skip(!(await openMenu.isVisible()), 'The full navigation shows at this width.')
     await openMenu.click()
     await expect(page.getByRole('button', { name: 'Close menu' })).toBeVisible()
     await expect(page).toHaveScreenshot('mobile-menu-open.png')
   })
 
-  test('resume group open', async ({ page }) => {
-    await openHome(page)
-    const closedGroup = page.locator('#resume button[aria-expanded="false"]').first()
-    test.skip((await closedGroup.count()) === 0, 'Skill groups are always open at this width.')
-    await closedGroup.click()
-    await expect(page.locator('#resume button[aria-expanded="true"]').first()).toBeVisible()
-    await expect(page.locator('#resume')).toHaveScreenshot('resume-group-open.png')
+  test.describe('with motion allowed', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+    test('paused skills strip', async ({ page }) => {
+      await openHome(page)
+      const pause = page.getByRole('button', { name: 'Pause the moving skills' })
+      test.skip((await pause.count()) === 0, 'The content has no strip skills.')
+      await pause.click()
+      await page.mouse.move(0, 0)
+      await expect(page.locator('.skills-marquee')).toHaveScreenshot('strip-paused.png')
+    })
   })
 })
 

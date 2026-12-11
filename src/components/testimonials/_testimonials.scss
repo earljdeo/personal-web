@@ -1,0 +1,109 @@
+// Testimonials (testimonials.tsx), on the paper band: the recommendations in three ruled columns.
+// Their attributions start on one line whatever the quote length (subgrid).
+@use '../../styles/mixins' as *;
+
+.testimonials-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 32px;
+}
+
+.testimonials-title {
+  @include display-type(clamp(64px, 12.4vw, 200px));
+}
+
+.testimonials-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 72px;
+  margin-top: clamp(56px, 7vw, 96px);
+
+  @include respond-below(lg) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+}
+
+.testimonials-item {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding-top: 4px;
+
+  // The column rule sits in the middle of the gap, so every column gets the same text width.
+  & + &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -36px;
+    border-left: 1px solid var(--ink);
+  }
+
+  @include respond-below(lg) {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px 0 36px;
+    border-top: 1px solid var(--ink);
+
+    & + &::before {
+      display: none;
+    }
+  }
+}
+
+.testimonials-quote {
+  margin: 0;
+
+  p {
+    font-size: clamp(18px, 1vw + 6px, 22px);
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    // The opening quotation mark hangs outside the text edge, so every line starts aligned.
+    text-indent: -0.42em;
+    text-wrap: pretty;
+
+    &::before {
+      content: '“';
+    }
+
+    &::after {
+      content: '”';
+    }
+
+    @include respond-below(lg) {
+      max-width: 36em;
+    }
+  }
+}
+
+.testimonials-source {
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+
+  @include respond-below(lg) {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.testimonials-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.testimonials-name--link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}

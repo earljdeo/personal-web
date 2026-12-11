@@ -2,35 +2,34 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 
 import { Icon, type IconName } from '@/components/icons/icon'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'pill' | 'sun'
+type Size = 'sm' | 'md' | 'lg' | 'xl'
 
-/** Bootstrap's `btn` with the site's variants, themed in src/styles/bootstrap.scss (§3.1). */
-const VARIANT_CLASS: Record<Variant, string> = {
-  primary: 'btn-accent',
-  secondary: 'btn-subtle',
-  ghost: 'btn-ghost',
-}
+/** Bootstrap's `btn` with the site's pill variants and sizes, themed in src/styles/bootstrap.scss. */
+const VARIANT_CLASS: Record<Variant, string> = { pill: 'btn-pill', sun: 'btn-sun' }
+const SIZE_CLASS: Record<Size, string> = { sm: 'btn-sm', md: '', lg: 'btn-lg', xl: 'btn-xl' }
 
 type CommonProps = {
+  /** `pill` is outlined in the band's colours; `sun` is the one filled accent. */
   variant?: Variant
+  size?: Size
+  /** Shown after the label. */
   icon?: IconName
-  /** Full width on phones (stacked layouts), natural width from tablet up. */
+  /** Full width on phones, natural width from tablet up. */
   isFullWidthOnMobile?: boolean
-  /** Full width at every size. */
-  isFullWidth?: boolean
   children: ReactNode
 }
 
-function classNames({
-  variant = 'primary',
-  isFullWidthOnMobile,
-  isFullWidth,
-}: Omit<CommonProps, 'children'>) {
+function classNames(
+  { variant = 'pill', size = 'md', isFullWidthOnMobile }: Omit<CommonProps, 'children'>,
+  className?: string,
+) {
   return [
     'btn',
     VARIANT_CLASS[variant],
-    // Bootstrap's width utilities: full width always, or only below tablet width.
-    isFullWidth ? 'w-100' : isFullWidthOnMobile ? 'w-100 w-md-auto' : '',
+    SIZE_CLASS[size],
+    isFullWidthOnMobile ? 'w-100 w-md-auto' : '',
+    className,
   ]
     .filter(Boolean)
     .join(' ')
@@ -39,28 +38,23 @@ function classNames({
 function Content({ icon, children }: Pick<CommonProps, 'icon' | 'children'>) {
   return (
     <>
-      <span>{children}</span>
-      {icon ? <Icon name={icon} size={18} /> : null}
+      {children}
+      {icon ? <Icon name={icon} size={16} strokeWidth={1.75} /> : null}
     </>
   )
 }
 
 export function ButtonLink({
   variant,
+  size,
   icon,
   isFullWidthOnMobile,
-  isFullWidth,
   children,
   className,
   ...anchorProps
 }: CommonProps & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a
-      {...anchorProps}
-      className={[classNames({ variant, isFullWidthOnMobile, isFullWidth }), className]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <a {...anchorProps} className={classNames({ variant, size, isFullWidthOnMobile }, className)}>
       <Content icon={icon}>{children}</Content>
     </a>
   )
@@ -68,9 +62,9 @@ export function ButtonLink({
 
 export function Button({
   variant,
+  size,
   icon,
   isFullWidthOnMobile,
-  isFullWidth,
   children,
   className,
   type = 'button',
@@ -80,9 +74,7 @@ export function Button({
     <button
       {...buttonProps}
       type={type}
-      className={[classNames({ variant, isFullWidthOnMobile, isFullWidth }), className]
-        .filter(Boolean)
-        .join(' ')}
+      className={classNames({ variant, size, isFullWidthOnMobile }, className)}
     >
       <Content icon={icon}>{children}</Content>
     </button>

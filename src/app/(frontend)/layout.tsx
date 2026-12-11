@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import { Big_Shoulders, Host_Grotesk } from 'next/font/google'
 import React, { type CSSProperties } from 'react'
 import { Analytics } from '@vercel/analytics/next'
 
@@ -9,30 +9,20 @@ import { getSiteContent } from '@/lib/content'
 import '@/styles/bootstrap.scss'
 import '@/styles/site.scss'
 
-// Self-hosted at build time by next/font: no requests to Google from visitors' browsers.
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500'], display: 'swap' })
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap' })
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  display: 'swap',
-})
+// Self-hosted at build time by next/font: no requests to Google from visitors' browsers. One
+// variable file each covers every weight the design uses; the display face's optical-size axis
+// gives its large-size cut automatically.
+const bigShoulders = Big_Shoulders({ subsets: ['latin'], axes: ['opsz'], display: 'swap' })
+const hostGrotesk = Host_Grotesk({ subsets: ['latin'], display: 'swap' })
 
 /**
  * The font families as the custom properties _tokens.scss reads, set inline on <html>. This
  * replaces next/font's generated `.variable` classes, so the page has no hashed class names.
  */
 const FONT_VARIABLES = {
-  '--font-space-grotesk': spaceGrotesk.style.fontFamily,
-  '--font-inter': inter.style.fontFamily,
-  '--font-jetbrains-mono': jetBrainsMono.style.fontFamily,
+  '--font-big-shoulders': bigShoulders.style.fontFamily,
+  '--font-host-grotesk': hostGrotesk.style.fontFamily,
 } as CSSProperties
-
-/**
- * Enables the hero intro animation only when motion is allowed (design handoff §6). The class is
- * removed after 4 s as a safety net, so nothing can stay hidden. Static string, no user data.
- */
-const MOTION_SCRIPT = `(function(){try{var d=document.documentElement;if(window.matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('js-anim');setTimeout(function(){d.classList.remove('js-anim')},4000)}}catch(e){}})();`
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSiteContent()
@@ -43,17 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0a0c10',
+  // The hero's studio black, the first thing on screen.
+  themeColor: '#060403',
   colorScheme: 'dark',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The motion script adds a class to <html> before React hydrates.
-    <html lang="en" style={FONT_VARIABLES} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
-      </head>
+    <html lang="en" style={FONT_VARIABLES}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content

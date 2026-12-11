@@ -1,260 +1,244 @@
+// Contact (contact.tsx and contact-form.tsx), on the ink band: the big title with its drawn arrow,
+// the email and LinkedIn pills, the location and availability, and the form with its error and
+// sent states. The inputs are Bootstrap `form-control`s, themed as underlined fields in
+// bootstrap.scss; a field with an error also has `is-invalid`.
 @use '../../styles/mixins' as *;
 
-// Contact (design handoff §4.6): contact rows (§3.10) and the form card with its error and sent
-// states (§3.11). Used by contact.tsx and contact-form.tsx.
-//
-// Layout comes from Bootstrap's grid: `.contact-body` is a `row` (the rows and the form stack
-// with a 40px gap, then sit side by side from lg with an 80px gap), and `.contact-field-row` puts
-// the name and email fields side by side from md. The inputs are Bootstrap `form-control`s.
+.contact {
+  padding-bottom: clamp(72px, 8vw, 120px);
+}
 
-// ---------- Contact rows (§3.10) ----------
+// ---------- "Let's work together" ----------
 
-// Also has Bootstrap's `list-unstyled`. As a column of `.contact-body`, it takes the row's gutter
-// as horizontal padding, so it sets no margin or padding of its own.
-.contact-methods {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.contact-head {
+  position: relative;
+}
 
-  @include respond-above(lg) {
-    flex: none;
-    // 480px of content, plus the gutter padding on both sides.
-    width: calc(480px + var(--bs-gutter-x));
+.contact-title {
+  @include display-type(clamp(84px, 16.6vw, 280px), 0.78);
+  letter-spacing: -0.014em;
+
+  @include respond-below(md) {
+    font-size: 22vw;
   }
 }
 
-.contact-method {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  @include surface-card;
-  color: inherit;
-  text-decoration: none;
-}
+.contact-arrow {
+  position: absolute;
+  right: 0;
+  bottom: -6%;
+  width: clamp(150px, 19vw, 290px);
+  overflow: visible;
 
-// A row that links somewhere (email, LinkedIn).
-.contact-method--link {
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
-
-  &:hover {
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-surface-raised);
-
-    .contact-method-arrow {
-      color: var(--color-text-accent);
-    }
+  @include respond-below(md) {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    display: block;
+    width: 130px;
+    margin: 12px 0 0 auto;
   }
 }
 
-.contact-method-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  color: var(--color-text-accent);
-  background-color: var(--color-bg-accent-subtle);
+.contact-arrow-line {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.contact-method-text {
+@include scroll-motion-ok {
+  .contact-head {
+    view-timeline: --contact-head block;
+  }
+
+  .contact-arrow-line {
+    stroke-dasharray: 1;
+    animation: site-draw linear both;
+    animation-duration: 1ms;
+    animation-timeline: --contact-head;
+    animation-range: entry 40% cover 48%;
+  }
+
+  .contact-arrow-head {
+    animation-range: cover 46% cover 52%;
+  }
+}
+
+// ---------- Details ----------
+
+.contact-grid {
+  @include page-grid(56px);
+  margin-top: clamp(64px, 8vw, 120px);
+  padding-top: 40px;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.contact-info {
+  grid-column: 1 / 6;
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+  }
+}
+
+.contact-lede {
+  max-width: 30em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--paper-soft);
+}
+
+.contact-links {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 36px;
 }
 
-.contact-method-label {
-  color: var(--color-text-muted);
-  @include type(label-mono);
-}
-
-// Never hyphenated. An email may still break anywhere if it must; the LinkedIn value breaks
-// only after "linkedin.com/in/" (contact.tsx), because its handle never wraps.
-.contact-method-value {
-  @include type(body-m);
-  color: var(--color-text-primary);
+// An email address may break anywhere if it must, rather than overflow a phone screen.
+.contact-email {
+  max-width: 100%;
+  white-space: normal;
   overflow-wrap: anywhere;
-  hyphens: manual;
 
-  @include respond-above(md) {
-    @include type(body-l);
+  @include respond-below(md) {
+    --bs-btn-font-size: 20px;
+
+    min-height: 56px;
   }
 }
 
-.contact-method-handle {
+.contact-link {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.contact-link-handle {
   white-space: nowrap;
 }
 
-.contact-method-arrow {
-  flex: none;
-  color: var(--color-text-muted);
-  transition: color 150ms ease;
+.contact-facts {
+  margin-top: 40px;
 }
 
-// ---------- Form card ----------
+.contact-fact {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--rule-dark);
 
-// Also has Bootstrap's `col-12 col-lg`: full width, then the rest of the row from lg. It is the
-// target of "Send a message", so it lands below the sticky header.
-.contact-form-column {
-  min-width: 0;
-  scroll-margin-top: var(--nav-offset);
-}
-
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  @include surface-card(var(--radius-xl));
-
-  @include respond-above(lg) {
-    gap: var(--space-6);
-    padding: var(--space-10);
+  @include respond-below(md) {
+    grid-template-columns: 104px minmax(0, 1fr);
   }
 }
 
-.contact-form-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.contact-fact-key {
+  @include caps-label(12px, 1.6);
+  font-weight: 500;
+  color: var(--paper-soft);
+}
+
+.contact-fact-value {
+  margin: 0;
+  font-size: 16px;
+}
+
+// ---------- The form ----------
+
+// The target of "Send a message": it lands below the fixed header (scroll-padding in _base.scss).
+.contact-form-column {
+  position: relative;
+  grid-column: 7 / 13;
+
+  @include respond-below(lg) {
+    grid-column: 1 / -1;
+  }
 }
 
 .contact-form-title {
-  @include type(h4);
+  @include display-type(clamp(32px, 3vw, 44px), 1, 800, 0);
 
-  // Focused by an anchor jump, without a ring (like the section headings).
   &:focus {
     outline: none;
   }
 }
 
 .contact-form-hint {
-  @include type(body-s);
-  color: var(--color-text-secondary);
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--paper-soft);
 }
 
 .contact-error-summary {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-status-error);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-error-subtle);
-  @include type(label-field);
-  color: var(--color-text-primary);
+  gap: 10px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--error);
+  color: var(--error);
+  font-size: 16px;
 
   &:focus {
     outline: none;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
   }
 }
 
 .contact-error-summary-icon {
   flex: none;
-  color: var(--color-status-error);
+  margin-top: 2px;
 }
 
-// Inside `.contact-field-row` (a Bootstrap row), fields take the row's gutters as padding.
 .contact-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  margin-top: 28px;
 }
 
 // Also has Bootstrap's `form-label`.
 .contact-label {
-  @include type(label-field);
-  color: var(--color-text-primary);
+  @include caps-label(12px, 1.6);
+  display: block;
+  margin-bottom: 6px;
+  color: var(--paper-soft);
 }
 
-// Also has Bootstrap's `form-control`, which draws the colours, padding, border, the focus ring
-// (a 1px ring on the 1px accent border, so the box never changes size, §3.11) and the disabled
-// state. A field with an error also has `is-invalid`.
+// Also has Bootstrap's `form-control` (underline, focus and invalid colours).
 .contact-input {
-  min-height: 50px;
-  // Paint the background under the border too, as before, so the rounded corners blend the same.
-  // Bootstrap clips it to the padding box.
-  background-clip: border-box;
+  padding-bottom: 12px;
 
-  &:hover {
-    border-color: var(--color-border-strong);
-  }
-
-  // Focus and disabled win over hover.
+  // Bootstrap's own outline is replaced by the sun underline.
   &:focus {
-    border-color: var(--color-accent-default);
-  }
-
-  &:disabled {
-    border-color: var(--color-border-subtle);
-  }
-
-  // An invalid field keeps a 1px error ring, also when hovered.
-  &.is-invalid,
-  &.is-invalid:hover,
-  &.is-invalid:focus {
-    border-color: var(--color-status-error);
-    box-shadow: 0 0 0 1px var(--color-status-error);
+    outline: none;
   }
 }
 
 textarea.contact-input {
-  min-height: 140px;
+  min-height: 136px;
   resize: vertical;
 }
 
 .contact-field-error {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  @include type(caption);
-  color: var(--color-status-error);
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--error);
 
   svg {
     flex: none;
-    margin-top: 1px;
-  }
-}
-
-.contact-form-footer {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-4);
-
-  @include respond-above(md) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-.contact-privacy {
-  @include type(caption);
-  color: var(--color-text-muted);
-}
-
-.contact-submit {
-  flex: none;
-
-  // Keep the button on the right from tablet up, also when the optional privacy note is empty
-  // (space-between alone would push a lone button to the left). Phones: full width, note below.
-  @include respond-above(md) {
-    margin-inline-start: auto;
   }
 }
 
 // The honeypot field: off-screen rather than display: none, so bots still find and fill it.
-// The class name is deliberately plain.
 .contact-extra {
   position: absolute;
   left: -10000px;
@@ -263,16 +247,32 @@ textarea.contact-input {
   overflow: hidden;
 }
 
+.contact-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.contact-privacy {
+  font-size: 14px;
+  color: var(--paper-soft);
+}
+
+.contact-submit {
+  margin-left: auto;
+}
+
 // ---------- Sent state ----------
 
 .contact-success {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-status-success);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-surface-raised);
+  gap: 12px;
+  margin-bottom: 28px;
+  padding-top: 8px;
 
   &:focus {
     outline: none;
@@ -281,15 +281,15 @@ textarea.contact-input {
 
 .contact-success-icon {
   flex: none;
-  color: var(--color-status-success);
+  margin-top: 6px;
+  color: var(--sun);
 }
 
 .contact-success-title {
-  @include type(label-field);
-  color: var(--color-text-primary);
+  @include display-type(clamp(32px, 3vw, 44px), 1, 800, 0);
 }
 
 .contact-success-body {
-  @include type(body-s);
-  color: var(--color-text-secondary);
+  margin-top: 8px;
+  color: var(--paper-soft);
 }

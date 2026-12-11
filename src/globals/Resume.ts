@@ -6,7 +6,7 @@ export const Resume = contentGlobal({
   label: 'Resume & skills',
   admin: {
     description:
-      'Skill groups and your résumé PDF. The PDF is used by the nav button, the mobile menu and the download banner.',
+      'The Skills section and your résumé PDF. The PDF is used by the menu pill, the phone menu and the résumé band under the skills.',
   },
   fields: [
     {
@@ -38,7 +38,7 @@ export const Resume = contentGlobal({
               maxRows: 12,
               admin: {
                 description:
-                  'Cards of skills, three per row on desktop. The skill count ("10 skills") is worked out automatically.',
+                  'Groups of skills, shown as ruled columns: three per row on desktop. The skill count ("10 skills") is worked out automatically.',
                 ...rowLabelAdmin,
               },
               fields: [
@@ -65,7 +65,9 @@ export const Resume = contentGlobal({
                   type: 'checkbox',
                   label: 'Start open on phones',
                   defaultValue: false,
+                  // Groups no longer fold on phones; kept (hidden) so a rollback still has it.
                   admin: {
+                    hidden: true,
                     description:
                       'On phones the groups are collapsible. Tick the ones that start open.',
                   },
@@ -97,7 +99,10 @@ export const Resume = contentGlobal({
                   label: 'Download button text',
                   required: true,
                   defaultValue: 'Download Resume (PDF)',
-                  admin: { width: '50%', description: 'Used in the banner and the mobile menu.' },
+                  admin: {
+                    width: '50%',
+                    description: 'Used in the résumé band and the phone menu.',
+                  },
                 },
                 {
                   name: 'shortDownloadLabel',

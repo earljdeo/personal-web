@@ -1,86 +1,89 @@
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
-import type { Doors, SiteContent } from '@/lib/content-types'
+import { LiveClock } from '@/components/ui/live-clock'
+import type { SiteContent } from '@/lib/content-types'
 import { keepDotsOnLine } from '@/lib/format'
-import { getHeroTimeline } from '@/lib/hero-timeline'
-
-import { Bio } from './bio'
-import { ChapterIndex } from './chapter-index'
-import { HeroHeading } from './hero-heading'
 
 type Props = {
   hero: SiteContent['hero']
   site: SiteContent['site']
-  doors: Doors
 }
 
-const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
-
-/** Marks an element that fades and lifts in during the intro animation, after its --d delay. */
-const ENTER = 'hero-enter'
+/** "Deo Co" → [["D","E","O"], ["C","O"]], each letter numbered in reading order for the intro. */
+function letters(name: string): Array<Array<{ letter: string; index: number }>> {
+  let index = 0
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => Array.from(word, (letter) => ({ letter, index: index++ })))
+}
 
 /**
- * Home / hero: the intro (H1, job title, bio), the chapter index, then the portrait with the
- * "Now" card. The DOM order is the reading order at every width.
+ * The hero: the portrait on the black band, the name in giant letters, the job title and the
+ * "Now" line on the left, and where and when on the right. The h1 reads "Hello, I'm Deo Co.";
+ * the giant letters are decorative and hidden from screen readers.
  */
-export function Hero({ hero, site, doors }: Props) {
-  const timeline = getHeroTimeline(hero.greeting, site.displayName)
-
+export function Hero({ hero, site }: Props) {
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
-      <div className="hero-inner">
-        <div className="hero-intro">
-          <HeroHeading
-            id="hero-title"
-            greeting={hero.greeting}
-            name={site.displayName}
-            timeline={timeline}
+      {hero.portrait ? (
+        <div className="hero-photo">
+          <Image
+            src={hero.portrait.url}
+            alt={hero.portrait.alt}
+            width={hero.portrait.width ?? 880}
+            height={hero.portrait.height ?? 1056}
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 768px) min(48vw, 720px), 112vw"
+            className="hero-photo-image"
           />
-          {site.jobTitle ? (
-            <p className={`hero-job-title ${ENTER}`} style={delay(timeline.title)}>
-              {site.jobTitle}
+        </div>
+      ) : null}
+
+      <h1 id="hero-title" className="hero-name" tabIndex={-1}>
+        <span className="hero-hello">{hero.greeting}</span>{' '}
+        <span className="visually-hidden">{site.displayName}.</span>
+        <span className="hero-words" aria-hidden="true">
+          {letters(site.displayName).map((word, wordIndex) => (
+            <span key={wordIndex} className="hero-word">
+              {word.map(({ letter, index }) => (
+                <span key={index} style={{ '--i': index } as CSSProperties}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+      </h1>
+
+      <div className="hero-intro">
+        {site.jobTitle ? <p className="hero-role">{site.jobTitle}</p> : null}
+        {hero.now ? (
+          <p className="hero-now">
+            <span className="hero-now-dot" aria-hidden="true" />
+            <span>
+              {hero.now.label}: {keepDotsOnLine(hero.now.text)}
+            </span>
+          </p>
+        ) : null}
+      </div>
+
+      {site.location || site.timezone || site.availability ? (
+        <div className="hero-where">
+          {site.location ? <p className="hero-location">{site.location}</p> : null}
+          {site.clockTimeZone || site.timezone ? (
+            <p className="hero-clock">
+              {site.clockTimeZone ? (
+                <LiveClock timeZone={site.clockTimeZone} className="hero-clock-time" />
+              ) : null}{' '}
+              {site.timezone ? <span className="hero-clock-zone">{site.timezone}</span> : null}
             </p>
           ) : null}
-          <Bio value={hero.bio} delayFor={timeline.bio} enterClassName={ENTER} />
+          {site.availability ? <p className="hero-availability">{site.availability}</p> : null}
         </div>
-
-        <ChapterIndex
-          chapters={hero.chapters}
-          readMoreLabel={hero.readMoreLabel}
-          doors={doors}
-          delayFor={timeline.chapterRow}
-          enterClassName={ENTER}
-          className="hero-index"
-        />
-
-        <div className="hero-portrait-block">
-          <div className="hero-portrait">
-            {hero.portrait ? (
-              <Image
-                src={hero.portrait.url}
-                alt={hero.portrait.alt}
-                fill
-                preload
-                fetchPriority="high"
-                sizes="(min-width: 1200px) 300px, (min-width: 1024px) 280px, (min-width: 768px) 240px, calc(100vw - 40px)"
-                className="hero-portrait-image"
-              />
-            ) : null}
-          </div>
-          {hero.nowCard ? (
-            <div className={`hero-now-card ${ENTER}`} style={delay(timeline.nowCard)}>
-              <p className="hero-now-label">{hero.nowCard.label}</p>
-              {hero.nowCard.title ? (
-                <p className="hero-now-title">{keepDotsOnLine(hero.nowCard.title)}</p>
-              ) : null}
-              {hero.nowCard.details ? (
-                <p className="hero-now-details">{keepDotsOnLine(hero.nowCard.details)}</p>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </div>
+      ) : null}
     </section>
   )
 }

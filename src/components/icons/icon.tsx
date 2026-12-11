@@ -11,6 +11,7 @@ export type UiIconName =
   | 'arrow-right'
   | 'arrow-up-right'
   | 'arrow-up'
+  | 'arrow-down'
   | 'download'
   | 'mail'
   | 'link'
@@ -44,6 +45,12 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="m5 12 7-7 7 7" />
       <path d="M12 19V5" />
+    </>
+  ),
+  'arrow-down': (
+    <>
+      <path d="M12 5v14" />
+      <path d="m19 12-7 7-7-7" />
     </>
   ),
   download: (
@@ -227,6 +234,27 @@ export function Icon({ name, size = 24, strokeWidth = 1.75, className }: IconPro
       className={className}
     >
       {PATHS[name]}
+    </svg>
+  )
+}
+
+/** The LinkedIn mark, filled with currentColor. Decorative: the link text names LinkedIn. */
+export function LinkedinIcon({ size = 18, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <path
+        fillRule="evenodd"
+        d="M2.5 0h11A2.5 2.5 0 0 1 16 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 13.5v-11A2.5 2.5 0 0 1 2.5 0ZM2.9 6.3h2.2v6.4H2.9ZM4 2.9a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6ZM6.6 6.3h2.1v.9c.4-.6 1.1-1.1 2.2-1.1 1.8 0 2.4 1.1 2.4 3v3.6h-2.2V9.4c0-.9-.3-1.5-1.1-1.5-.9 0-1.3.6-1.3 1.6v3.2H6.6Z"
+      />
     </svg>
   )
 }

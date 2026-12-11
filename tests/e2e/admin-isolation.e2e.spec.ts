@@ -28,11 +28,10 @@ async function readStyles(page: Page): Promise<StyleReport> {
         .map((sheet) => sheet.href)
         .filter((href): href is string => Boolean(href)),
       bootstrapRules: texts.filter((text) => text.includes('--bs-')).length,
-      siteRules: texts.filter((text) => /--color-bg-canvas|--neutral-950|\.skip-link\b/.test(text))
-        .length,
+      siteRules: texts.filter((text) => /--hero-black|\.skip-link\b/.test(text)).length,
       bsBodyBg: root.getPropertyValue('--bs-body-bg').trim(),
       bsPrimary: root.getPropertyValue('--bs-primary').trim(),
-      siteCanvas: root.getPropertyValue('--color-bg-canvas').trim(),
+      siteCanvas: root.getPropertyValue('--hero-black').trim(),
     }
   })
 }
@@ -42,9 +41,10 @@ test.describe('Bootstrap stays on the website', () => {
     await page.goto(BASE_URL)
     const styles = await readStyles(page)
 
-    expect(styles.bsBodyBg).toBe('#0a0c10')
-    expect(styles.bsPrimary).toBe('#ff7a45')
-    expect(styles.siteCanvas).not.toBe('')
+    expect(styles.bsBodyBg).toBe('#0f0e0c')
+    expect(styles.bsPrimary).toBe('#ffb320')
+    // The markers the admin check below looks for are really there on the site.
+    expect(styles.siteCanvas).toBe('#060403')
     expect(styles.bootstrapRules).toBeGreaterThan(0)
     expect(styles.siteRules).toBeGreaterThan(0)
   })

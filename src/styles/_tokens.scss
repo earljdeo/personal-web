@@ -1,68 +1,34 @@
-// Design tokens from the approved design (design handoff §1). Dark theme only for v1.
-// Components use the semantic tokens, never the primitives directly. The primitive values come
-// from _palette.scss, which the Bootstrap theme (bootstrap.scss) shares.
+// Design tokens from the approved v3 design. Components use these custom properties, never the
+// Sass primitives. The primitive values come from _palette.scss, which the Bootstrap theme
+// (bootstrap.scss) shares.
 
 @use 'palette' as *;
 
 :root {
   /* ---------- Primitives ---------- */
-  --neutral-0: #{$neutral-0};
-  --neutral-50: #{$neutral-50};
-  --neutral-100: #{$neutral-100};
-  --neutral-200: #{$neutral-200};
-  --neutral-300: #{$neutral-300};
-  --neutral-400: #{$neutral-400};
-  --neutral-500: #{$neutral-500};
-  --neutral-600: #{$neutral-600};
-  --neutral-700: #{$neutral-700};
-  --neutral-800: #{$neutral-800};
-  --neutral-850: #{$neutral-850};
-  --neutral-900: #{$neutral-900};
-  --neutral-950: #{$neutral-950};
-  --ember-300: #{$ember-300};
-  --ember-400: #{$ember-400};
-  --ember-500: #{$ember-500};
-  --ember-600: #{$ember-600};
-  --green-400: #{$green-400};
-  --red-400: #{$red-400};
-  --ember-alpha-12: #{$ember-alpha-12};
-  --red-alpha-12: #{$red-alpha-12};
-  --white-alpha-6: #{$white-alpha-6};
+  --ink: #{$ink};
+  --hero-black: #{$hero-black};
+  --paper: #{$paper};
+  --ink-soft: #{$ink-soft};
+  --paper-soft: #{$paper-soft};
+  --rule-light: #{$rule-light};
+  --rule-dark: #{$rule-dark};
+  --field-line: #{$field-line};
+  --placeholder: #{$placeholder};
+  --separator: #{$separator};
+  --sun: #{$sun};
+  --error: #{$error};
 
-  /* ---------- Semantic colors ---------- */
-  --color-bg-canvas: var(--neutral-950);
-  --color-bg-surface: var(--neutral-850);
-  --color-bg-surface-raised: var(--neutral-800);
-  --color-bg-hover: var(--white-alpha-6);
-  --color-bg-accent-subtle: var(--ember-alpha-12);
-  --color-bg-error-subtle: var(--red-alpha-12);
-
-  --color-border-subtle: var(--neutral-700);
-  --color-border-default: var(--neutral-600);
-  --color-border-strong: var(--neutral-400);
-  --color-border-accent-subtle: rgba(255, 122, 69, 0.35);
-
-  --color-text-primary: var(--neutral-50);
-  --color-text-secondary: var(--neutral-300);
-  --color-text-muted: var(--neutral-400);
-  --color-text-on-accent: var(--neutral-950);
-  --color-text-accent: var(--ember-400);
-
-  --color-accent-default: var(--ember-500);
-  --color-accent-hover: var(--ember-400);
-  --color-accent-pressed: var(--ember-600);
-
-  --color-status-success: var(--green-400);
-  --color-status-error: var(--red-400);
-  --color-focus-ring: var(--ember-300);
-
-  --color-disabled-bg: var(--neutral-700);
-  --color-disabled-text: var(--neutral-500);
-
-  /* Semi-transparent surfaces (handoff §1.2) */
-  --surface-nav-desktop: rgba(20, 24, 32, 0.85);
-  --surface-nav-mobile: rgba(10, 12, 16, 0.9);
-  --surface-now-card: rgba(20, 24, 32, 0.92);
+  /*
+   * ---------- Band colours ----------
+   * Each band (page-section--dark / --light, the hero, the header) sets these, and its pills,
+   * rules and focus rings follow. The page starts on a dark band.
+   */
+  --fg: var(--paper);
+  --bg: var(--ink);
+  --fg-soft: var(--paper-soft);
+  --rule: var(--rule-dark);
+  --focus: var(--sun);
 
   /* ---------- Spacing (4px base) ---------- */
   --space-1: 4px;
@@ -79,29 +45,18 @@
   --space-24: 96px;
   --space-30: 120px;
 
-  /* ---------- Radius ---------- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-full: 999px;
-
-  /* ---------- Effects ---------- */
-  --shadow-card-hover: 0 16px 40px rgba(0, 0, 0, 0.45);
-  --halo-current: 0 0 0 4px var(--color-bg-accent-subtle);
-  --blur-nav: 20px;
-  --blur-now-card: 16px;
-
-  /* ---------- Easing ---------- */
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* ---------- Fonts (variables are set by next/font in the root layout) ---------- */
-  --font-display: var(--font-space-grotesk), 'Space Grotesk', system-ui, sans-serif;
-  --font-body: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
-
   /* ---------- Layout ---------- */
-  --content-max: 1200px;
-  --page-gutter: var(--space-5);
-  --nav-offset: 76px;
+  --content-max: 1600px;
+  --gutter: clamp(20px, 3.4vw, 48px);
+  --grid-gap: 24px;
+  --section-y: clamp(96px, 12vw, 176px);
+  /* The fixed header's height: sections clear it with their own top padding. */
+  --header-height: 84px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0, 1);
+
+  /* ---------- Fonts (the families are set by next/font in the root layout) ---------- */
+  --font-display: var(--font-big-shoulders), 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: var(--font-host-grotesk), ui-sans-serif, system-ui, sans-serif;
 }

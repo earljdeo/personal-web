@@ -1,21 +1,17 @@
-// The site's base rules: page gutters, body text, links, the focus ring, selection colours and
+// The site's base rules: body text, links, the focus ring, selection colours, anchor offsets and
 // the skip link. Hiding text for screen readers only uses Bootstrap's `visually-hidden`.
 @use 'mixins' as *;
 
 :root {
-  color-scheme: dark;
-
-  @include respond-above(md) {
-    --page-gutter: var(--space-10);
-  }
-
-  @include respond-above(lg) {
-    --page-gutter: clamp(24px, 8.33vw, 120px);
-    --nav-offset: 104px;
+  @include respond-below(md) {
+    --header-height: 64px;
   }
 }
 
 html {
+  // Same-page jumps that are not a section (#contact-form) land below the fixed header.
+  scroll-padding-top: var(--header-height);
+
   @include motion-ok {
     scroll-behavior: smooth;
   }
@@ -23,25 +19,38 @@ html {
 
 body {
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-canvas);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--paper);
+  background-color: var(--ink);
+  // clip, not hidden: hidden would break the sticky slides and the scroll timelines.
+  overflow-x: clip;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+
+  @include respond-below(md) {
+    font-size: 17px;
+  }
 }
 
 a {
   color: inherit;
 }
 
+strong,
+b {
+  font-weight: 650;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus, var(--sun));
+  outline-offset: 3px;
 }
 
 ::selection {
-  color: var(--color-text-on-accent);
-  background-color: var(--color-accent-default);
+  color: var(--ink);
+  background-color: var(--sun);
 }
 
 // <main> receives focus from the skip link; it is a landmark, not a control.
@@ -49,26 +58,27 @@ main:focus {
   outline: none;
 }
 
-// Sections land below the sticky nav when reached through an anchor link.
-section[id] {
-  scroll-margin-top: var(--nav-offset);
+// A section lands on its own band, so the header takes that band's colours; the band's top
+// padding clears the header.
+main > section[id] {
+  scroll-margin-top: calc(-1 * var(--header-height));
 }
 
 // "Skip to content": the first focusable element on the page.
 .skip-link {
   position: fixed;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: -60px;
+  left: 12px;
   z-index: 100;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-full);
-  color: var(--color-text-on-accent);
-  background-color: var(--color-accent-default);
-  @include type(label-button);
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: var(--ink);
+  background-color: var(--sun);
+  font-weight: 600;
   text-decoration: none;
-  transform: translateY(-200%);
 
   &:focus-visible {
-    transform: none;
+    top: 12px;
+    outline-color: var(--paper);
   }
 }

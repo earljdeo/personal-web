@@ -6,7 +6,7 @@ export const About = contentGlobal({
   label: 'About me',
   admin: {
     description:
-      'The About Me section: profile card, summary, industries, highlight cards and fun facts.',
+      'The About Me section: your full name, profile facts, summary, industries, highlight cards and fun facts. The large statement at the top is the bio in Home; the time-zone line comes from Contact section → Contact details.',
   },
   fields: [
     {
@@ -31,7 +31,9 @@ export const About = contentGlobal({
                   name: 'subtitle',
                   type: 'text',
                   label: 'Line under your name',
+                  // Not shown in the v3 design; kept (hidden) so a rollback still has it.
                   admin: {
+                    hidden: true,
                     width: '50%',
                     description: 'e.g. Goes by Deo · Senior Frontend Engineer',
                   },
@@ -41,6 +43,7 @@ export const About = contentGlobal({
                   type: 'text',
                   label: 'Shorter line for phones (optional)',
                   admin: {
+                    hidden: true,
                     width: '50%',
                     description: 'e.g. Goes by Deo. Leave empty to use the line above.',
                   },
@@ -162,7 +165,7 @@ export const About = contentGlobal({
               maxRows: 4,
               admin: {
                 description:
-                  'Cards such as Leadership and Education. Shown side by side on desktop.',
+                  'Cards such as Leadership and Education, shown as columns beside Industries. The card icon is not shown in the current design.',
                 ...rowLabelAdmin,
               },
               fields: [
@@ -184,14 +187,20 @@ export const About = contentGlobal({
                   type: 'textarea',
                   label: 'Text',
                   required: true,
-                  admin: { rows: 3, description: 'Line breaks are kept.' },
+                  admin: {
+                    rows: 3,
+                    description: 'Line breaks are kept. With several lines, the first is bold.',
+                  },
                 },
                 {
                   name: 'tags',
                   type: 'text',
                   hasMany: true,
                   label: 'Orange tags (optional)',
-                  admin: { description: 'e.g. awards. Type and press Enter to add each one.' },
+                  admin: {
+                    description:
+                      'e.g. awards, listed under the text. Type and press Enter to add each one.',
+                  },
                 },
               ],
             },

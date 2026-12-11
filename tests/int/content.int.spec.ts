@@ -8,8 +8,8 @@ import { bioToLexical, bioToPlainText, getParagraphs } from '@/lib/bio'
 import { toSiteContent, type ContentDocs } from '@/lib/content-mapper'
 import { buildFallbackDocs } from '@/lib/dev-fallback'
 import { isDevContentFallback } from '@/lib/runtime-mode'
-import type { Home } from '@/payload-types'
-import { APPROVED_BIO } from '@/seed/content'
+import type { Media, Testimonial } from '@/payload-types'
+import { APPROVED_BIO, MARQUEE_SKILLS } from '@/seed/content'
 import { SEED_MEDIA } from '@/seed/media'
 
 afterEach(() => {
@@ -40,27 +40,24 @@ describe('development content fallback', () => {
     expect(content.site.footer.tagline).toBe(
       'Senior Frontend Engineer · Central Luzon, Philippines (UTC+8)',
     )
+    expect(content.site.clockTimeZone).toBe('Asia/Manila')
 
-    // Numbered like the chapters: Home has no number.
-    expect(content.nav.map((item) => [item.index, item.label].filter(Boolean).join(' '))).toEqual([
-      'Home',
-      '01 About Me',
-      '02 Resume',
-      '03 Experiences',
-      '04 Contact',
+    // The menu pills in page order. The seed has no testimonials, so that pill is left out.
+    expect(content.homeLabel).toBe('Home')
+    expect(content.nav).toEqual([
+      { id: 'about', label: 'About Me' },
+      { id: 'experiences', label: 'Experiences' },
+      { id: 'projects', label: 'Projects' },
+      { id: 'resume', label: 'Resume' },
+      { id: 'contact', label: 'Contact' },
     ])
-    expect(content.nav[0].index).toBeNull()
-    expect(content.about.heading).toMatchObject({
-      index: '01',
-      name: 'About Me',
-      title: 'Earl Johndeo Rafael Co',
-    })
-    expect(content.experience.heading.index).toBe('03')
+    expect(content.about.label).toBe('About Me')
+    expect(content.about.heading.title).toBe('Earl Johndeo Rafael Co')
 
     // The retired hero buttons, stats, badge and small headings are no longer read.
     expect(content.hero).not.toHaveProperty('stats')
-    expect(content.hero).not.toHaveProperty('primaryCta')
-    expect(content.hero).not.toHaveProperty('secondaryCta')
+    expect(content.hero).not.toHaveProperty('chapters')
+    expect(content).not.toHaveProperty('doors')
     expect(content.site).not.toHaveProperty('badge')
     expect(content.about.funFacts).not.toHaveProperty('eyebrow')
     expect(content.resume.banner).not.toHaveProperty('eyebrow')
@@ -76,7 +73,11 @@ describe('development content fallback', () => {
     // Facts can pull location and availability from Contact section → Contact details.
     expect(content.about.facts.slice(0, 2)).toEqual([
       { label: 'Location', value: 'Central Luzon, Philippines (UTC+8)', hideOnMobile: false },
-      { label: 'Availability', value: 'US business hours', hideOnMobile: false },
+      {
+        label: 'Availability',
+        value: 'Working with teams worldwide, across time zones',
+        hideOnMobile: false,
+      },
     ])
     expect(content.about.facts[3].hideOnMobile).toBe(true)
 
@@ -84,11 +85,20 @@ describe('development content fallback', () => {
     expect(current).toMatchObject({
       dateRange: 'Jul 2026 — Present',
       meta: 'Remote · Part-time',
+      company: 'Gravstein Norge',
+      companyContext: 'Sweden – Norway',
       isCurrent: true,
+      logo: null,
+      logoIncludesName: false,
     })
     expect(middle.dateRange).toBe('Apr 2021 — Jul 2026')
-    expect(last).toMatchObject({ dateRange: 'Apr 2017 — Feb 2021', meta: '' })
-    expect(current.companyLine).toBe('Gravstein Norge · Sweden – Norway')
+    expect(last).toMatchObject({ dateRange: 'Apr 2017 — Feb 2021', meta: '', companyContext: '' })
+
+    expect(content.resume.marqueeSkills).toEqual(MARQUEE_SKILLS)
+    expect(content.resume.skillGroups[0]).toEqual({
+      title: 'Frontend',
+      skills: expect.arrayContaining(['React', 'Next.js']),
+    })
 
     expect(content.contact.methods.map((method) => [method.kind, method.href])).toEqual([
       ['email', 'mailto:earljdeo@gmail.com'],
@@ -103,18 +113,17 @@ describe('development content fallback', () => {
     const content = toSiteContent(buildFallbackDocs())
 
     expect(content.hero.portrait).toBeNull()
-    expect(content.experience.projects.every((project) => project.logo === null)).toBe(true)
+    expect(content.projects.items.every((project) => project.logo === null)).toBe(true)
     expect(content.resumeDownload).toBeNull()
   })
 
-  it('launches without the "Now" details line and the form privacy note', () => {
+  it('launches with the "Now" line from the title, and without the form privacy note', () => {
     vi.stubEnv('SEED_ASSETS_DIR', '')
     const content = toSiteContent(buildFallbackDocs())
 
-    expect(content.hero.nowCard).toEqual({
+    expect(content.hero.now).toEqual({
       label: 'Now',
-      title: 'Senior Frontend Engineer · Gravstein Norge',
-      details: '',
+      text: 'Senior Frontend Engineer · Gravstein Norge',
     })
     expect(content.contact.form.privacyNote).toBe('')
   })
@@ -130,7 +139,7 @@ describe('development content fallback', () => {
     expect(toSiteContent(docs).contact.form.privacyNote).toBe('')
   })
 
-  it('serves images from the dev route and prefers the dark-background logo', () => {
+  it('serves images from the dev route, and puts the main project logo on the cream band', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'seed-assets-'))
     try {
       for (const entry of Object.values(SEED_MEDIA)) {
@@ -145,8 +154,9 @@ describe('development content fallback', () => {
         width: 880,
         height: 1056,
       })
-      expect(content.experience.projects[0].logo?.url).toBe('/dev-assets/selectquoteLogoOnDark')
-      expect(content.experience.projects[2].logo?.url).toBe('/dev-assets/smartsetterLogo')
+      // SelectQuote has both logos: the cream band uses the main one.
+      expect(content.projects.items[0].logo?.url).toBe('/dev-assets/selectquoteLogo')
+      expect(content.projects.items[2].logo?.url).toBe('/dev-assets/smartsetterLogo')
       expect(content.resumeDownload).toEqual({
         url: '/dev-assets/resume',
         label: 'Download Resume (PDF)',
@@ -158,153 +168,232 @@ describe('development content fallback', () => {
   })
 })
 
-describe('hero chapter index', () => {
-  function fallbackDocs(): ContentDocs {
-    vi.stubEnv('SEED_ASSETS_DIR', '')
-    const docs = buildFallbackDocs()
-    docs.contactSection = { ...docs.contactSection, email: 'hello@example.com' }
-    return docs
-  }
+/** Seed documents without images, ready to adjust. */
+function fallbackDocs(): ContentDocs {
+  vi.stubEnv('SEED_ASSETS_DIR', '')
+  return buildFallbackDocs()
+}
 
-  function withChapterIndex(values: Partial<NonNullable<Home['chapterIndex']>>): ContentDocs {
-    const docs = fallbackDocs()
-    docs.home = { ...docs.home, chapterIndex: { ...docs.home.chapterIndex!, ...values } }
-    return docs
-  }
+const media = (id: number, name: string): Media => ({
+  id,
+  alt: `${name} logo`,
+  url: `/api/media/file/${name}.png`,
+  filename: `${name}.png`,
+  mimeType: 'image/png',
+  width: 200,
+  height: 64,
+  createdAt: '',
+  updatedAt: '',
+})
 
-  it('lists the four chapters with their numbers, names and approved proof lines', () => {
-    const { hero, doors } = toSiteContent(fallbackDocs())
+// Invented people only: real testimonials are entered by the owner in the admin, never here.
+const testimonial = (id: number, data: Partial<Testimonial> = {}): Testimonial => ({
+  id,
+  quote: 'An invented quote, used only by the tests.',
+  name: 'Alex Example',
+  role: 'Example Role',
+  company: 'Example Co',
+  _status: 'published',
+  createdAt: '',
+  updatedAt: '',
+  ...data,
+})
 
-    expect(hero.chapters).toEqual([
+describe('the v3 page content', () => {
+  it('lists the time-zone line: two client stops, then home with its clock and availability', () => {
+    expect(toSiteContent(fallbackDocs()).about.timeZones).toEqual([
       {
-        id: 'about',
-        number: '01',
-        name: 'About Me',
-        href: '#about',
-        proof:
-          '9+ years for US & European clients · insurance, healthcare, renewable energy, real estate',
+        label: 'US clients',
+        timeZone: 'America/New_York',
+        zoneName: 'Eastern Time',
+        isHome: false,
       },
       {
-        id: 'resume',
-        number: '02',
-        name: 'Resume',
-        href: '#resume',
-        proof: '6 skill groups · React, Next.js, TypeScript · AI engineering · CMS & delivery',
+        label: 'European clients',
+        timeZone: 'Europe/Oslo',
+        zoneName: 'Central European Time',
+        isHome: false,
       },
       {
-        id: 'experiences',
-        number: '03',
-        name: 'Experiences',
-        href: '#experiences',
-        proof: '20+ production apps · 10+ enterprise platforms · 90% faster new-site builds',
-      },
-      {
-        id: 'contact',
-        number: '04',
-        name: 'Contact',
-        href: '#contact',
-        proof: 'Available for US business hours · hello@example.com',
+        label: 'Central Luzon, Philippines',
+        timeZone: 'Asia/Manila',
+        zoneName: 'UTC+8 · Working with teams worldwide, across time zones',
+        isHome: true,
       },
     ])
-    expect(hero.readMoreLabel).toBe('Read more')
-    expect(doors.work).toEqual({ href: '#experiences', label: 'See the work' })
-    expect(doors.message).toEqual({ href: '#contact-form', label: 'Send a message' })
-    // No résumé PDF in the fallback without SEED_ASSETS_DIR, so row 02 has no button.
-    expect(doors.resume).toBeNull()
   })
 
-  it('takes the chapter names and numbers from the menu labels and the section order', () => {
+  it.each(['UTC+8', 'Mars/Base', '', null])(
+    'hides a clock with the time zone %j instead of crashing',
+    (zone) => {
+      const docs = fallbackDocs()
+      docs.contactSection = {
+        ...docs.contactSection,
+        clockTimeZone: zone,
+        clientTimeZones: {
+          ...docs.contactSection.clientTimeZones,
+          first: { ...docs.contactSection.clientTimeZones?.first, timeZone: zone },
+        },
+      }
+      const content = toSiteContent(docs)
+
+      expect(content.site.clockTimeZone).toBeNull()
+      expect(content.about.timeZones.map((stop) => stop.timeZone)).toEqual([
+        null,
+        'Europe/Oslo',
+        null,
+      ])
+      // The stop itself still shows, with its name.
+      expect(content.about.timeZones[0].label).toBe('US clients')
+    },
+  )
+
+  it('hides the time-zone line while a stop has no name', () => {
+    const docs = fallbackDocs()
+    docs.contactSection = {
+      ...docs.contactSection,
+      clientTimeZones: { ...docs.contactSection.clientTimeZones, second: { label: '  ' } },
+    }
+    expect(toSiteContent(docs).about.timeZones).toEqual([])
+
+    const noLocation = fallbackDocs()
+    noLocation.contactSection = { ...noLocation.contactSection, location: '' }
+    expect(toSiteContent(noLocation).about.timeZones).toEqual([])
+  })
+
+  it('shows the availability as written, without "Available for"', () => {
+    const docs = fallbackDocs()
+    docs.contactSection = { ...docs.contactSection, availability: 'EU mornings' }
+    const content = toSiteContent(docs)
+
+    expect(content.site.availability).toBe('EU mornings')
+    expect(content.about.facts[1].value).toBe('EU mornings')
+    expect(JSON.stringify(content)).not.toContain('Available for')
+  })
+
+  it('puts the logo for dark backgrounds on the job slides first, with the size switch', () => {
+    const docs = fallbackDocs()
+    docs.experiences = [
+      { ...docs.experiences[0], logo: media(1, 'main'), logoOnDark: media(2, 'reversed') },
+      { ...docs.experiences[1], logo: media(3, 'only'), logoIncludesName: true },
+      { ...docs.experiences[2], logo: 4 },
+    ]
+    const [first, second, third] = toSiteContent(docs).experience.entries
+
+    expect(first.logo?.url).toBe('/api/media/file/reversed.png')
+    expect(first.logoIncludesName).toBe(false)
+    expect(second.logo).toEqual({
+      url: '/api/media/file/only.png',
+      alt: 'only logo',
+      width: 200,
+      height: 64,
+    })
+    expect(second.logoIncludesName).toBe(true)
+    // An id without the file (not loaded) shows no logo.
+    expect(third.logo).toBeNull()
+  })
+
+  it('puts the main logo on the project rows, and the dark one only when there is no other', () => {
+    const docs = fallbackDocs()
+    docs.projects = [
+      { ...docs.projects[0], logo: media(1, 'main'), logoOnDark: media(2, 'reversed') },
+      { ...docs.projects[1], logo: null, logoOnDark: media(3, 'dark-only') },
+    ]
+    const [both, darkOnly] = toSiteContent(docs).projects.items
+
+    expect(both.logo?.url).toBe('/api/media/file/main.png')
+    expect(darkOnly.logo?.url).toBe('/api/media/file/dark-only.png')
+  })
+
+  it('keeps the testimonials in order, strips pasted quotation marks and links LinkedIn', () => {
+    const docs = fallbackDocs()
+    docs.testimonials = [
+      testimonial(7, {
+        quote: '  “Smart quotes, pasted.”  ',
+        sourceUrl: 'https://example.com/r/1',
+      }),
+      testimonial(3, { quote: '"Straight quotes."', name: 'Sam Example' }),
+      testimonial(5, {
+        quote: 'It’s plain, and ends with an apostrophe’s word',
+        name: 'Jo Example',
+      }),
+    ]
+    const content = toSiteContent(docs)
+
+    expect(content.testimonials.items).toEqual([
+      {
+        id: '7',
+        quote: 'Smart quotes, pasted.',
+        name: 'Alex Example',
+        role: 'Example Role',
+        company: 'Example Co',
+        url: 'https://example.com/r/1',
+      },
+      expect.objectContaining({ id: '3', quote: 'Straight quotes.', url: null }),
+      expect.objectContaining({ quote: 'It’s plain, and ends with an apostrophe’s word' }),
+    ])
+    expect(content.testimonials).toMatchObject({
+      title: 'In their words',
+      link: { url: 'https://www.linkedin.com/in/deoco', label: 'View on LinkedIn' },
+    })
+    // With testimonials, the Testimonials pill sits between Resume and Contact.
+    expect(content.nav.map((item) => item.id)).toEqual([
+      'about',
+      'experiences',
+      'projects',
+      'resume',
+      'testimonials',
+      'contact',
+    ])
+  })
+
+  it('hides the LinkedIn pill without a LinkedIn profile, and the section without quotes', () => {
+    const docs = fallbackDocs()
+    docs.contactSection = { ...docs.contactSection, linkedinUrl: '' }
+    docs.testimonials = [testimonial(1), testimonial(2, { quote: ' “” ' })]
+    const content = toSiteContent(docs)
+
+    expect(content.testimonials.link).toBeNull()
+    // A quote that is only quotation marks is left out.
+    expect(content.testimonials.items.map((item) => item.id)).toEqual(['1'])
+
+    docs.testimonials = []
+    expect(toSiteContent(docs).nav.map((item) => item.id)).not.toContain('testimonials')
+  })
+
+  it('leaves out the Projects pill while there are no projects', () => {
+    const docs = fallbackDocs()
+    docs.projects = []
+    expect(toSiteContent(docs).nav.map((item) => item.id)).toEqual([
+      'about',
+      'experiences',
+      'resume',
+      'contact',
+    ])
+  })
+
+  it('uses the edited menu labels, and the defaults when a label is empty', () => {
     const docs = fallbackDocs()
     docs.siteSettings = {
       ...docs.siteSettings,
-      navLabels: { ...docs.siteSettings.navLabels!, about: 'Who I am', contact: '' },
+      navLabels: {
+        ...docs.siteSettings.navLabels!,
+        resume: 'Skills',
+        projects: '  ',
+        home: 'Back to the top',
+      },
     }
-    const names = toSiteContent(docs).hero.chapters.map((row) => `${row.number} ${row.name}`)
-    expect(names).toEqual(['01 Who I am', '02 Resume', '03 Experiences', '04 Contact'])
+    const content = toSiteContent(docs)
+
+    expect(content.nav.find((item) => item.id === 'resume')?.label).toBe('Skills')
+    expect(content.nav.find((item) => item.id === 'projects')?.label).toBe('Projects')
+    expect(content.homeLabel).toBe('Back to the top')
   })
 
-  it('trims the proof lines and hides empty ones', () => {
-    const { hero } = toSiteContent(
-      withChapterIndex({
-        aboutProof: '  Nine years  ',
-        resumeProof: '   ',
-        experiencesProof: null,
-      }),
-    )
-    expect(hero.chapters.map((row) => row.proof)).toEqual([
-      'Nine years',
-      null,
-      null,
-      'Available for US business hours · hello@example.com',
-    ])
-  })
-
-  it('falls back to the default labels when a label is empty', () => {
-    const content = toSiteContent(
-      withChapterIndex({
-        aboutLinkLabel: ' ',
-        resumeShortButtonLabel: '',
-        experiencesButtonLabel: '',
-        contactButtonLabel: '  ',
-      }),
-    )
-    expect(content.hero.readMoreLabel).toBe('Read more')
-    expect(content.doors.work.label).toBe('See the work')
-    expect(content.doors.message.label).toBe('Send a message')
-
-    // A database row from before the chapter index existed.
+  it('hides the moving strip when it has no skills', () => {
     const docs = fallbackDocs()
-    docs.home = { ...docs.home, chapterIndex: undefined }
-    const old = toSiteContent(docs)
-    expect(old.hero.chapters.map((row) => row.proof)).toEqual([
-      null,
-      null,
-      null,
-      'Available for US business hours · hello@example.com',
-    ])
-    expect(old.hero.readMoreLabel).toBe('Read more')
-  })
-
-  it('uses the edited labels', () => {
-    const content = toSiteContent(
-      withChapterIndex({
-        aboutLinkLabel: 'More about me',
-        experiencesButtonLabel: 'Selected work',
-        contactButtonLabel: 'Write to me',
-      }),
-    )
-    expect(content.hero.readMoreLabel).toBe('More about me')
-    expect(content.doors.work.label).toBe('Selected work')
-    expect(content.doors.message.label).toBe('Write to me')
-  })
-
-  it('offers the résumé door only with a PDF, with the full and the compact label', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'seed-assets-'))
-    try {
-      for (const entry of Object.values(SEED_MEDIA)) {
-        mkdirSync(path.dirname(path.join(dir, entry.file)), { recursive: true })
-        writeFileSync(path.join(dir, entry.file), 'x')
-      }
-      vi.stubEnv('SEED_ASSETS_DIR', dir)
-      const docs = buildFallbackDocs()
-      expect(toSiteContent(docs).doors.resume).toEqual({
-        href: '/dev-assets/resume',
-        label: 'Download Resume (PDF)',
-        compactLabel: 'Download PDF',
-      })
-
-      docs.home = {
-        ...docs.home,
-        chapterIndex: { ...docs.home.chapterIndex!, resumeShortButtonLabel: 'Get the PDF' },
-      }
-      docs.resume = { ...docs.resume, downloadLabel: 'Résumé (PDF)' }
-      expect(toSiteContent(docs).doors.resume).toMatchObject({
-        label: 'Résumé (PDF)',
-        compactLabel: 'Get the PDF',
-      })
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
+    docs.resume = { ...docs.resume, marqueeSkills: ['  ', ''] }
+    expect(toSiteContent(docs).resume.marqueeSkills).toEqual([])
   })
 })
 

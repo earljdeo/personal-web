@@ -1,0 +1,144 @@
+// The About me time-zone line (time-zone-line.tsx): the drawn line on the paper band, with the
+// stops placed over its pins. Wide drawing from tablet up, tall drawing on phones.
+@use '../../styles/mixins' as *;
+
+.time-zone-line {
+  position: relative;
+  margin-block: clamp(72px, 9vw, 136px) clamp(40px, 5vw, 72px);
+
+  @include respond-below(md) {
+    margin-block: 72px 48px;
+  }
+}
+
+.time-zone-line-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.time-zone-line-drawing--tall {
+  display: none;
+}
+
+@include respond-below(md) {
+  .time-zone-line-drawing--wide {
+    display: none;
+  }
+
+  .time-zone-line-drawing--tall {
+    display: block;
+    max-width: 390px;
+  }
+}
+
+.time-zone-line-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.time-zone-line-pin {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+
+.time-zone-line-home {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+
+.time-zone-line-stop {
+  position: absolute;
+  top: calc(var(--y) - 26px);
+  left: var(--x);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: 340px;
+  translate: -14px -100%;
+
+  @include respond-below(md) {
+    top: var(--tall-y);
+    left: 80px;
+    max-width: calc(100% - 80px - var(--gutter));
+    translate: 0 -50%;
+  }
+}
+
+.time-zone-line-stop--home {
+  align-items: flex-end;
+  text-align: right;
+  translate: calc(-100% + 14px) -100%;
+
+  @include respond-below(md) {
+    align-items: flex-start;
+    text-align: left;
+    translate: 0 -50%;
+  }
+}
+
+.time-zone-line-name {
+  @include caps-label(13px);
+}
+
+.time-zone-line-time {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 4.6vw, 72px);
+  font-weight: 800;
+  line-height: 0.9;
+
+  @include respond-below(md) {
+    font-size: 52px;
+  }
+}
+
+.time-zone-line-zone {
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+// The line draws itself as the figure crosses the screen; each stop appears as the pen reaches it.
+@include scroll-motion-ok {
+  .time-zone-line {
+    view-timeline: --time-zone-line block;
+  }
+
+  .time-zone-line-path {
+    stroke-dasharray: 1;
+    animation: site-draw linear both;
+    animation-duration: 1ms;
+    animation-timeline: --time-zone-line;
+    animation-range: cover 10% cover 52%;
+  }
+
+  .time-zone-line-pin,
+  .time-zone-line-home,
+  .time-zone-line-stop {
+    animation: site-fade-in linear both;
+    animation-duration: 1ms;
+    animation-timeline: --time-zone-line;
+  }
+
+  .time-zone-line-pin:nth-of-type(1),
+  .time-zone-line-stop:nth-child(1) {
+    animation-range: cover 16% cover 22%;
+  }
+
+  .time-zone-line-pin:nth-of-type(2),
+  .time-zone-line-stop:nth-child(2) {
+    animation-range: cover 32% cover 38%;
+  }
+
+  .time-zone-line-home,
+  .time-zone-line-stop:nth-child(3) {
+    animation-range: cover 47% cover 53%;
+  }
+}

@@ -1,10 +1,10 @@
 // Bootstrap 5.3, themed to the site's design tokens. Imported by the frontend root layout only,
 // before site.scss; the admin never loads it.
 //
-// Only what the site uses is compiled: Reboot, type, the grid, form labels and inputs with the
-// invalid state, buttons, the visually-hidden helper and a trimmed set of utilities. No
-// containers (the `container` mixin keeps the fluid layout), no navbar and no JavaScript
-// components.
+// Only what the site uses is compiled: Reboot, type, form labels and inputs with the invalid
+// state, buttons (the pills), the visually-hidden helper and a trimmed set of utilities. No grid
+// (layouts place items by column lines with CSS grid in the component styles), no containers, no
+// navbar and no JavaScript components.
 //
 // Bootstrap 5.3 is written with @import and Sass's global functions. next.config.ts silences
 // those deprecation warnings (sassOptions).
@@ -15,7 +15,6 @@
 
 @use 'sass:list';
 @use 'sass:map';
-@use 'sass:math';
 @use 'sass:meta';
 @use 'palette' as *;
 
@@ -25,25 +24,22 @@
 
 // ---------- 2. Theme: our overrides of Bootstrap's defaults ----------
 
-// Colours (dark theme only, like the site).
-$primary: $ember-500;
-$success: $green-400;
-$danger: $red-400;
-$body-bg: $neutral-950;
-$body-color: $neutral-50;
-$border-color: $neutral-700;
-$color-contrast-dark: $neutral-950;
+// Colours. The bands switch between ink and paper with the site's own --fg / --bg tokens;
+// Bootstrap's defaults are the dark band's.
+$primary: $sun;
+$danger: $error;
+$body-bg: $ink;
+$body-color: $paper;
+$border-color: $rule-dark;
+$color-contrast-dark: $ink;
 $enable-dark-mode: false;
-// Button and input colour fades also run with reduced motion, as the site's own did: they are
-// not movement. Movement is gated by the `motion-ok` mixin in _mixins.scss.
+// Movement is gated by the `motion-ok` mixin in _mixins.scss; Bootstrap's own fades are off.
 $enable-reduced-motion: false;
-// Bootstrap's secondary and tertiary text and surfaces, mapped to the semantic tokens
-// (text-secondary, text-muted, surface-raised, surface) instead of its light-theme greys.
-$body-secondary-color: $neutral-300;
-$body-tertiary-color: $neutral-400;
-$body-secondary-bg: $neutral-800;
-$body-tertiary-bg: $neutral-850;
-$body-emphasis-color: $neutral-0;
+$body-secondary-color: $paper-soft;
+$body-tertiary-color: $paper-soft;
+$body-secondary-bg: $ink;
+$body-tertiary-bg: $ink;
+$body-emphasis-color: $paper;
 // Bootstrap's own palette (--bs-blue, --bs-gray-100 and so on) is not part of the design.
 $colors: ();
 $grays: ();
@@ -52,12 +48,12 @@ $grays: ();
 $font-family-sans-serif: var(--font-body);
 $font-family-base: var(--font-body);
 $headings-font-family: var(--font-display);
-$font-family-monospace: var(--font-mono);
+$font-family-monospace: ui-monospace, monospace;
 
-// Type: 16px / 26px body. Headings and paragraphs keep no margins, as with the site's reset.
-$font-size-base: 1rem;
-$line-height-base: 1.625;
-$headings-font-weight: 500;
+// Type: 18px / 1.55 body. Headings and paragraphs keep no margins, as with the site's reset.
+$font-size-base: 1.125rem;
+$line-height-base: 1.55;
+$headings-font-weight: 800;
 $headings-margin-bottom: 0;
 $paragraph-margin-bottom: 0;
 $enable-rfs: false;
@@ -80,67 +76,77 @@ $spacers: (
   30: 120px,
 );
 
-// Grid. `md`, `lg`, `xl` and `xxl` match the design's md, lg, wide and xl breakpoints in
-// _variables.scss; the 900px breakpoint (project cards) stays a custom one.
+// Breakpoints: `md` and `lg` match the design's in _variables.scss.
 $grid-breakpoints: (
   xs: 0,
   sm: 576px,
   md: 768px,
   lg: 1024px,
-  xl: 1200px,
-  xxl: 1440px,
+  xl: 1440px,
+  xxl: 1600px,
 );
 
-// Radii, as --radius-* in _tokens.scss.
-$border-radius: 10px;
-$border-radius-sm: 6px;
-$border-radius-lg: 16px;
-$border-radius-xl: 24px;
+// Radii: the design only rounds pills.
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+$border-radius-xl: 0;
 $border-radius-pill: 999px;
 
-// Inputs (design handoff §3.11): canvas background, 1px border that turns accent on focus with a
-// 1px ring, so the box never changes size.
-$input-bg: $neutral-950;
-$input-color: $neutral-50;
-$input-border-color: $neutral-600;
-$input-border-radius: $border-radius;
-$input-padding-y: 12px;
-$input-padding-x: 16px;
-$input-placeholder-color: $neutral-400;
-$input-focus-border-color: $ember-500;
-$input-focus-box-shadow: 0 0 0 1px $ember-500;
-$input-disabled-bg: $neutral-800;
-$input-disabled-color: $neutral-500;
-$input-disabled-border-color: $neutral-700;
-$input-transition:
-  border-color 150ms ease,
-  box-shadow 150ms ease;
+// Form fields (the contact form): underlined, on the dark band. The underline turns sun on focus
+// with a 1px shadow below it, so the field never changes size.
+$input-bg: transparent;
+$input-color: $paper;
+$input-border-color: $field-line;
+$input-border-radius: 0;
+$input-padding-y: 8px;
+$input-padding-x: 0;
+$input-font-size: 20px;
+$input-line-height: 1.4;
+$input-placeholder-color: $placeholder;
+$input-focus-bg: transparent;
+$input-focus-color: $paper;
+$input-focus-border-color: $sun;
+$input-focus-box-shadow: 0 1px 0 $sun;
+$input-disabled-bg: transparent;
+$input-disabled-color: $paper-soft;
+$input-disabled-border-color: $rule-dark;
+$input-transition: none;
 $enable-validation-icons: false;
 $form-label-margin-bottom: 0;
+$form-invalid-color: $error;
+$form-invalid-border-color: $error;
 
-// Buttons (design handoff §3.1): pill, 12px / 24px padding, Inter 600 15px / 24px.
-$btn-padding-y: 12px;
-$btn-padding-x: 24px;
+// Buttons are the design's pills: 36px tall, 1px outline, 500 15px. Sizes: `btn-sm` 32px,
+// `btn-lg` 52px and `btn-xl` up to 76px (below).
+$btn-padding-y: 0;
+$btn-padding-x: 15px;
 $btn-font-family: var(--font-body);
 $btn-font-size: 15px;
-$btn-font-weight: 600;
-$btn-line-height: math.div(24px, 15px);
+$btn-font-weight: 500;
+$btn-line-height: 1;
 $btn-border-radius: $border-radius-pill;
+$btn-padding-y-sm: 0;
+$btn-padding-x-sm: 13px;
+$btn-font-size-sm: 14px;
+$btn-border-radius-sm: $border-radius-pill;
+$btn-padding-y-lg: 0;
+$btn-padding-x-lg: 24px;
+$btn-font-size-lg: 17px;
+$btn-border-radius-lg: $border-radius-pill;
 $btn-white-space: nowrap;
 $btn-focus-box-shadow: none;
 $btn-disabled-opacity: 1;
-$btn-transition:
-  color 150ms ease,
-  background-color 150ms ease,
-  border-color 150ms ease;
+// Pills swap colours instantly: a cross-fade from ink to paper passes through grey on grey.
+$btn-transition: none;
 
 // ---------- 3. Variables, maps, mixins and utilities ----------
 
 @import '../../node_modules/bootstrap/scss/variables';
 @import '../../node_modules/bootstrap/scss/variables-dark';
 
-// Only the theme colours the site uses (links, buttons and form states need these three).
-$_theme-color-names: ('primary', 'success', 'danger');
+// Only the theme colours the site uses (links and the form's invalid state).
+$_theme-color-names: ('primary', 'danger');
 $theme-colors: map-get-multiple($theme-colors, $_theme-color-names);
 
 @import '../../node_modules/bootstrap/scss/maps';
@@ -149,15 +155,12 @@ $theme-colors-text: map-get-multiple($theme-colors-text, $_theme-color-names);
 $theme-colors-bg-subtle: map-get-multiple($theme-colors-bg-subtle, $_theme-color-names);
 $theme-colors-border-subtle: map-get-multiple($theme-colors-border-subtle, $_theme-color-names);
 
-// Grid gutters: the layout gaps the design uses.
-$gutters: map-get-multiple($spacers, (0, 3, 4, 5, 6, 8, 10, 12, 16, 20));
-
 // The only validation state the site shows: an invalid field keeps a 1px error ring.
 $form-validation-states: (
   'invalid': map.merge(
       map.get($form-validation-states, 'invalid'),
       (
-        'focus-box-shadow': 0 0 0 1px $danger,
+        'focus-box-shadow': 0 1px 0 $danger,
       )
     ),
 );
@@ -236,32 +239,33 @@ $utilities: map.merge(
 @import '../../node_modules/bootstrap/scss/root';
 @import '../../node_modules/bootstrap/scss/reboot';
 @import '../../node_modules/bootstrap/scss/type';
-@import '../../node_modules/bootstrap/scss/grid';
 @import '../../node_modules/bootstrap/scss/forms/labels';
 @import '../../node_modules/bootstrap/scss/forms/form-control';
 @import '../../node_modules/bootstrap/scss/forms/validation';
 @import '../../node_modules/bootstrap/scss/buttons';
 
-// Button layout and variants (design handoff §3.1): an icon sits beside the label, the button is
-// at least 48px tall, and the site's 2px focus ring replaces Bootstrap's focus glow. Bootstrap 5.3
-// builds that glow from $btn-focus-width, not $btn-focus-box-shadow, hence the custom property.
-// src/components/ui/button.tsx renders these classes.
+// The pills: an icon sits beside the label, and the band's 2px focus ring replaces Bootstrap's
+// focus glow. Bootstrap 5.3 builds that glow from $btn-focus-width, not $btn-focus-box-shadow,
+// hence the custom property. src/components/ui/button.tsx renders these classes.
 .btn {
   --#{$prefix}btn-focus-box-shadow: none;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: map.get($spacers, 2);
-  min-height: 48px;
+  gap: 0.45em;
+  min-height: 36px;
+  text-decoration: none;
 
   svg {
     flex: none;
+    width: 1em;
+    height: 1em;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
   }
 
   // Keyboard focus adds only the ring. Bootstrap would also switch to the hover colours.
@@ -279,62 +283,60 @@ $utilities: map.merge(
   }
 }
 
-// Primary call to action: ember background, dark text.
-.btn-accent {
-  @include button-variant(
-    $background: $ember-500,
-    $border: transparent,
-    $color: $neutral-950,
-    $hover-background: $ember-400,
-    $hover-border: transparent,
-    $hover-color: $neutral-950,
-    $active-background: $ember-600,
-    $active-border: transparent,
-    $active-color: $neutral-950,
-    $disabled-background: $neutral-700,
-    $disabled-border: transparent,
-    $disabled-color: $neutral-500
-  );
+.btn-sm {
+  min-height: 32px;
 }
 
-// Secondary: outlined, with its icon in the accent text colour.
-.btn-subtle {
-  @include button-variant(
-    $background: transparent,
-    $border: $neutral-600,
-    $color: $neutral-50,
-    $hover-background: $white-alpha-6,
-    $hover-border: $neutral-400,
-    $hover-color: $neutral-50,
-    $active-background: $neutral-800,
-    $active-border: $neutral-400,
-    $active-color: $neutral-50,
-    $disabled-background: transparent,
-    $disabled-border: $neutral-700,
-    $disabled-color: $neutral-500
-  );
-
-  svg {
-    color: $ember-400;
-  }
+.btn-lg {
+  min-height: 52px;
 }
 
-// Tertiary: text only until hovered.
-.btn-ghost {
-  @include button-variant(
-    $background: transparent,
-    $border: transparent,
-    $color: $neutral-50,
-    $hover-background: $white-alpha-6,
-    $hover-border: transparent,
-    $hover-color: $neutral-50,
-    $active-background: $neutral-800,
-    $active-border: transparent,
-    $active-color: $neutral-50,
-    $disabled-background: transparent,
-    $disabled-border: transparent,
-    $disabled-color: $neutral-500
-  );
+// The contact pills: the email address in large type.
+.btn-xl {
+  --#{$prefix}btn-padding-x: clamp(20px, 2vw, 32px);
+  --#{$prefix}btn-font-size: clamp(20px, 2.3vw, 32px);
+  --#{$prefix}btn-font-weight: 400;
+  --#{$prefix}btn-border-radius: #{$border-radius-pill};
+
+  min-height: clamp(56px, 5vw, 76px);
+  letter-spacing: -0.01em;
+}
+
+// Outlined in the band's colours; filled with them on hover.
+.btn-pill {
+  --#{$prefix}btn-color: var(--fg);
+  --#{$prefix}btn-bg: transparent;
+  --#{$prefix}btn-border-color: var(--fg);
+  --#{$prefix}btn-hover-color: var(--bg);
+  --#{$prefix}btn-hover-bg: var(--fg);
+  --#{$prefix}btn-hover-border-color: var(--fg);
+  --#{$prefix}btn-active-color: var(--bg);
+  --#{$prefix}btn-active-bg: var(--fg);
+  --#{$prefix}btn-active-border-color: var(--fg);
+  --#{$prefix}btn-disabled-color: var(--fg-soft);
+  --#{$prefix}btn-disabled-bg: transparent;
+  --#{$prefix}btn-disabled-border-color: var(--fg-soft);
+}
+
+// The one accent: sun fill, ink text. Hover turns it into the band's filled pill.
+.btn-sun {
+  --#{$prefix}btn-color: #{$ink};
+  --#{$prefix}btn-bg: #{$sun};
+  --#{$prefix}btn-border-color: #{$sun};
+  --#{$prefix}btn-hover-color: var(--bg);
+  --#{$prefix}btn-hover-bg: var(--fg);
+  --#{$prefix}btn-hover-border-color: var(--fg);
+  --#{$prefix}btn-active-color: var(--bg);
+  --#{$prefix}btn-active-bg: var(--fg);
+  --#{$prefix}btn-active-border-color: var(--fg);
+  --#{$prefix}btn-disabled-color: #{$ink};
+  --#{$prefix}btn-disabled-bg: #{$paper-soft};
+  --#{$prefix}btn-disabled-border-color: #{$paper-soft};
+}
+
+// Form fields are underlined only.
+.form-control {
+  border-width: 0 0 1px;
 }
 
 // Helpers and utilities last, as in Bootstrap's own build.

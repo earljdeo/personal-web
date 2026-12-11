@@ -1,0 +1,117 @@
+// Selected projects (projects.tsx), on the paper band: ruled rows with the client logos.
+@use '../../styles/mixins' as *;
+
+.projects-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(48px, 6vw, 88px);
+
+  @include respond-below(md) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.projects-title {
+  @include display-type(clamp(64px, 12.4vw, 200px));
+}
+
+.projects-note {
+  @include caps-label(13px);
+  padding-bottom: 0.5em;
+  text-align: right;
+  white-space: nowrap;
+
+  @include respond-below(md) {
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+.projects-row {
+  @include page-grid(16px);
+  align-items: start;
+  padding: 34px 0 40px;
+  border-top: 1px solid var(--ink);
+
+  &:last-child {
+    border-bottom: 1px solid var(--ink);
+  }
+
+  @include respond-below(md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 28px 0 32px;
+  }
+}
+
+.projects-row-head {
+  grid-column: 1 / 6;
+
+  @include respond-below(md) {
+    grid-column: 1 / -1;
+  }
+}
+
+.projects-row-name {
+  @include display-type(clamp(34px, 3.9vw, 60px), 0.88, 800, -0.004em);
+}
+
+.projects-row-link {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.08em;
+  }
+}
+
+.projects-row-kicker {
+  @include caps-label(12px);
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+
+.projects-row-body {
+  grid-column: 6 / 11;
+  font-size: 17px;
+  line-height: 1.5;
+
+  @include respond-below(md) {
+    grid-column: 1 / -1;
+  }
+}
+
+.projects-row-stack {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.projects-row-slash {
+  color: var(--separator);
+}
+
+.projects-row-logo {
+  grid-column: 11 / 13;
+  justify-self: end;
+
+  @include respond-below(md) {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.projects-row-logo-image {
+  display: block;
+  width: auto;
+  height: 32px;
+
+  @include respond-below(md) {
+    height: 28px;
+  }
+}

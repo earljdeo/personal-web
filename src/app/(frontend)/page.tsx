@@ -2,9 +2,11 @@ import { About } from '@/components/about/about'
 import { Contact } from '@/components/contact/contact'
 import { Experience } from '@/components/experience/experience'
 import { Hero } from '@/components/hero/hero'
+import { Projects } from '@/components/projects/projects'
 import { Resume } from '@/components/resume/resume'
 import { SiteFooter } from '@/components/site-footer/site-footer'
 import { SiteHeader } from '@/components/site-header/site-header'
+import { Testimonials } from '@/components/testimonials/testimonials'
 import { getSiteContent } from '@/lib/content'
 
 // Static page, rebuilt when content is published (see src/hooks/revalidate-site.ts).
@@ -21,16 +23,16 @@ export default async function HomePage() {
         nav={content.nav}
         monogram={site.monogram}
         displayName={site.displayName}
+        homeLabel={content.homeLabel}
         resume={content.resumeDownload}
-        email={site.email}
-        linkedin={site.linkedin}
-        doors={content.doors}
       />
       <main id="main" tabIndex={-1}>
-        <Hero hero={content.hero} site={site} doors={content.doors} />
+        <Hero hero={content.hero} site={site} />
         <About about={content.about} />
-        <Resume resume={content.resume} download={content.resumeDownload} />
         <Experience experience={content.experience} />
+        <Projects projects={content.projects} />
+        <Resume resume={content.resume} download={content.resumeDownload} />
+        <Testimonials testimonials={content.testimonials} />
         <Contact contact={content.contact} />
       </main>
       <SiteFooter copyright={site.footer.copyright} tagline={site.footer.tagline} />

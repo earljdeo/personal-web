@@ -11,12 +11,20 @@ import { scrollToTarget } from './scroll-to-target'
  * The same-page targets that get the jump below. Listed in code, never taken from CMS data. The
  * skip link (#main) is not one of them, so it keeps the browser's own behaviour.
  */
-const SECTION_IDS: SectionId[] = ['home', 'about', 'resume', 'experiences', 'contact']
+const SECTION_IDS: SectionId[] = [
+  'home',
+  'about',
+  'experiences',
+  'projects',
+  'resume',
+  'testimonials',
+  'contact',
+]
 const JUMP_TARGETS = new Set<string>([...SECTION_IDS, CONTACT_FORM_ID])
 
 /**
  * One delegated click listener for same-page links to a section or the contact form: the desktop
- * nav, the hero chapter index and its actions. It scrolls the target below the sticky header and
+ * pills and the "DC" pill. It scrolls the target below the sticky header and
  * focuses its heading (scrollToTarget), as the phone menu already does.
  *
  * Left alone: modified clicks (Ctrl, Cmd, Shift, Alt, middle click), clicks another handler has

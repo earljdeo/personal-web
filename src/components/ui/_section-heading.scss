@@ -1,73 +1,47 @@
+// Display headings whose words rise in as they scroll into view (section-heading.tsx). The
+// heading's size comes from its section; this partial only adds the clipping and the motion.
 @use '../../styles/mixins' as *;
 
-// The h2 with its chapter number beside the title, then the optional intro. The mobile-only
-// intro is switched with Bootstrap's display utilities in section-heading.tsx.
-
 .section-heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-
-  @include respond-above(lg) {
-    max-width: 760px;
-    gap: var(--space-4);
-  }
-}
-
-// One row: the number, then the title.
-.section-heading-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  @include type(h2-mobile);
-  color: var(--color-text-primary);
-
+  // Focused by a same-page jump, which shows no ring (it is not a control).
   &:focus {
     outline: none;
   }
+}
 
-  @include respond-above(md) {
-    gap: var(--space-5);
-    font-size: 40px;
-    line-height: 48px;
-  }
+.section-heading-word {
+  @include rise-clip;
 
-  @include respond-above(lg) {
-    gap: var(--space-6);
-    @include type(h2);
+  > span {
+    display: inline-block;
   }
 }
 
-// Ember mono number, nudged down onto the title's cap height.
-.section-heading-number {
-  flex: none;
-  margin-top: 6px;
-  color: var(--color-text-accent);
-  @include type(label-chapter);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
+@include scroll-motion-ok {
+  .section-heading:not(.section-heading--once) {
+    view-timeline: --section-heading block;
 
-  @include respond-above(md) {
-    margin-top: var(--space-2);
-    font-size: 18px;
-  }
-
-  @include respond-above(lg) {
-    margin-top: 10px;
+    .section-heading-word > span {
+      animation: site-rise linear both;
+      // Some engines skip an animation on a scroll timeline when its duration is zero; any time
+      // value is rescaled to the scroll range.
+      animation-duration: 1ms;
+      // After the shorthand, which resets it.
+      animation-timeline: --section-heading;
+      animation-range: entry calc(var(--i, 0) * 14%) entry calc(80% + var(--i, 0) * 14%);
+    }
   }
 }
 
-// Wraps balanced, so the last line never holds a single word.
-.section-heading-text {
-  min-width: 0;
-  text-wrap: balance;
-}
+// Rise once, by time (reveal="once"): a script hides the words (is-waiting) and lets them rise
+// when the heading comes into view (is-shown). Until then, and without it, they simply show.
+@include motion-ok {
+  .section-heading--once.is-waiting .section-heading-word > span {
+    transform: translateY(104%);
+  }
 
-.section-heading-lede {
-  @include type(body-m);
-  color: var(--color-text-secondary);
-
-  @include respond-above(lg) {
-    @include type(body-l);
+  .section-heading--once.is-shown .section-heading-word > span {
+    animation: site-rise 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
 }

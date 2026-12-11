@@ -1,20 +1,30 @@
+// The page's bands (page-section.tsx). Each sets the colours its pills, rules and focus rings
+// use (--fg, --bg, --fg-soft, --rule, --focus), so components never name ink or paper directly.
 @use '../../styles/mixins' as *;
 
-// A page section after the hero (design handoff §1.4).
-
 .page-section {
-  border-top: 1px solid var(--color-border-subtle);
+  padding-block: var(--section-y);
+  color: var(--fg);
+  background-color: var(--bg);
 }
 
-.page-section-inner {
-  @include container;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  padding-block: var(--space-16);
+.page-section--dark {
+  --fg: var(--paper);
+  --bg: var(--ink);
+  --fg-soft: var(--paper-soft);
+  --rule: var(--rule-dark);
+  --focus: var(--sun);
+}
 
-  @include respond-above(lg) {
-    gap: var(--space-16);
-    padding-block: var(--space-30);
-  }
+.page-section--light {
+  --fg: var(--ink);
+  --bg: var(--paper);
+  --fg-soft: var(--ink-soft);
+  --rule: var(--rule-light);
+  --focus: var(--ink);
+}
+
+// The centred content column inside a band.
+.page-section-wrap {
+  @include wrap;
 }

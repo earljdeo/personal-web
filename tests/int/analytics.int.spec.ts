@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // next/font only works inside the Next.js compiler, so the fonts are stubbed.
 vi.mock('next/font/google', () => {
   const font = () => ({ style: { fontFamily: 'font' } })
-  return { Inter: font, JetBrains_Mono: font, Space_Grotesk: font }
+  return { Big_Shoulders: font, Host_Grotesk: font }
 })
 
 // A marker stands in for the real component, which loads a script in the browser.

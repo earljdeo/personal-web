@@ -32,6 +32,7 @@ import { Projects } from '@/collections/Projects'
 import { Testimonials } from '@/collections/Testimonials'
 import { Users } from '@/collections/Users'
 import { Experience } from '@/components/experience/experience'
+import { Projects as ProjectRows } from '@/components/projects/projects'
 import { About } from '@/globals/About'
 import { ContactSection } from '@/globals/ContactSection'
 import { ExperienceSection } from '@/globals/ExperienceSection'
@@ -39,7 +40,7 @@ import { Home } from '@/globals/Home'
 import { Resume } from '@/globals/Resume'
 import { SiteSettings } from '@/globals/SiteSettings'
 import { TestimonialsSection } from '@/globals/TestimonialsSection'
-import type { ProjectCardData, SiteContent } from '@/lib/content-types'
+import type { ExperienceSlideData, ImageAsset, SiteContent } from '@/lib/content-types'
 import { mediaStoragePlugin } from '@/lib/media-storage'
 import { SVG_MAX_FILE_SIZE, SVG_MIME_TYPE } from '@/lib/media-types'
 import {
@@ -424,48 +425,67 @@ describe('which fields may use an SVG', () => {
 })
 
 describe('how logos are shown', () => {
-  const project: ProjectCardData = {
-    id: 'p1',
-    title: 'Example project',
-    kicker: 'Example',
-    description: 'A project with an SVG logo.',
-    stack: [],
-    logo: { url: '/api/media/file/example-logo.svg', alt: 'Example logo', width: 120, height: 24 },
-    url: null,
+  const logo: ImageAsset = {
+    url: '/api/media/file/example-logo.svg',
+    alt: 'Example logo',
+    width: 120,
+    height: 24,
+  }
+  const projects: SiteContent['projects'] = {
+    title: 'Selected projects',
+    note: '',
+    items: [
+      {
+        id: 'p1',
+        title: 'Example project',
+        kicker: 'Example',
+        description: 'A project with an SVG logo.',
+        stack: [],
+        logo,
+        url: null,
+      },
+    ],
+  }
+  const job: ExperienceSlideData = {
+    id: 'j1',
+    role: 'Example Role',
+    company: 'Example Co',
+    companyContext: '',
+    meta: '',
+    dateRange: 'Jan 2020 — Present',
+    isCurrent: true,
+    highlights: ['Built things.'],
+    logo,
+    logoIncludesName: false,
   }
   const experience: SiteContent['experience'] = {
-    heading: {
-      index: '03',
-      name: 'Experiences',
-      title: 'What I built',
-      lede: null,
-      mobileLede: null,
-    },
-    entries: [],
-    projects: [project],
-    projectsTitle: 'Selected projects',
-    projectsNote: '',
+    heading: { title: 'Experiences', lede: null, mobileLede: null },
+    entries: [job],
   }
 
   it('shows an SVG logo in a plain <img>, never as inline SVG markup', () => {
     const container = document.createElement('div')
-    container.innerHTML = renderToStaticMarkup(h(Experience, { experience }))
-    const logoArea = container.querySelector('.experience-card-top')
-    const img = logoArea?.querySelector('img.experience-card-logo')
+    container.innerHTML = renderToStaticMarkup(h(ProjectRows, { projects }))
+    const logoArea = container.querySelector('.projects-row-logo')
+    const img = logoArea?.querySelector('img.projects-row-logo-image')
     expect(img?.getAttribute('src')).toBe('/api/media/file/example-logo.svg')
     expect(img?.getAttribute('alt')).toBe('Example logo')
     expect(logoArea?.querySelector('svg')).toBeNull()
+
+    container.innerHTML = renderToStaticMarkup(h(Experience, { experience }))
+    const slot = container.querySelector('.experience-slide-logo')
+    expect(slot?.querySelector('img')?.getAttribute('src')).toBe('/api/media/file/example-logo.svg')
+    expect(slot?.querySelector('svg')).toBeNull()
   })
 
-  it('uses dangerouslySetInnerHTML only for the static motion script in the layout', () => {
+  it('never uses dangerouslySetInnerHTML anywhere in the site', () => {
     const root = path.resolve('src')
     const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
       .filter((file) => /\.(ts|tsx)$/.test(file))
       .filter((file) =>
         readFileSync(path.join(root, file), 'utf8').includes('dangerouslySetInnerHTML'),
       )
-      .map((file) => file.replaceAll('\\', '/'))
-    expect(files).toEqual(['app/(frontend)/layout.tsx'])
+    expect(files).toEqual([])
   })
 
   it('never lets next/image serve SVGs', () => {

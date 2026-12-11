@@ -15,7 +15,7 @@ export const Experiences: CollectionConfig = {
     useAsTitle: 'role',
     defaultColumns: ['role', 'company', 'startDate', 'isCurrent', '_status'],
     description:
-      'Jobs on the Experience timeline. They are sorted by start date automatically, newest first.',
+      'Jobs, one full-screen slide each in the Experience section. They are sorted by start date automatically, newest first.',
     listSearchableFields: ['role', 'company'],
   },
   defaultSort: '-startDate',
