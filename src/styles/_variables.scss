@@ -1,12 +1,13 @@
-// Sass-only values (used at build time). Colors, spacing and radii are CSS custom properties
+// Sass-only values (used at build time). Colours, spacing and fonts are CSS custom properties
 // in _tokens.scss.
 
-// Breakpoints, mobile-first (design handoff §1.4 and §9).
-//   < 768: mobile · 768–1023: tablet · ≥ 1024: desktop. Project cards go two-up from 900.
+// Breakpoints, mobile-first: < 768 phone · 768–1023 tablet · ≥ 1024 desktop.
 $breakpoints: (
   md: 768px,
-  hero: 900px,
   lg: 1024px,
-  wide: 1200px,
   xl: 1440px,
 );
+
+// Job slides pin only where a whole slide fits on screen.
+$pin-min-width: 1024px;
+$pin-min-height: 760px;

@@ -1,4 +1,3 @@
-@use 'sass:list';
 @use 'sass:map';
 @use 'variables' as *;
 
@@ -36,178 +35,78 @@
   }
 }
 
-// Type styles from the design handoff §2: family, weight, size, line height, letter spacing.
-$type-styles: (
-  display-xl: (
-    display,
-    500,
-    96px,
-    96px,
-    -0.03em,
-  ),
-  display-l: (
-    display,
-    500,
-    56px,
-    60px,
-    -0.025em,
-  ),
-  h2: (
-    display,
-    500,
-    48px,
-    56px,
-    -0.02em,
-  ),
-  h2-mobile: (
-    display,
-    500,
-    32px,
-    40px,
-    -0.015em,
-  ),
-  h3: (
-    display,
-    500,
-    28px,
-    36px,
-    -0.01em,
-  ),
-  h4: (
-    display,
-    500,
-    20px,
-    28px,
-    -0.005em,
-  ),
-  // The chapter names in the hero chapter index (28/36 from 1200px; smaller sizes set there).
-  chapter-name: (
-    display,
-    500,
-    28px,
-    36px,
-    -0.01em,
-  ),
-  body-l: (
-    body,
-    400,
-    18px,
-    30px,
-    0,
-  ),
-  body-m: (
-    body,
-    400,
-    16px,
-    26px,
-    0,
-  ),
-  body-s: (
-    body,
-    400,
-    14px,
-    22px,
-    0,
-  ),
-  caption: (
-    body,
-    400,
-    13px,
-    18px,
-    0,
-  ),
-  label-button: (
-    body,
-    600,
-    15px,
-    24px,
-    0,
-  ),
-  // The compact outlined pill (hero chapter index on phones).
-  label-button-compact: (
-    body,
-    600,
-    14px,
-    20px,
-    0,
-  ),
-  label-nav: (
-    body,
-    500,
-    14px,
-    20px,
-    0,
-  ),
-  label-field: (
-    body,
-    500,
-    14px,
-    20px,
-    0,
-  ),
-  label-mono: (
-    mono,
-    500,
-    12px,
-    16px,
-    0.08em,
-  ),
-  // Chapter numbers beside section headings (18px from 768px; 16px on phones).
-  label-chapter: (
-    mono,
-    500,
-    18px,
-    20px,
-    0.06em,
-  ),
-  label-tag: (
-    mono,
-    400,
-    13px,
-    18px,
-    0,
-  ),
-);
-
-/// Applies a named type style, e.g. `@include type(h2);`.
-@mixin type($name) {
-  $style: map.get($type-styles, $name);
-
-  @if not $style {
-    @error 'Unknown type style "#{$name}".';
-  }
-
-  $family: list.nth($style, 1);
-  font-family: var(--font-#{$family});
-  font-weight: list.nth($style, 2);
-  font-size: list.nth($style, 3);
-  line-height: list.nth($style, 4);
-  letter-spacing: list.nth($style, 5);
-
-  @if $name == label-mono {
-    text-transform: uppercase;
+/// Scroll-driven motion: only where the browser has scroll timelines and motion is allowed.
+/// Elsewhere everything stays in its final, still state: nothing waits hidden for an animation.
+@mixin scroll-motion-ok {
+  @supports (animation-timeline: view()) {
+    @include motion-ok {
+      @content;
+    }
   }
 }
 
-/// Centered content column with the page gutters.
-@mixin container {
+/// Where a whole job slide fits on screen, so slides may pin.
+@mixin pinnable {
+  @media (min-width: $pin-min-width) and (min-height: $pin-min-height) {
+    @content;
+  }
+}
+
+/// The centred content column with the page gutters.
+@mixin wrap {
   width: 100%;
-  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  max-width: var(--content-max);
   margin-inline: auto;
-  padding-inline: var(--page-gutter);
+  padding-inline: var(--gutter);
 }
 
-/// The 2px focus ring used on every interactive element.
-@mixin focus-ring($offset: 2px) {
+/// The 12-column grid. Children are placed by column lines (`grid-column: 4 / 13`).
+@mixin page-grid($row-gap: var(--grid-gap)) {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: $row-gap var(--grid-gap);
+}
+
+/// Condensed display type, always in capitals by CSS so the CMS text stays in normal case.
+@mixin display-type($size, $line-height: 0.8, $weight: 800, $tracking: -0.008em) {
+  font-family: var(--font-display);
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $line-height;
+  letter-spacing: $tracking;
+  text-transform: uppercase;
+}
+
+/// Small spaced capitals. `$size` 13px for labels, 12px for fact keys, 21px for eyebrows.
+@mixin caps-label($size: 13px, $line-height: 1.3) {
+  font-family: var(--font-body);
+  font-size: $size;
+  font-weight: 500;
+  line-height: $line-height;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/// The hero eyebrows ("Hello, I'm", the location).
+@mixin eyebrow {
+  @include caps-label(21px);
+  color: var(--fg-soft);
+}
+
+/// A word of a display heading that rises into view. The outer span clips, the inner one moves
+/// (see the `site-rise` keyframes in _motion.scss).
+@mixin rise-clip {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.05em;
+  padding-top: 0.06em;
+  vertical-align: top;
+}
+
+/// The 2px focus ring in the band's focus colour.
+@mixin focus-ring($offset: 3px) {
   &:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
+    outline: 2px solid var(--focus);
     outline-offset: $offset;
   }
-}
-
-/// Card surface shared by info cards, skill groups, project cards and so on.
-@mixin surface-card($radius: var(--radius-lg)) {
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: $radius;
 }

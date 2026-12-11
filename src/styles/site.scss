@@ -1,28 +1,32 @@
 // The site's global styles, imported once by the frontend root layout after bootstrap.scss.
 //
 // Each component's styles are a partial next to it (for example
-// src/components/contact/_contact.scss), loaded here in a fixed order: tokens and base rules,
-// the shared UI, then the page from top to bottom. Class names are readable kebab-case, used
-// alongside Bootstrap's classes: `block`, `block-element`, `block-element--variant` and `is-*`
-// states, where the block is the partial's (component's) name. README > Styling has the details.
+// src/components/contact/_contact.scss), loaded here in a fixed order: tokens, base rules and the
+// shared keyframes, the shared UI, then the page from top to bottom. Class names are readable
+// kebab-case, used alongside Bootstrap's classes: `block`, `block-element`,
+// `block-element--variant` and `is-*` states, where the block is the partial's (component's) name.
+// README > Styling has the details.
 @use 'tokens';
 @use 'reset';
 @use 'base';
+@use 'motion';
 
 // Shared UI
 @use '../components/ui/page-section';
 @use '../components/ui/section-heading';
-@use '../components/ui/tag-list';
 @use '../components/ui/brand';
-@use '../components/ui/text-link';
 @use '../components/ui/figure-text';
+@use '../components/ui/live-clock';
 
 // The page, top to bottom
 @use '../components/site-header/site-header';
 @use '../components/hero/hero';
-@use '../components/hero/chapter-index';
 @use '../components/about/about';
-@use '../components/resume/resume';
+@use '../components/about/time-zone-line';
 @use '../components/experience/experience';
+@use '../components/projects/projects';
+@use '../components/resume/resume';
+@use '../components/resume/skills-marquee';
+@use '../components/testimonials/testimonials';
 @use '../components/contact/contact';
 @use '../components/site-footer/site-footer';

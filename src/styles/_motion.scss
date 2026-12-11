@@ -1,0 +1,46 @@
+// The site's shared keyframes. Components decide what moves and when; every use sits behind
+// `motion-ok` or `scroll-motion-ok` (_mixins.scss), so reduced motion never sees them run.
+// Only transform, opacity and stroke-dashoffset are animated.
+
+@keyframes site-rise {
+  from {
+    transform: translateY(104%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes site-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes site-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// The drawn lines use pathLength="1", so a dash of 1 is the whole line.
+@keyframes site-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
