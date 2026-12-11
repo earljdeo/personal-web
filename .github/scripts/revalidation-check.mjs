@@ -82,8 +82,9 @@ await postJson('/api/users/first-register', user)
 const { token } = await postJson('/api/users/login', user)
 if (!token) fail('signing in returned no token.')
 
+// The page shows the availability as written (the hero, About me and the Contact rows).
 const availability = `Revalidation check ${randomWord()}`
-const expected = `Available for ${availability}`
+const expected = availability
 const before = await homepage()
 if (before.html.includes(expected)) fail('the homepage already showed the new text.')
 // Without a cached static page this check would pass for the wrong reason.

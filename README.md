@@ -75,50 +75,47 @@ All content reads go through `src/lib/content.ts`, so the fallback is easy to re
 
 Open `/admin`. The sidebar is grouped:
 
-| Group           | Item               | What you edit there                                                                      |
-| --------------- | ------------------ | ---------------------------------------------------------------------------------------- |
-| Website content | Home (hero)        | Greeting, the bio with chips, the chapter index, portrait, "Now" card                    |
-|                 | About me           | Section heading, profile card and facts, summary, industries, highlight cards, fun facts |
-|                 | Resume & skills    | Skill groups, the résumé PDF and its download banner                                     |
-|                 | Experience section | Section heading, the "Selected projects" heading and note                                |
-|                 | Experiences        | One entry per job, sorted by start date automatically                                    |
-|                 | Projects           | One card per project; drag rows in the list to reorder                                   |
-|                 | Contact section    | Section heading, contact details, which contact rows to show, all form text              |
-|                 | Media              | Photos, logos and the résumé PDF                                                         |
-| Settings        | Site settings      | Name, job title, logo letters, menu labels, SEO. Used site-wide                          |
-|                 | Admin users        | Who can sign in                                                                          |
+| Group           | Item                 | What you edit there                                                                             |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| Website content | Home (hero)          | Greeting, portrait, "Now" line, and the bio (the large statement at the top of About me)        |
+|                 | About me             | Section heading, facts, summary, industries, highlight cards, fun facts                         |
+|                 | Resume & skills      | The moving skills strip, skill groups, the résumé PDF and its band                              |
+|                 | Experience section   | Section heading, the "Selected projects" heading and note                                       |
+|                 | Testimonials section | Section heading and the LinkedIn pill text                                                      |
+|                 | Experiences          | One full-screen slide per job, sorted by start date automatically; optional logos               |
+|                 | Projects             | One row per project; drag rows in the list to reorder                                           |
+|                 | Testimonials         | One quote per recommendation; drag to reorder. The section hides while none is published        |
+|                 | Contact section      | Section heading, contact details, home clock and client time zones, contact rows, all form text |
+|                 | Media                | Photos, logos and the résumé PDF                                                                |
+| Settings        | Site settings        | Name, job title, logo letters, menu labels, SEO. Used site-wide                                 |
+|                 | Admin users          | Who can sign in                                                                                 |
 
 - **Drafts:** every page section, experience and project has **Save draft** and **Publish**.
   Visitors only ever see published content. Publishing updates the live site within seconds.
 - **Bio chips:** in Home → Intro & bio, type `/` and choose **Chip** (or use **+** in the
-  toolbar). Each chip has words, an icon from a list, and a Default or Accent (orange) style.
-- **Chapter index:** the four rows under the hero bio, in Home → Chapter index. Each row has a
-  short proof line (up to 160 characters; leave it empty to hide the line) and one action label.
-  The chapter names are the menu labels from Site settings. The Resume row's button uses
-  Resume & skills → "Download button text" from tablet width up, plus a shorter label for
-  phones, and only appears while a résumé PDF is uploaded. The Contact row is built
-  automatically from Contact section → Contact details ("Available for … · your email").
+  toolbar). Each chip has words and a Default or Accent style.
 - **Figures are emphasized automatically:** numbers such as "9+ years", "20,000+", "90%" or
-  "10" are shown in bold white wherever they appear in the chapter proof lines, the About
-  summary, the Experience section's intro and the experience highlights. Type plain text; a
+  "10" are shown in bold wherever they appear in the About summary, the Experience section's intro and the experience highlights. Type plain text; a
   number joined to letters or symbols ("UTC+8", "B2B") stays plain.
 - **Icons** for chips, fun facts and highlight cards are picked from a list; they can't be
   uploaded. SVG files are accepted only as project logos (see Security notes).
 - **Contact details** (email, LinkedIn, location, time zone, availability) live once in
-  Contact section → Contact details. The hero chapter index, the mobile menu, the Contact rows
-  and the footer use them, and the About facts can pull location and availability from there. Below
+  Contact section → Contact details. The hero, the time-zone line in About me, the LinkedIn pill
+  by the testimonials, the Contact rows and the footer use them, and the About facts can pull location and availability from there. Below
   them, the contact rows pick which details the Contact section shows, with their labels and
   order. Publishing checks each value, and the page checks it again and hides anything that
   fails:
   - Email: a plain address such as `name@example.com` (no spaces, `?`, `&` or quotes).
   - LinkedIn (optional): an `https://` address on `linkedin.com`, such as
     `https://www.linkedin.com/in/your-name`, with no user name, password or port.
-  - Location (up to 80 characters), time zone (20) and availability (60): no phone numbers or
+  - Location (up to 80 characters), time zone (20) and availability (60), shown as written: no
+    phone numbers or
     street addresses, so 5 or more digits in total are refused. Row labels: up to 30 characters.
-- **Retired fields:** the hero's old buttons and stats, the fun facts' small heading and the
-  résumé banner's small heading are no longer shown, so they are hidden in the admin. Their
-  values stay in the database for now, so an instant rollback to the previous version still
-  works; a later release deletes them.
+- **Retired fields:** fields the current design doesn't show are hidden in the admin: the hero's
+  old buttons and stats, the chapter index, the chip icon, the line under your name in About me,
+  "Start open on phones" on skill groups, the fun facts' small heading and the résumé banner's
+  small heading. Their values stay in the database, so an instant rollback to the previous
+  version still works. Removing them later is a separate, approved step.
 
 ## Email alerts
 
@@ -256,12 +253,17 @@ so Vercel's build log is never printed there: read it in the Vercel dashboard, o
 Styles are written in SCSS.
 
 - `src/styles/_palette.scss`: the colour primitives (Sass only), shared by the tokens and Bootstrap.
-- `src/styles/_tokens.scss`: design tokens (colors, spacing, radii, effects) as CSS custom properties.
-- `src/styles/_mixins.scss`: breakpoints, the type scale (`@include type(h2)`), container and card helpers.
+- `src/styles/_tokens.scss`: design tokens (colours, the band colours `--fg`/`--bg`, spacing,
+  the header height, fonts) as CSS custom properties.
+- `src/styles/_mixins.scss`: breakpoints, the motion gates (`motion-ok`, `scroll-motion-ok`,
+  `pinnable`), the page grid and the display type helpers.
+- `src/styles/_motion.scss`: the shared keyframes (`site-rise`, `site-fade-up`, `site-fade-in`,
+  `site-draw`).
 - `src/styles/bootstrap.scss`: Bootstrap 5.3 (Sass only, no JavaScript), themed to the tokens:
-  Reboot, the grid, form labels and inputs, buttons (`btn` with `btn-accent`, `btn-subtle` and
-  `btn-ghost`), `visually-hidden` and trimmed utilities (display, flex, gap and `w-100` at every
-  breakpoint; margin and padding without breakpoints). `_reboot-overrides.scss` keeps the
+  Reboot, underlined form fields, the pill buttons (`btn` with `btn-pill` and `btn-sun`, sizes
+  `btn-sm`, `btn-lg`, `btn-xl`), `visually-hidden` and trimmed utilities (display, flex, gap and
+  `w-100` at every breakpoint; margin and padding without breakpoints). The page layouts use CSS
+  grid in the partials, not Bootstrap's grid. `_reboot-overrides.scss` keeps the
   site's base rules where Reboot differs. The admin never loads Bootstrap.
 - `src/styles/site.scss`: the site's global styles, imported by the frontend layout after
   Bootstrap. It loads the tokens, the reset and the base rules (`_base.scss`), then each
@@ -270,30 +272,37 @@ Styles are written in SCSS.
   `hero.tsx`), added to `site.scss` with `@use`. There are no CSS Modules: ESLint rejects
   `*.module.scss` imports, because their generated class names (`csZEva_fieldRow`) are hard to
   read.
-- Fonts (Space Grotesk, Inter, JetBrains Mono) are self-hosted at build time with `next/font`.
-  The frontend layout sets their CSS variables (`--font-inter` and so on) inline on `<html>`.
+- Fonts (Big Shoulders for display type, Host Grotesk for text) are self-hosted at build time
+  with `next/font/google`: visitors never contact Google. The frontend layout sets their CSS
+  variables (`--font-big-shoulders`, `--font-host-grotesk`) inline on `<html>`.
+- **Motion is native CSS**, with no animation library. The load intro and the skills strip are
+  CSS keyframes; the scroll effects use scroll-driven animations, only where the browser supports
+  `animation-timeline: view()` and the visitor allows motion. Everywhere else the page shows its
+  final, still state. The job slides pin only where a whole slide fits (1024 × 760 px and up),
+  and un-pin while "more" is open or keyboard focus is inside them.
 - `next.config.ts` silences the Sass deprecation warnings Bootstrap 5.3 causes;
   `tests/int/styles.int.spec.ts` checks the site's own Sass has none.
 
 **Class names** are readable kebab-case, used alongside Bootstrap's own classes:
 
 - The block is the component's (and its partial's) name: `hero`, `site-header`, `contact`.
-- Its parts are `block-element` (`hero-stat-value`, `contact-form`) and variants
-  `block-element--variant` (`tag-list-item--accent`). No underscores.
+- Its parts are `block-element` (`hero-words`, `contact-form`) and variants
+  `block-element--variant` (`about-chip--accent`). No underscores.
 - A state is `is-*`, always together with a block class (`site-header-link is-active`). Inputs
-  with an error use Bootstrap's `is-invalid`. The intro animation runs under `html.js-anim`,
-  which the inline head script sets.
-- Keyframes start with the block (`hero-fade-in`). No class is named like one of Bootstrap's.
-- Where Bootstrap already has the piece, use its class: the grid (`row`, `col-lg`, `g-5`),
-  `form-control`, `form-label`, `btn btn-accent`, `list-unstyled`, and `d-none d-lg-inline` /
+  with an error use Bootstrap's `is-invalid`.
+- Keyframes start with the block (`hero-photo-in`), or `site-` for the shared ones. No class is
+  named like one of Bootstrap's.
+- Where Bootstrap already has the piece, use its class: `form-control`, `form-label`,
+  `btn btn-pill`, `list-unstyled`, and `d-none d-lg-inline` /
   `d-lg-none` for text shown only on desktop or only on smaller screens.
 
 `tests/int/styles.int.spec.ts` checks each partial's classes start with its block, and
 `tests/e2e/class-names.e2e.spec.ts` checks every class on the homepage is readable.
 
 **Visual comparison.** `npm run test:visual` compares screenshots of two running production
-builds, usually `main` and a branch, at four widths, with a few interaction states and the admin
-login page. Record the baseline against `main`
+builds, usually `main` and a branch, at four widths, with a few interaction states (pill hover
+and focus on each band, form errors, the open menu, the paused strip) and the admin login page.
+After a redesign every pixel differs, so record the first baseline from the approved build. Record the baseline against `main`
 (`VISUAL_BASE_URL=http://localhost:3101 npm run test:visual -- --update-snapshots=all`), then
 run it against the branch (`VISUAL_BASE_URL=http://localhost:3102 npm run test:visual`). Both
 runs must use the same browser: Playwright's Chromium by default, or an installed one with
@@ -309,9 +318,10 @@ src/
     (payload)/    Payload admin panel and REST API routes
   access/         Who can read and change what
   blocks/         Rich-text blocks (the bio Chip)
-  collections/    Experiences, Projects, Media, Users
+  collections/    Experiences, Projects, Testimonials, Media, Users
   components/     Site sections and UI components (+ admin helpers)
-  globals/        Home, About, Resume, Experience section, Contact section, Site settings
+  globals/        Home, About, Resume, Experience section, Testimonials section, Contact section,
+                  Site settings
   hooks/          Rebuild the homepage after content changes
   lib/            Content loading, validation, formatting, security headers, media storage, email
                   (contact-alert.ts emails contact messages; email-sender.ts picks the sender)
