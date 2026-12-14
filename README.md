@@ -243,8 +243,13 @@ credentials. The only secret it reads is the optional `HYGIENE_EXTRA_PATTERN` (a
   every two months (the 1st of Jan, Mar, May, Jul, Sep and Nov); security updates arrive as soon
   as a vulnerability is flagged.
 
-**Production deploys** (`deploy-production.yml`) run CI again, wait for the owner's approval,
-then build on Vercel and make the new version live. Actions logs are public in this repository,
+**Production deploys** (`deploy-production.yml`) start when a pull request is merged into
+`main`. They run CI again, then build on Vercel and make the new version live without waiting
+for anyone. A release waits for the owner's approval (the GitHub `production-database`
+environment) only when it would apply database migrations: when any file in `src/migrations/`
+differs from the last successful production release
+(`.github/scripts/release-approval.mjs`). A manual run, or a release this can't be checked for,
+always waits. Actions logs are public in this repository,
 so Vercel's build log is never printed there: read it in the Vercel dashboard, or with
 `vercel inspect <deployment> --logs` while signed in to Vercel.
 
