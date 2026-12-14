@@ -11,3 +11,6 @@ $breakpoints: (
 // Job slides pin only where a whole slide fits on screen.
 $pin-min-width: 1024px;
 $pin-min-height: 760px;
+
+// Phones shorter than this get the hero name on one row, under the portrait.
+$short-phone-height: 764px;

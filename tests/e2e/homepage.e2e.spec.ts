@@ -228,6 +228,23 @@ test.describe('Homepage: layout', () => {
     })
   }
 
+  test('on a short phone the name sits on one row, inside the gutters', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await openHome(page)
+    await page.evaluate(() => document.fonts.ready)
+    const words = page.locator('.hero-word')
+    await expect(words).toHaveCount(2)
+    const [first, second] = [await box(words.nth(0)), await box(words.nth(1))]
+    expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1)
+    expect(second.x).toBeGreaterThanOrEqual(first.x + first.width)
+    // The hero clips what sticks out, so the page can't overflow: check the row against the gutter.
+    expect(second.x + second.width).toBeLessThanOrEqual(375 - 20)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+
   test('the fonts come from the site itself, never from Google', async ({ page }) => {
     const requests: URL[] = []
     page.on('request', (request) => requests.push(new URL(request.url())))

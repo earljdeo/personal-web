@@ -52,6 +52,13 @@
   }
 }
 
+/// Phones shorter than $short-phone-height, where the stacked hero name would cover the portrait.
+@mixin short-phone {
+  @media (max-width: (map.get($breakpoints, md) - 0.02px)) and (max-height: ($short-phone-height - 0.02px)) {
+    @content;
+  }
+}
+
 /// The centred content column with the page gutters.
 @mixin wrap {
   width: 100%;
