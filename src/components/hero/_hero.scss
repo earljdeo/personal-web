@@ -30,6 +30,14 @@
     min-height: 100svh;
     padding: 0 var(--gutter) 26px;
   }
+
+  @include short-phone {
+    // The photo is never taller than the screen less 96px, and the name never rises above the
+    // chin: about 76% of the photo's width down, less the 37px greeting line. On the shortest
+    // screens the hero grows past the fold rather than cover the face.
+    --photo-width: min(112%, calc((100svh - 96px) * 0.833));
+    padding-top: calc(var(--photo-width) * 0.76 - 37px);
+  }
 }
 
 .hero-photo {
@@ -49,6 +57,11 @@
     bottom: auto;
     width: 112%;
     margin-inline: -6%;
+  }
+
+  @include short-phone {
+    width: var(--photo-width);
+    margin-inline: calc((100% - var(--photo-width)) / 2);
   }
 }
 
@@ -99,6 +112,12 @@
     font-size: clamp(6rem, 1rem + 40vw, 14rem);
     line-height: 0.76;
   }
+
+  @include short-phone {
+    // Both words on one row, as wide as the column at most: "DEO CO" is about 2.41em with its gap.
+    // shortcut: 2.45 fits "Deo Co"; a longer display name needs a new divisor (it wraps meanwhile).
+    font-size: min(8.5rem, calc((100vw - 2 * var(--gutter)) / 2.45));
+  }
 }
 
 .hero-hello {
@@ -121,6 +140,12 @@
     align-items: stretch;
     gap: 0;
   }
+
+  @include short-phone {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.18em;
+  }
 }
 
 .hero-word {
@@ -136,6 +161,12 @@
   @include respond-below(md) {
     &:last-child {
       align-self: flex-end;
+    }
+  }
+
+  @include short-phone {
+    &:last-child {
+      align-self: auto;
     }
   }
 }
