@@ -5,7 +5,9 @@
 #    (.github/scripts/release-approval.mjs). If it would, if that can't be checked, or if the run
 #    was started by hand, the release waits for the owner's approval at the GitHub
 #    "production-database" environment. Otherwise it continues without an approval.
-# 3. Vercel builds it with production settings (database migrations, then next build).
+# 3. Stops unless this commit is the last production release or newer, so a late approval
+#    can't put an older commit live. Then Vercel builds it with production settings (database
+#    migrations, then next build).
 #    The new version is not live yet (--skip-domain). Vercel's build log stays out of this
 #    public log; read it in the Vercel dashboard.
 # 4. Makes it live through the Vercel REST API (not `vercel promote`: see
@@ -70,8 +72,8 @@ jobs:
     permissions: {}
     environment: production-database
     concurrency:
-      # One approval waits at a time, oldest first, so approvals can't be given out of order.
-      # A newer queued run replaces an older queued one.
+      # One approval waits at a time, and a newer queued run replaces an older queued one, so
+      # stale runs don't pile up waiting for approval.
       group: deploy-production-database-approval
       cancel-in-progress: false
     steps:
@@ -92,6 +94,10 @@ jobs:
       (needs.database-approval.result == 'skipped' && needs.migrations.outputs.approval == 'not-required'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      # Reads the earlier production releases, for "Refuse to replace a newer release".
+      deployments: read
     environment:
       name: production
       url: ${{ vars.PRODUCTION_URL }}
@@ -116,6 +122,14 @@ jobs:
           check-latest: true
           # This job holds the Vercel token, so it does not restore shared caches.
           package-manager-cache: false
+
+      # Approved runs and automatic runs reach this job through different queues, so a late
+      # approval could otherwise put an older commit live over a newer release. Deploys never
+      # overlap, so every earlier deploy has finished by the time this runs.
+      - name: Refuse to replace a newer release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-approval.mjs --check-order
 
       - name: Refuse to deploy without database migrations
         run: |

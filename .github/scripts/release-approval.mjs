@@ -8,6 +8,9 @@
 // deploy-production.yml runs it and reads one output, `approval`. It is `not-required` only when
 // the last release was found and no file under src/migrations/ differs from it. Anything else is
 // `required`: a manual run, an API error, no successful release, or a git command that fails.
+//
+// With --check-order, the deploy job runs it first and stops unless this commit is the last
+// successful release or newer (see checkReleaseOrder).
 import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import path from 'node:path'
@@ -77,6 +80,23 @@ export async function decideApproval({ eventName, headSha, getJson, git }) {
   }
 }
 
+/**
+ * Throws unless this commit is the last successful production release or newer, and returns that
+ * release's commit. Approved runs and automatic runs reach the deploy job through different
+ * queues, so a late approval could otherwise put an older commit live over a newer release.
+ * @param {{ headSha?: string, getJson: (path: string) => Promise<any> }} options
+ */
+export async function checkReleaseOrder({ headSha, getJson }) {
+  const base = await findLastRelease(getJson)
+  if (!base) throw new Error('no successful production release was found to compare with')
+  // "ahead": this commit is newer. "identical": a re-run of the last release itself.
+  const { status } = await getJson(`/compare/${base}...${headSha}?per_page=1`)
+  if (status !== 'ahead' && status !== 'identical') {
+    throw new Error(`${headSha} is not newer than the last release, ${base} (${status})`)
+  }
+  return base
+}
+
 async function main() {
   const env = process.env
   const apiUrl = env.GITHUB_API_URL || 'https://api.github.com'
@@ -93,9 +113,19 @@ async function main() {
       throw new Error(`GET ${apiPath.split('?')[0]} answered HTTP ${response.status}`)
     return response.json()
   }
+  if (process.argv[2] === '--check-order') {
+    try {
+      const base = await checkReleaseOrder({ headSha: env.GITHUB_SHA, getJson })
+      console.log(`${env.GITHUB_SHA} is the last production release or newer (${base}).`)
+    } catch (error) {
+      console.log(`::error::Refusing to release: ${error.message}. Nothing was deployed.`)
+      process.exitCode = 1
+    }
+    return
+  }
+
   const git = (args) =>
     execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-
   const result = await decideApproval({
     eventName: env.GITHUB_EVENT_NAME,
     headSha: env.GITHUB_SHA,

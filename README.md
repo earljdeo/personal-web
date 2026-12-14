@@ -249,7 +249,8 @@ for anyone. A release waits for the owner's approval (the GitHub `production-dat
 environment) only when it would apply database migrations: when any file in `src/migrations/`
 differs from the last successful production release
 (`.github/scripts/release-approval.mjs`). A manual run, or a release this can't be checked for,
-always waits. Actions logs are public in this repository,
+always waits. A release never replaces a newer one that is already live: the deploy stops if
+its commit is older than the last successful release. Actions logs are public in this repository,
 so Vercel's build log is never printed there: read it in the Vercel dashboard, or with
 `vercel inspect <deployment> --logs` while signed in to Vercel.
 
