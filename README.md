@@ -256,7 +256,8 @@ Styles are written in SCSS.
 - `src/styles/_tokens.scss`: design tokens (colours, the band colours `--fg`/`--bg`, spacing,
   the header height, fonts) as CSS custom properties.
 - `src/styles/_mixins.scss`: breakpoints, the motion gates (`motion-ok`, `scroll-motion-ok`,
-  `pinnable`), the page grid and the display type helpers.
+  `pinnable`), `short-phone` (phones under 764px tall, where the hero name goes on one row), the
+  page grid and the display type helpers.
 - `src/styles/_motion.scss`: the shared keyframes (`site-rise`, `site-fade-up`, `site-fade-in`,
   `site-draw`).
 - `src/styles/bootstrap.scss`: Bootstrap 5.3 (Sass only, no JavaScript), themed to the tokens:

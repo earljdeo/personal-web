@@ -35,6 +35,7 @@
     // The photo is never taller than the screen less 96px, and the name never rises above the
     // chin: about 76% of the photo's width down, less the 37px greeting line. On the shortest
     // screens the hero grows past the fold rather than cover the face.
+    // shortcut: the 0.76 fits the current portrait's framing; check it if a new portrait is uploaded.
     --photo-width: min(112%, calc((100svh - 96px) * 0.833));
     padding-top: calc(var(--photo-width) * 0.76 - 37px);
   }
