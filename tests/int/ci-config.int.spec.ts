@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -9,6 +9,7 @@ import { DIRECT_CONNECTION_FLAG } from '@/lib/env'
 
 import { evaluateAudit } from '../../.github/scripts/audit-gate.mjs'
 import { findHygieneProblems } from '../../.github/scripts/hygiene-check.mjs'
+import { checkReleaseOrder, decideApproval } from '../../.github/scripts/release-approval.mjs'
 
 // Vitest runs from the repository root. Line endings are normalized for Windows checkouts.
 const readRepoFile = (relativePath: string) =>
@@ -854,6 +855,386 @@ describe('production deploy workflow', () => {
       expect(run.status).toBe(0)
       expect(run.summary).toContain(advice)
       expect(run.summary).toContain('A rollback does not undo database migrations.')
+    })
+  })
+})
+
+describe('release approval for database migrations', () => {
+  // A real git history in a temporary folder; only the GitHub API is fake.
+  let repo = ''
+  const commits: Record<string, string> = {}
+  const runGit = (args: string[]) =>
+    execFileSync('git', ['-C', repo, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+  const commit = (name: string, files: Record<string, string>) => {
+    for (const [file, content] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(repo, file)), { recursive: true })
+      writeFileSync(path.join(repo, file), content)
+    }
+    runGit(['add', '--all'])
+    // CI runners have no git identity, and a developer's config may sign commits.
+    runGit([
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '--quiet',
+      '--message',
+      name,
+    ])
+    commits[name] = runGit(['rev-parse', 'HEAD']).trim()
+  }
+
+  beforeAll(() => {
+    repo = mkdtempSync(path.join(os.tmpdir(), 'release-approval-'))
+    runGit(['init', '--quiet'])
+    commit('released', {
+      'src/migrations/index.ts': 'initial',
+      'src/migrations/20261130_initial.ts': 'up',
+      'src/page.ts': 'v1',
+    })
+    commit('codeOnly', { 'src/page.ts': 'v2' })
+    commit('addsMigration', {
+      'src/migrations/index.ts': 'initial, new',
+      'src/migrations/20261214_new.ts': 'up',
+    })
+    commit('afterMigration', { 'src/page.ts': 'v3' })
+    commit('editsMigration', { 'src/migrations/20261130_initial.ts': 'up, changed' })
+  })
+  afterAll(() => rmSync(repo, { recursive: true, force: true }))
+
+  // Production deployments as the GitHub API lists them: newest first, each with its statuses
+  // newest first. A release turns "inactive" once a newer one succeeds.
+  type Deployment = { id: number; sha: string; states: string[] }
+  const released = (id: number, sha: string): Deployment => ({
+    id,
+    sha,
+    states: ['success', 'in_progress', 'queued', 'waiting'],
+  })
+  const replaced = (id: number, sha: string): Deployment => ({
+    id,
+    sha,
+    states: ['inactive', 'success', 'in_progress', 'queued', 'waiting'],
+  })
+  const notReleased = (id: number, sha: string, state: string): Deployment => ({
+    id,
+    sha,
+    states: [state, 'waiting'],
+  })
+  const LIST = '/deployments?environment=production&per_page=100'
+  const statusesOf = (id: number) => `/deployments/${id}/statuses?per_page=100`
+
+  /** A fake GitHub API that answers from `deployments` and the git history, recording each path. */
+  const fakeApi = (deployments: Deployment[] | Error) => {
+    const calls: string[] = []
+    const isAncestor = (older: string, newer: string) =>
+      spawnSync('git', ['-C', repo, 'merge-base', '--is-ancestor', older, newer]).status === 0
+    const getJson = async (apiPath: string) => {
+      calls.push(apiPath)
+      if (deployments instanceof Error) throw deployments
+      if (apiPath === LIST) return deployments.map(({ id, sha }) => ({ id, sha }))
+      const compare = apiPath.match(/^\/compare\/(\w+)\.\.\.(\w+)\?per_page=1$/)
+      if (compare) {
+        const [, base, head] = compare
+        if (base === head) return { status: 'identical' }
+        if (isAncestor(base, head)) return { status: 'ahead' }
+        return { status: isAncestor(head, base) ? 'behind' : 'diverged' }
+      }
+      const found = deployments.find(({ id }) => apiPath === statusesOf(id))
+      if (!found) throw new Error(`GET ${apiPath} answered HTTP 404`)
+      return found.states.map((state) => ({ state }))
+    }
+    return { calls, getJson }
+  }
+
+  /** Runs the decision for the commit named `head`, recording every API path and git command. */
+  const decide = async (head: string, deployments: Deployment[] | Error, eventName = 'push') => {
+    const { calls, getJson } = fakeApi(deployments)
+    const gitCalls: string[][] = []
+    const result = await decideApproval({
+      eventName,
+      headSha: commits[head],
+      getJson,
+      git: (args) => {
+        gitCalls.push(args)
+        return runGit(args)
+      },
+    })
+    return { result, calls, gitCalls }
+  }
+
+  it.each([
+    ['code changes only', 'codeOnly', 'released'],
+    ['a code change after a released migration', 'afterMigration', 'addsMigration'],
+    ['a re-run of the released commit', 'afterMigration', 'afterMigration'],
+  ])('releases on its own after %s', async (_, head, base) => {
+    const { result, calls } = await decide(head, [released(7, commits[base])])
+    expect(result).toEqual({
+      approval: 'not-required',
+      reason: `No database migrations changed since the last release, ${commits[base]}.`,
+      base: commits[base],
+    })
+    expect(calls).toEqual([LIST, statusesOf(7)])
+  })
+
+  it('waits when this push adds a migration', async () => {
+    const { result } = await decide('addsMigration', [
+      released(2, commits.codeOnly),
+      replaced(1, commits.released),
+    ])
+    expect(result).toEqual({
+      approval: 'required',
+      reason: `The database migrations differ from the last release, ${commits.codeOnly}:`,
+      base: commits.codeOnly,
+      migrations: ['src/migrations/20261214_new.ts', 'src/migrations/index.ts'],
+    })
+  })
+
+  it('waits when this push changes a migration that is already released', async () => {
+    const { result } = await decide('editsMigration', [released(5, commits.afterMigration)])
+    expect(result).toMatchObject({
+      approval: 'required',
+      migrations: ['src/migrations/20261130_initial.ts'],
+    })
+  })
+
+  // The push before this one (addsMigration) holds the migration, so comparing with that push
+  // alone would find nothing. Only the last successful release shows it is not applied yet.
+  it.each([
+    ['cancelled', 'error'],
+    ['failed or rejected', 'failure'],
+    ['still waiting', 'waiting'],
+    ['still building', 'in_progress'],
+  ])('waits for a migration from an earlier push whose release was %s', async (_, latestState) => {
+    const { result, calls } = await decide('afterMigration', [
+      notReleased(3, commits.addsMigration, latestState),
+      replaced(2, commits.codeOnly),
+      replaced(1, commits.released),
+    ])
+    expect(result).toEqual({
+      approval: 'required',
+      reason: `The database migrations differ from the last release, ${commits.codeOnly}:`,
+      base: commits.codeOnly,
+      migrations: ['src/migrations/20261214_new.ts', 'src/migrations/index.ts'],
+    })
+    // It stops at the newest successful release.
+    expect(calls).toEqual([LIST, statusesOf(3), statusesOf(2)])
+  })
+
+  it.each<[string, string, () => Deployment[] | Error, RegExp]>([
+    ['there is no production release yet', 'codeOnly', () => [], /^No successful production/],
+    [
+      'no production release succeeded',
+      'codeOnly',
+      () => [
+        notReleased(2, commits.codeOnly, 'failure'),
+        notReleased(1, commits.released, 'error'),
+      ],
+      /^No successful production/,
+    ],
+    [
+      'the GitHub API fails',
+      'codeOnly',
+      () => new Error('GET /deployments answered HTTP 503'),
+      /could not be read \(GET \/deployments answered HTTP 503\)/,
+    ],
+    [
+      'the last release has no valid commit',
+      'codeOnly',
+      () => [released(1, '--output=/tmp/x')],
+      /could not be read \(the last release has no valid commit\)/,
+    ],
+    [
+      'the last release is an unknown commit',
+      'codeOnly',
+      () => [released(1, 'f'.repeat(40))],
+      /could not be compared with the last release/,
+    ],
+    [
+      // Such as a re-run of an older run: the newer migrations show up as deleted.
+      'the last release is newer than this commit',
+      'codeOnly',
+      () => [released(1, commits.afterMigration)],
+      /^The database migrations differ from the last release/,
+    ],
+  ])('waits when %s', async (_, head, deployments, reason) => {
+    const { result, gitCalls } = await decide(head, deployments())
+    expect(result.approval).toBe('required')
+    expect(result.reason).toMatch(reason)
+    // Nothing from the API reaches git unless it is a full commit hash.
+    for (const args of gitCalls) expect(args.join(' ')).not.toContain('--output')
+  })
+
+  it('always waits for a manual run, without reading the API or git', async () => {
+    const { result, calls, gitCalls } = await decide(
+      'codeOnly',
+      [released(1, commits.released)],
+      'workflow_dispatch',
+    )
+    expect(result).toEqual({
+      approval: 'required',
+      reason: 'A manual run always waits for the owner.',
+    })
+    expect(calls).toEqual([])
+    expect(gitCalls).toEqual([])
+  })
+
+  it.each([
+    ['a manual run', 'workflow_dispatch', 'A manual run always waits for the owner.'],
+    // Nothing listens on port 9 of this computer, so the request fails at once.
+    ['a push when GitHub cannot be reached', 'push', 'could not be read'],
+  ])('tells the workflow to wait after %s', (_, eventName, reason) => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'release-approval-run-'))
+    try {
+      const outputFile = path.join(dir, 'github-output')
+      const summaryFile = path.join(dir, 'step-summary')
+      writeFileSync(outputFile, '')
+      writeFileSync(summaryFile, '')
+      const result = spawnSync(process.execPath, ['.github/scripts/release-approval.mjs'], {
+        env: {
+          ...process.env,
+          GITHUB_EVENT_NAME: eventName,
+          GITHUB_SHA: commits.codeOnly,
+          GITHUB_REPOSITORY: 'owner/repo',
+          GITHUB_API_URL: 'http://127.0.0.1:9',
+          GITHUB_TOKEN: 'ghs_FAKE_TOKEN',
+          GITHUB_OUTPUT: outputFile,
+          GITHUB_STEP_SUMMARY: summaryFile,
+        },
+        encoding: 'utf8',
+      })
+      expect(result.stderr).toBe('')
+      expect(result.status).toBe(0)
+      expect(readFileSync(outputFile, 'utf8')).toBe('approval=required\n')
+      expect(result.stdout).toContain(reason)
+      expect(result.stdout).toContain('waits for the owner to approve')
+      expect(readFileSync(summaryFile, 'utf8')).toMatch(/^### Database migrations\n\n/)
+      expect(result.stdout + readFileSync(summaryFile, 'utf8')).not.toContain('ghs_FAKE_TOKEN')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  // Approved and automatic runs queue separately, so a late approval of an older run must not
+  // put it live over a newer release.
+  describe('release order check', () => {
+    const checkOrder = (head: string, deployments: Deployment[] | Error) =>
+      checkReleaseOrder({ headSha: commits[head], getJson: fakeApi(deployments).getJson })
+
+    it.each([
+      ['newer than', 'afterMigration', 'codeOnly'],
+      ['the same as', 'codeOnly', 'codeOnly'],
+    ])('lets a commit %s the last release go live', async (_, head, base) => {
+      await expect(checkOrder(head, [released(2, commits[base])])).resolves.toBe(commits[base])
+    })
+
+    it('stops an older commit from replacing a newer release', async () => {
+      await expect(
+        checkOrder('codeOnly', [
+          notReleased(3, commits.editsMigration, 'waiting'),
+          released(2, commits.afterMigration),
+        ]),
+      ).rejects.toThrow(
+        `${commits.codeOnly} is not newer than the last release, ${commits.afterMigration} (behind)`,
+      )
+    })
+
+    it.each<[string, () => Deployment[] | Error]>([
+      ['no production release succeeded', () => [notReleased(1, commits.released, 'failure')]],
+      ['the GitHub API fails', () => new Error('GET /deployments answered HTTP 503')],
+    ])('stops when %s', async (_, deployments) => {
+      await expect(checkOrder('codeOnly', deployments())).rejects.toThrow()
+    })
+
+    it('stops the deploy job with a clear error when GitHub cannot be reached', () => {
+      const result = spawnSync(
+        process.execPath,
+        ['.github/scripts/release-approval.mjs', '--check-order'],
+        {
+          env: {
+            ...process.env,
+            GITHUB_SHA: commits.codeOnly,
+            GITHUB_REPOSITORY: 'owner/repo',
+            GITHUB_API_URL: 'http://127.0.0.1:9',
+            GITHUB_TOKEN: 'ghs_FAKE_TOKEN',
+          },
+          encoding: 'utf8',
+        },
+      )
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(/^::error::Refusing to release: .+\. Nothing was deployed\.\n$/)
+      expect(result.stdout + result.stderr).not.toContain('ghs_FAKE_TOKEN')
+    })
+  })
+
+  describe('in the deploy workflow', () => {
+    const workflow = readRepoFile('.github/workflows/deploy-production.yml')
+    /** A job's lines, from its `  <id>:` line to the next job, without comment lines. */
+    const job = (id: string) =>
+      (workflow.match(new RegExp(`^  ${id}:\\n((?: {4}.*\\n|\\n)*)`, 'm'))?.[1] ?? '')
+        .split('\n')
+        .filter((line) => !/^\s*#/.test(line))
+        .join('\n')
+    /** The entries of a job's `permissions:` block. */
+    const permissionsOf = (jobText: string) =>
+      (jobText.match(/^ {4}permissions:\n((?: {6}.*\n)*)/m)?.[1] ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+
+    it('checks for migrations after CI, reading only the code and earlier releases', () => {
+      const check = job('migrations')
+      expect(check).toContain('    needs: ci\n')
+      expect(check).toContain("    if: github.ref == 'refs/heads/main'\n")
+      expect(permissionsOf(check)).toEqual(['contents: read', 'deployments: read'])
+      expect(check).toContain('fetch-depth: 0')
+      expect(check).toContain('persist-credentials: false')
+      expect(check).toContain('GITHUB_TOKEN: ${{ github.token }}')
+      expect(check).toContain('run: node .github/scripts/release-approval.mjs')
+      expect(check).toContain('approval: ${{ steps.check.outputs.approval }}')
+      expect(check).not.toMatch(/secrets\.|vars\./)
+    })
+
+    it('waits for the owner unless the check clearly found no migrations', () => {
+      const gate = job('database-approval')
+      expect(gate).toContain('    needs: migrations\n')
+      expect(gate).toContain("    if: needs.migrations.outputs.approval != 'not-required'\n")
+      expect(gate).toContain('    environment: production-database\n')
+      expect(gate).toContain('    permissions: {}\n')
+      expect(gate).not.toMatch(/secrets\.|vars\./)
+    })
+
+    it('deploys only after a passing check and an approval, or a skipped one with no migrations', () => {
+      const deploy = job('deploy')
+      expect(deploy).toContain('    needs: [ci, migrations, database-approval]\n')
+      const condition = (deploy.match(/^ {4}if: >-\n((?: {6}.*\n)+)/m)?.[1] ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .join(' ')
+      expect(condition).toBe(
+        "!cancelled() && github.ref == 'refs/heads/main' && " +
+          "needs.ci.result == 'success' && needs.migrations.result == 'success' && " +
+          "(needs.database-approval.result == 'success' || " +
+          "(needs.database-approval.result == 'skipped' && needs.migrations.outputs.approval == 'not-required'))",
+      )
+      expect(deploy).toContain('      name: production\n')
+      expect(permissionsOf(deploy)).toEqual(['contents: read', 'deployments: read'])
+    })
+
+    it('checks the release order before the deploy job touches the Vercel token', () => {
+      const deploy = job('deploy')
+      const orderCheck = deploy.indexOf('- name: Refuse to replace a newer release\n')
+      expect(orderCheck).toBeGreaterThan(deploy.indexOf('- name: Set up Node.js\n'))
+      expect(orderCheck).toBeLessThan(deploy.indexOf('- name: Prepare the Vercel token\n'))
+      expect(deploy.slice(orderCheck)).toMatch(
+        /^- name: Refuse to replace a newer release\n {8}env:\n {10}GITHUB_TOKEN: \$\{\{ github\.token \}\}\n {8}run: node \.github\/scripts\/release-approval\.mjs --check-order\n/,
+      )
     })
   })
 })

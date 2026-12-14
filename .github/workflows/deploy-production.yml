@@ -1,7 +1,13 @@
-# Production deploys for personal-web.
+# Production deploys for personal-web. Merging a pull request into main starts one.
 # 1. Re-runs the full CI on this exact commit.
-# 2. Waits for the owner's approval at the GitHub "production" environment.
-# 3. Vercel builds it with production settings (database migrations, then next build).
+# 2. Checks whether the release would apply database migrations that production doesn't have
+#    yet, by comparing this commit with the last successful production release
+#    (.github/scripts/release-approval.mjs). If it would, if that can't be checked, or if the run
+#    was started by hand, the release waits for the owner's approval at the GitHub
+#    "production-database" environment. Otherwise it continues without an approval.
+# 3. Stops unless this commit is the last production release or newer, so a late approval
+#    can't put an older commit live. Then Vercel builds it with production settings (database
+#    migrations, then next build).
 #    The new version is not live yet (--skip-domain). Vercel's build log stays out of this
 #    public log; read it in the Vercel dashboard.
 # 4. Makes it live through the Vercel REST API (not `vercel promote`: see
@@ -29,12 +35,69 @@ jobs:
     permissions:
       contents: read
 
-  deploy:
-    name: Deploy to production
+  migrations:
+    name: Check for new database migrations
     needs: ci
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Reads the earlier production releases (GitHub deployments) to compare with.
+      deployments: read
+    outputs:
+      approval: ${{ steps.check.outputs.approval }}
+    steps:
+      - name: Check out the full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The last release can be many commits back.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Uses the runner's own Node.js: the script needs no packages.
+      - name: Compare with the last production release
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-approval.mjs
+
+  database-approval:
+    name: Owner approval for database migrations
+    needs: migrations
+    # Anything but a clear "not-required", even a missing answer, waits for the owner.
+    if: needs.migrations.outputs.approval != 'not-required'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    environment: production-database
+    concurrency:
+      # One approval waits at a time, and a newer queued run replaces an older queued one, so
+      # stale runs don't pile up waiting for approval.
+      group: deploy-production-database-approval
+      cancel-in-progress: false
+    steps:
+      - name: Record the approval
+        run: echo "The owner approved the database migrations in this release."
+
+  deploy:
+    name: Deploy to production
+    needs: [ci, migrations, database-approval]
+    # After a passing CI and migration check, once the owner approved the migrations or when
+    # there were none. `!cancelled()` (not `always()`) lets it run when the approval job was
+    # skipped, but never in a cancelled run. A failed check skips the approval job, so a skipped
+    # approval only counts together with a clear "not-required".
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.ci.result == 'success' && needs.migrations.result == 'success' &&
+      (needs.database-approval.result == 'success' ||
+      (needs.database-approval.result == 'skipped' && needs.migrations.outputs.approval == 'not-required'))
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      # Reads the earlier production releases, for "Refuse to replace a newer release".
+      deployments: read
     environment:
       name: production
       url: ${{ vars.PRODUCTION_URL }}
@@ -59,6 +122,14 @@ jobs:
           check-latest: true
           # This job holds the Vercel token, so it does not restore shared caches.
           package-manager-cache: false
+
+      # Approved runs and automatic runs reach this job through different queues, so a late
+      # approval could otherwise put an older commit live over a newer release. Deploys never
+      # overlap, so every earlier deploy has finished by the time this runs.
+      - name: Refuse to replace a newer release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-approval.mjs --check-order
 
       - name: Refuse to deploy without database migrations
         run: |
