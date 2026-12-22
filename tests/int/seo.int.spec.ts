@@ -101,6 +101,11 @@ describe('Page metadata', () => {
     expect(metadata.twitter).toEqual({ card: 'summary_large_image' })
   })
 
+  it('keeps the Google Search Console tag, which has to stay on the page', async () => {
+    const metadata = await generateMetadata()
+    expect(metadata.verification?.google).toBe('uelvFh3FmaTM9j-GBmb1goD5WDJHgoWA43KNG314Rzc')
+  })
+
   it('leaves the images to opengraph-image.png, so the file is what gets shared', async () => {
     const metadata = await generateMetadata()
     expect(metadata.openGraph).not.toHaveProperty('images')
