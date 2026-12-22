@@ -228,6 +228,11 @@ describe('Site styles', () => {
     expect(css).toContain('.experience-slide:has(.experience-more[open])')
   })
 
+  it('draws the hero’s giant letters from data-letter, so they stay out of the h1’s text', () => {
+    const { css } = compile(path.join(stylesDir, 'site.scss'))
+    expect(css).toMatch(/\.hero-word > span::before \{\s*content: attr\(data-letter\);\s*\}/)
+  })
+
   it('the website loads Bootstrap first, then the site styles; the admin loads neither', () => {
     const frontend = readRepoFile('src/app/(frontend)/layout.tsx')
     const bootstrapImport = frontend.indexOf("import '@/styles/bootstrap.scss'")

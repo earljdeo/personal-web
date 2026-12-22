@@ -157,6 +157,12 @@
 
   > span {
     display: inline-block;
+
+    // Each letter is drawn here, not written in the HTML, so search engines read the h1 as
+    // "Hello, I'm Deo Co." rather than "Hello, I'm Deo Co.DeoCo" (see hero.tsx).
+    &::before {
+      content: attr(data-letter);
+    }
   }
 
   @include respond-below(md) {
