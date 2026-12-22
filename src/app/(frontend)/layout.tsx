@@ -4,6 +4,7 @@ import React, { type CSSProperties } from 'react'
 import { Analytics } from '@vercel/analytics/next'
 
 import { getSiteContent } from '@/lib/content'
+import { getSiteUrl } from '@/lib/site-url'
 
 // Bootstrap first, then the site's own global styles, which win by source order.
 import '@/styles/bootstrap.scss'
@@ -26,9 +27,24 @@ const FONT_VARIABLES = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSiteContent()
+  const title = site.seo.title
+  const description = site.seo.description || undefined
   return {
-    title: site.seo.title,
-    description: site.seo.description || undefined,
+    metadataBase: getSiteUrl(),
+    title,
+    description,
+    alternates: { canonical: '/' },
+    // The share image is opengraph-image.png (and its .alt.txt) beside this file. The X card
+    // reuses the Open Graph title, description and image.
+    openGraph: {
+      type: 'website',
+      url: '/',
+      siteName: site.displayName,
+      locale: 'en_US',
+      title,
+      description,
+    },
+    twitter: { card: 'summary_large_image' },
   }
 }
 

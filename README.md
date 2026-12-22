@@ -116,6 +116,13 @@ Open `/admin`. The sidebar is grouped:
   "Start open on phones" on skill groups, the fun facts' small heading and the résumé banner's
   small heading. Their values stay in the database, so an instant rollback to the previous
   version still works. Removing them later is a separate, approved step.
+- **Search and link previews:** the page title and description come from Site settings → SEO.
+  Search engines also get a canonical address, `/robots.txt`, `/sitemap.xml` and a schema.org
+  Person (full name, display name, job title, portrait, LinkedIn and location, never the email).
+  Only the production deployment may be indexed; previews, local and CI copies ask crawlers to
+  stay out. The share image for link previews is `src/app/(frontend)/opengraph-image.png`, with
+  its alt text in `opengraph-image.alt.txt`. It is a fixed picture, so remake it if the name,
+  job title or portrait changes.
 
 ## Email alerts
 
@@ -324,8 +331,9 @@ runs must use the same browser: Playwright's Chromium by default, or an installe
 ```
 src/
   app/
-    (frontend)/   Public site: layout, page, contact server action, dev-assets route
+    (frontend)/   Public site: layout, page, share image, contact server action, dev-assets route
     (payload)/    Payload admin panel and REST API routes
+    robots.ts, sitemap.ts   Crawler rules and the sitemap (production only lets crawlers in)
   access/         Who can read and change what
   blocks/         Rich-text blocks (the bio Chip)
   collections/    Experiences, Projects, Testimonials, Media, Users
