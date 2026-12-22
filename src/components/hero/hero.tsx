@@ -22,7 +22,8 @@ function letters(name: string): Array<Array<{ letter: string; index: number }>> 
 /**
  * The hero: the portrait on the black band, the name in giant letters, the job title and the
  * "Now" line on the left, and where and when on the right. The h1 reads "Hello, I'm Deo Co.";
- * the giant letters are decorative and hidden from screen readers.
+ * the giant letters are decorative: hidden from screen readers, and drawn by CSS from
+ * `data-letter` so they aren't part of the heading's text that search engines read either.
  */
 export function Hero({ hero, site }: Props) {
   return (
@@ -49,9 +50,7 @@ export function Hero({ hero, site }: Props) {
           {letters(site.displayName).map((word, wordIndex) => (
             <span key={wordIndex} className="hero-word">
               {word.map(({ letter, index }) => (
-                <span key={index} style={{ '--i': index } as CSSProperties}>
-                  {letter}
-                </span>
+                <span key={index} data-letter={letter} style={{ '--i': index } as CSSProperties} />
               ))}
             </span>
           ))}

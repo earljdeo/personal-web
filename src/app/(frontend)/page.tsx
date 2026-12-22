@@ -8,6 +8,8 @@ import { SiteFooter } from '@/components/site-footer/site-footer'
 import { SiteHeader } from '@/components/site-header/site-header'
 import { Testimonials } from '@/components/testimonials/testimonials'
 import { getSiteContent } from '@/lib/content'
+import { personJsonLd } from '@/lib/person-json-ld'
+import { getSiteUrl } from '@/lib/site-url'
 
 // Static page, rebuilt when content is published (see src/hooks/revalidate-site.ts).
 // The hourly refresh is a safety net in case an on-demand rebuild is missed.
@@ -36,6 +38,9 @@ export default async function HomePage() {
         <Contact contact={content.contact} />
       </main>
       <SiteFooter copyright={site.footer.copyright} tagline={site.footer.tagline} />
+      {/* A data block for search engines, never run. React writes a script's single text child
+          as-is (no HTML entities), and personJsonLd escapes every "<" so CMS text can't end it. */}
+      <script type="application/ld+json">{personJsonLd(content, getSiteUrl())}</script>
     </>
   )
 }

@@ -102,13 +102,21 @@ describe('Hero', () => {
   it('reads "Hello, I’m Deo Co." while the giant letters are decorative', () => {
     const title = hero().querySelector('h1')!
     expect(spokenText(title)).toBe('Hello, I’m Deo Co.')
+    // Search engines read the text itself, aria-hidden or not: the giant letters add nothing.
+    expect(title.textContent).toBe('Hello, I’m Deo Co.')
     const letters = title.querySelector('.hero-words')!
     expect(letters.getAttribute('aria-hidden')).toBe('true')
-    expect(letters.textContent).toBe('DeoCo')
+    const spans = [...letters.querySelectorAll('.hero-word > span')]
+    // CSS draws each letter from data-letter (see _hero.scss).
+    expect(spans.map((span) => span.getAttribute('data-letter')).join('')).toBe('DeoCo')
     // Numbered in reading order, so they rise one by one.
-    expect(
-      [...letters.querySelectorAll('.hero-word > span')].map((span) => span.getAttribute('style')),
-    ).toEqual(['--i:0', '--i:1', '--i:2', '--i:3', '--i:4'])
+    expect(spans.map((span) => span.getAttribute('style'))).toEqual([
+      '--i:0',
+      '--i:1',
+      '--i:2',
+      '--i:3',
+      '--i:4',
+    ])
   })
 
   it('shows the job title, the "Now" line, the place, the clock and the availability as written', () => {

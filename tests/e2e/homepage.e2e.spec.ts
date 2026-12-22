@@ -228,6 +228,21 @@ test.describe('Homepage: layout', () => {
     })
   }
 
+  test('the h1 reads "Hello, I’m Deo Co." for people and search engines alike', async ({
+    page,
+  }) => {
+    await openHome(page)
+    const title = page.locator('h1')
+    await expect(title).toHaveAccessibleName('Hello, I’m Deo Co.')
+    // Search engines read the text itself, aria-hidden or not: the giant letters add nothing.
+    expect((await title.textContent())?.replace(/\s+/g, ' ').trim()).toBe('Hello, I’m Deo Co.')
+    // The letters still show: CSS draws each one from its data-letter.
+    const letters = await page
+      .locator('.hero-word > span')
+      .evaluateAll((spans) => spans.map((span) => getComputedStyle(span, '::before').content))
+    expect(letters).toEqual(['"D"', '"e"', '"o"', '"C"', '"o"'])
+  })
+
   test('on a short phone the name sits on one row, inside the gutters', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 })
     await openHome(page)
