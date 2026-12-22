@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import robots from '@/app/robots'
@@ -171,5 +173,18 @@ describe('Person structured data (JSON-LD)', () => {
     expect(json).toContain('\\u003c/script>')
     // Still valid JSON that reads back as written.
     expect(JSON.parse(json).name).toBe(attack)
+  })
+
+  it('reads back unchanged from the page’s script element (React adds no HTML entities)', () => {
+    const content = siteContent()
+    const tricky = 'Design & "build" </script><b>'
+    content.site = { ...content.site, jobTitle: tricky }
+
+    const html = renderToStaticMarkup(
+      createElement('script', { type: 'application/ld+json' }, personJsonLd(content, siteUrl)),
+    )
+    const [, text] = html.match(/^<script type="application\/ld\+json">(.*)<\/script>$/s) ?? []
+    expect(text).not.toContain('<')
+    expect(JSON.parse(text).jobTitle).toBe(tricky)
   })
 })

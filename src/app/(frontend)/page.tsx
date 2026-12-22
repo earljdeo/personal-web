@@ -38,11 +38,9 @@ export default async function HomePage() {
         <Contact contact={content.contact} />
       </main>
       <SiteFooter copyright={site.footer.copyright} tagline={site.footer.tagline} />
-      <script
-        type="application/ld+json"
-        // Escaped JSON (see personJsonLd), never run: a data block for search engines.
-        dangerouslySetInnerHTML={{ __html: personJsonLd(content, getSiteUrl()) }}
-      />
+      {/* A data block for search engines, never run. React writes a script's single text child
+          as-is (no HTML entities), and personJsonLd escapes every "<" so CMS text can't end it. */}
+      <script type="application/ld+json">{personJsonLd(content, getSiteUrl())}</script>
     </>
   )
 }
