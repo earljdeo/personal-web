@@ -45,6 +45,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
     },
     twitter: { card: 'summary_large_image' },
+    // Proves ownership to Google Search Console. Public by design; removing it revokes access.
+    verification: { google: 'uelvFh3FmaTM9j-GBmb1goD5WDJHgoWA43KNG314Rzc' },
   }
 }
 
