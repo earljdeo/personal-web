@@ -290,7 +290,7 @@ export const Media: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeOperation: [rejectUnsafeSvg],
+    beforeOperation: [rejectUnsafeSvg, rejectRepeatedFilename],
     beforeChange: [rejectOversizedFile, requireCheckedSvg],
     afterChange: [revalidateAfterCollectionChange],
     afterDelete: [revalidateAfterCollectionDelete],
