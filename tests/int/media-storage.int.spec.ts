@@ -2,7 +2,13 @@ import type { CollectionConfig, Config, TextField } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { mediaRead } from '@/access/media-read'
-import { MEDIA_MAX_FILE_SIZE, Media, rejectOversizedFile } from '@/collections/Media'
+import {
+  MEDIA_MAX_FILE_SIZE,
+  Media,
+  REPEATED_FILENAME_MESSAGE,
+  rejectOversizedFile,
+  rejectRepeatedFilename,
+} from '@/collections/Media'
 import { getMediaStorageOptions, mediaStoragePlugin } from '@/lib/media-storage'
 import { BLOB_UPLOAD_API, buildContentSecurityPolicy } from '@/lib/security-headers'
 
@@ -88,6 +94,30 @@ describe('media upload size', () => {
   it('accepts files up to 5 MB and saves without a new file', () => {
     expect(run({ filesize: MEDIA_MAX_FILE_SIZE })).toEqual({ filesize: MEDIA_MAX_FILE_SIZE })
     expect(run({ alt: 'Portrait' })).toEqual({ alt: 'Portrait' })
+  })
+})
+
+describe('browser uploads that reuse a file name', () => {
+  const args = { data: {} }
+  const run = (operation: string, clientUploadContext?: unknown) =>
+    rejectRepeatedFilename({
+      args,
+      operation,
+      req: { file: { name: 'cv.pdf', clientUploadContext } },
+    } as unknown as Parameters<typeof rejectRepeatedFilename>[0])
+
+  it('refuses them, for new files and for replacements', () => {
+    expect(Media.hooks?.beforeOperation).toContain(rejectRepeatedFilename)
+    for (const operation of ['create', 'update']) {
+      expect(() => run(operation, { allowOverwrite: true, prefix: '' })).toThrow(
+        REPEATED_FILENAME_MESSAGE,
+      )
+    }
+  })
+
+  it('lets new names and server uploads through', () => {
+    expect(run('create', { _objectKey: 'a-folder', prefix: '' })).toBe(args)
+    expect(run('create')).toBe(args)
   })
 })
 

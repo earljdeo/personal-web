@@ -366,7 +366,8 @@ vercel.json       Vercel build settings: migrations then build, Singapore region
   the browser, so the Content Security Policy needs no extra host) and emailed to you. Header
   values have line breaks removed and the HTML version escapes everything the visitor wrote.
 - Uploads accept PNG, JPEG, WebP and PDF up to 5 MB. Visitors can only open media that
-  published content uses.
+  published content uses. With Vercel Blob on, each of these files needs a name that isn't in
+  Media yet; the admin refuses a repeated name and asks you to rename the file.
 - SVG (a format that can carry scripts) is accepted only for the two project logo fields, up to
   256 KB, with these protections:
   - On upload, `src/lib/svg-logo-check.ts` reads the file and accepts only plain drawings: no
