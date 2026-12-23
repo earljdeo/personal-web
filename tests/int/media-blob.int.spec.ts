@@ -1,9 +1,10 @@
 // @vitest-environment node
 // Payload's upload checks need Node's own Uint8Array, which jsdom replaces.
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { SVG_NAME_MESSAGE } from '@/collections/Media'
+import { REPEATED_FILENAME_MESSAGE, SVG_NAME_MESSAGE } from '@/collections/Media'
+import type { User } from '@/payload-types'
 
 import { DUMMY_BLOB_TOKEN, startFakeBlobApi, type FakeBlobApi } from '../helpers/fake-blob-api'
 import { CLEAN_LOGO, MALICIOUS_SVGS, TINY_PNG } from '../helpers/svg-fixtures'
@@ -57,6 +58,36 @@ async function upload(name: string, mimetype: string, content: string | Buffer, 
   return doc
 }
 
+const admin = { id: 1, collection: 'users' } as User
+
+/**
+ * What the admin's browser does before saving a PNG, JPEG, WebP or PDF: it asks the storage
+ * plugin's real route where to put the file, then sends the file straight to Blob.
+ */
+async function browserUpload(name: string) {
+  const { createLocalReq } = await import('payload')
+  const route = payload.config.endpoints.find(
+    (endpoint) => endpoint.path === '/vercel-blob-client-upload-route',
+  )
+  const req = Object.assign(await createLocalReq({ user: admin }, payload), {
+    searchParams: new URLSearchParams({ 'issue-client-upload': '1' }),
+    json: async () => ({ collectionSlug: 'media', filename: name, mimeType: 'image/png' }),
+  }) as PayloadRequest
+  const issued = await (await route!.handler(req)).json()
+  blobApi.blobs.set(issued.pathname, {
+    pathname: issued.pathname,
+    contentType: 'image/png',
+    body: TINY_PNG,
+  })
+  // Payload verifies the signed receipt and keeps only its contents.
+  const [receipt] = issued.clientUploadContext.signedReceipt.split('.')
+  const { context: clientUploadContext } = JSON.parse(
+    Buffer.from(receipt, 'base64url').toString('utf8'),
+  )
+  const file = { data: TINY_PNG, mimetype: 'image/png', name, size: TINY_PNG.length }
+  return { pathname: issued.pathname as string, file: { ...file, clientUploadContext } }
+}
+
 const countWithAlt = async (alt: string) =>
   (await payload.count({ collection: 'media', where: { alt: { equals: alt } } })).totalDocs
 
@@ -98,6 +129,38 @@ describe('Media uploads with Vercel Blob on (production setup)', () => {
     )
     expect(blobApi.blobs.size).toBe(blobsBefore)
     expect(await countWithAlt(alt)).toBe(0)
+  })
+
+  it('saves a browser upload where Blob has it, and refuses to reuse its name', async () => {
+    const name = 'ci-browser-upload.png'
+    const alt = 'Browser upload test'
+    const first = await browserUpload(name)
+    const save = { collection: 'media', user: admin, overrideAccess: false } as const
+    const doc = await payload.create({
+      ...save,
+      data: { alt },
+      file: first.file,
+      context: context(),
+    })
+    created.push(doc.id)
+    const readBack = () =>
+      payload.findByID({ collection: 'media', id: doc.id, depth: 0, showHiddenFields: true })
+    const saved = (await readBack()) as unknown as Record<string, unknown>
+    expect(`${saved._objectKey}/${saved.filename}`).toBe(first.pathname)
+
+    // The same name again. Without the check, the plugin and Payload disagree about where the
+    // file is (a dead link), and replacing the file also deletes the working one.
+    const again = await browserUpload(name)
+    await expect(
+      payload.create({ ...save, data: { alt }, file: again.file, context: context() }),
+    ).rejects.toThrow(REPEATED_FILENAME_MESSAGE)
+    await expect(
+      payload.update({ ...save, id: doc.id, data: {}, file: again.file, context: context() }),
+    ).rejects.toThrow(REPEATED_FILENAME_MESSAGE)
+
+    expect(await countWithAlt(alt)).toBe(1)
+    expect(await readBack()).toEqual(saved)
+    expect(blobApi.blobs.has(first.pathname)).toBe(true)
   })
 
   it('keeps PNG uploads working as before', async () => {

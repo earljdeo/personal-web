@@ -218,6 +218,32 @@ export const requireCheckedSvg: CollectionBeforeChangeHook = async ({
   refuse(req, undefined, SVG_UPLOAD_FROM_COMPUTER_MESSAGE, 'final check: SVG without a file')
 }
 
+/** Shown when a browser upload reuses the name of a file that is already in Media. */
+export const REPEATED_FILENAME_MESSAGE =
+  'A file with this name is already in Media. Rename your file, then upload it again.'
+
+/**
+ * Refuses a browser upload that reuses a file name, for new files and for replacements.
+ *
+ * The storage plugin (3.94.2, same code in 3.97.0) takes such an upload for an overwrite and puts
+ * it at the top of the Blob store, but Payload then saves the record as "name-1.pdf". The link
+ * answers 404, and a replacement also deletes the old file. It broke the résumé on 2026-12-21.
+ *
+ * `allowOverwrite` comes from the plugin's signed receipt, so it marks exactly those uploads.
+ *
+ * shortcut: the browser has already stored the file by now, so a stray copy stays in Blob. It
+ * can't be deleted here: for a file saved without its own folder, that address is the live file.
+ * Remove this hook once the plugin compares `_objectKey` in authorizeFileOverwrite.
+ */
+export const rejectRepeatedFilename: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  if (operation !== 'create' && operation !== 'update') return args
+  const context = (req.file as UploadedFile | undefined)?.clientUploadContext
+  if ((context as { allowOverwrite?: unknown } | undefined)?.allowOverwrite === true) {
+    throw new APIError(REPEATED_FILENAME_MESSAGE, 400, null, true)
+  }
+  return args
+}
+
 /**
  * Uploads that go straight from the browser to Vercel Blob (see src/lib/media-storage.ts) never
  * pass through the server's upload size limit, so the 5 MB rule is checked again here, along
@@ -264,7 +290,7 @@ export const Media: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeOperation: [rejectUnsafeSvg],
+    beforeOperation: [rejectUnsafeSvg, rejectRepeatedFilename],
     beforeChange: [rejectOversizedFile, requireCheckedSvg],
     afterChange: [revalidateAfterCollectionChange],
     afterDelete: [revalidateAfterCollectionDelete],
